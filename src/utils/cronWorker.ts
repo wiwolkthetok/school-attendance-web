@@ -7,7 +7,7 @@
  */
 
 import { archiveAndResetDailyLogs, checkAndApplyAlpa, checkAndApplyBolos, syncDailyAttendanceAndPermissions } from './attendanceStorage';
-import { getSchedulerState, saveSchedulerState, readRawSettingsJson } from './settingsStorage';
+import { getSchedulerState, saveSchedulerState, getAlpaTriggerTime, getSettings, type SchoolSettings } from './settingsStorage';
 import { attendanceEmitter } from './attendanceEvents';
 
 export interface CronWorkerStatus {
@@ -55,7 +55,7 @@ function getMsUntilWibTarget(targetDateStr: string, targetHour: number, targetMi
   return Math.max(1000, targetTimestamp - nowTimestamp);
 }
 
-export function scheduleNextTarget() {
+export async function scheduleNextTarget(overrideSettings?: SchoolSettings) {
   if (activeTimer) {
     clearTimeout(activeTimer);
     activeTimer = null;
@@ -63,44 +63,52 @@ export function scheduleNextTarget() {
 
   const { dateStr, hour, minute } = getWibNow();
   const curMinutes = hour * 60 + minute;
+  const activeSettings = overrideSettings || (await getSettings());
   const state = getSchedulerState();
-  const rawSettings = readRawSettingsJson();
-  const [alpaH, alpaM] = (rawSettings.jamPulang || '13:30').split(':').map(Number);
-  const [bolosH, bolosM] = (rawSettings.jamTutupPulang || '15:00').split(':').map(Number);
-  const alpaMinutes = alpaH * 60 + alpaM;
+  const alpaTrigger = getAlpaTriggerTime(activeSettings.jamToleransi);
+  const alpaH = alpaTrigger.hour;
+  const alpaM = alpaTrigger.minute;
+  const alpaMinutes = alpaTrigger.minutes;
+  const [bolosH, bolosM] = (activeSettings.jamTutupPulang || '15:00').split(':').map(Number);
   const bolosMinutes = bolosH * 60 + bolosM;
 
   let nextType: 'alpa' | 'bolos' | 'archive' = 'alpa';
   let targetDate = dateStr;
   let targetHour = alpaH;
   let targetMinute = alpaM;
-  let targetLabel = `${dateStr} ${rawSettings.jamPulang || '13:30'}:00 WIB (Penetapan Siswa Alpa)`;
+  let targetLabel = `${dateStr} ${alpaTrigger.fullTimeStr} WIB (Penetapan Siswa Alpa)`;
 
-  // 1. Cek apakah penetapan Alpa hari ini belum jalan & waktu masih sebelum jam buka kepulangan
-  if (state.lastAlpaDate !== dateStr && curMinutes < alpaMinutes) {
+  // 1. Cek apakah penetapan Alpa hari ini belum jalan
+  if (state.lastAlpaDate !== dateStr) {
     nextType = 'alpa';
     targetDate = dateStr;
     targetHour = alpaH;
     targetMinute = alpaM;
-    targetLabel = `${dateStr} ${rawSettings.jamPulang || '13:30'}:00 WIB (Penetapan Siswa Alpa)`;
+    targetLabel = curMinutes < alpaMinutes
+      ? `${dateStr} ${alpaTrigger.fullTimeStr} WIB (Penetapan Siswa Alpa)`
+      : `${dateStr} SEGERA (Penetapan Siswa Alpa Tertunda)`;
   }
-  // 2. Cek apakah evaluasi bolos hari ini belum jalan & waktu masih sebelum tutup pulang
-  else if (state.lastBolosDate !== dateStr && curMinutes < bolosMinutes) {
+  // 2. Cek apakah evaluasi bolos hari ini belum jalan
+  else if (state.lastBolosDate !== dateStr) {
     nextType = 'bolos';
     targetDate = dateStr;
     targetHour = bolosH;
     targetMinute = bolosM;
-    targetLabel = `${dateStr} ${rawSettings.jamTutupPulang || '15:00'}:00 WIB (Deteksi Siswa Bolos Kepulangan)`;
+    targetLabel = curMinutes < bolosMinutes
+      ? `${dateStr} ${activeSettings.jamTutupPulang || '15:00'}:00 WIB (Deteksi Siswa Bolos Kepulangan)`
+      : `${dateStr} SEGERA (Deteksi Siswa Bolos Tertunda)`;
   }
-  // 3. Cek apakah arsip harian hari ini (23:00 WIB) belum jalan & waktu masih sebelum jam 23:00
-  else if (state.lastArchivedDate !== dateStr && curMinutes < 23 * 60) {
+  // 3. Cek apakah arsip harian hari ini (23:00 WIB) belum jalan
+  else if (state.lastArchivedDate !== dateStr) {
     nextType = 'archive';
     targetDate = dateStr;
     targetHour = 23;
     targetMinute = 0;
-    targetLabel = `${dateStr} 23:00:00 WIB (Arsip & Reset Harian)`;
+    targetLabel = curMinutes < 23 * 60
+      ? `${dateStr} 23:00:00 WIB (Arsip & Reset Harian)`
+      : `${dateStr} SEGERA (Arsip & Reset Harian Tertunda)`;
   }
-  // 4. Tugas hari ini selesai (atau sudah lewat 23:00), jadwalkan untuk besok
+  // 4. Semua tugas hari ini sudah selesai, jadwalkan untuk besok
   else {
     const tomorrow = new Date(Date.now() + 24 * 3600 * 1000);
     const tomorrowDateStr = tomorrow.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
@@ -108,7 +116,7 @@ export function scheduleNextTarget() {
     targetDate = tomorrowDateStr;
     targetHour = alpaH;
     targetMinute = alpaM;
-    targetLabel = `${tomorrowDateStr} ${rawSettings.jamPulang || '13:30'}:00 WIB (Penetapan Siswa Alpa)`;
+    targetLabel = `${tomorrowDateStr} ${alpaTrigger.fullTimeStr} WIB (Penetapan Siswa Alpa)`;
   }
 
   const delayMs = getMsUntilWibTarget(targetDate, targetHour, targetMinute, 0);
@@ -139,7 +147,7 @@ export function scheduleNextTarget() {
         const bolosRes = await checkAndApplyBolos(curWib.dateStr);
         saveSchedulerState({
           lastBolosDate: curWib.dateStr,
-          lastStatusMessage: `Sukses Evaluasi Bolos: ${bolosRes.bolosCount} siswa bolos dipotong 10 poin.`,
+          lastStatusMessage: `Sukses Evaluasi Bolos: ${bolosRes.bolosCount} siswa bolos ditindaklanjuti.`,
         });
         console.log(`[SCHEDULER MANDIRI] ✅ Evaluasi bolos selesai: ${bolosRes.bolosCount} siswa ditindaklanjuti.`);
       } else {
@@ -157,7 +165,7 @@ export function scheduleNextTarget() {
       });
     } finally {
       // Otomatis pasang timer untuk jam target berikutnya
-      scheduleNextTarget();
+      scheduleNextTarget().catch(() => {});
     }
   }, delayMs);
 }
@@ -166,43 +174,45 @@ export function initCronWorker() {
   if (typeof globalThis === 'undefined' || isInitialized) return;
   isInitialized = true;
 
-  console.log('[SCHEDULER MANDIRI] 🚀 Menginisialisasi scheduler hemat resource berbasis acuan JSON & target timer.');
+  console.log('[SCHEDULER MANDIRI] 🚀 Menginisialisasi scheduler hemat resource berbasis Turso & target timer.');
 
-  // Startup Self-Healing 1 Kali Saja:
-  const { dateStr, hour, minute } = getWibNow();
-  const curMinutes = hour * 60 + minute;
-  const state = getSchedulerState();
-
-  if (state.lastArchivedDate && state.lastArchivedDate < dateStr) {
-    console.log(`[STARTUP SELF-HEALING] Menjadwalkan pemeriksaan arsip tanggal lampau (${state.lastArchivedDate}) dalam 5 detik...`);
-    setTimeout(() => {
-      syncDailyAttendanceAndPermissions().catch((e) => console.error('[STARTUP SELF-HEALING ERROR]:', e));
-    }, 5000);
-  } else if (curMinutes >= 13 * 60 + 30 && state.lastAlpaDate !== dateStr) {
-    console.log(`[STARTUP SELF-HEALING] Server aktif lewat jam 13:30. Menjalankan evaluasi Alpa hari ini...`);
-    setTimeout(() => {
-      syncDailyAttendanceAndPermissions().catch((e) => console.error('[STARTUP SELF-HEALING ERROR]:', e));
-    }, 3000);
-  }
-
-  // Pasang timer target pertama
-  scheduleNextTarget();
+  // Sinkronkan settings & scheduler_state dari Turso terlebih dahulu sebelum startup self-healing & pasang timer
+  getSettings()
+    .then(() => {
+      const { dateStr } = getWibNow();
+      const state = getSchedulerState();
+      if (!state.lastArchivedDate || state.lastArchivedDate < dateStr) {
+        console.log(`[STARTUP SELF-HEALING] Menjadwalkan pemeriksaan arsip tanggal lampau (${state.lastArchivedDate || 'baru'}) dalam 3 detik...`);
+        setTimeout(() => {
+          syncDailyAttendanceAndPermissions().catch((e) => console.error('[STARTUP SELF-HEALING ERROR]:', e));
+        }, 3000);
+      }
+      return scheduleNextTarget();
+    })
+    .catch(() => scheduleNextTarget().catch(() => {}));
 
   // Dengarkan sinyal jika pengaturan jadwal diubah dari UI web
-  attendanceEmitter.on('settings_updated', () => {
+  attendanceEmitter.on('settings_updated', (updatedSettings?: SchoolSettings) => {
     console.log('[SCHEDULER MANDIRI] ⚡ Sinyal perubahan jadwal diterima! Menyetel ulang timer target...');
-    scheduleNextTarget();
+    scheduleNextTarget(updatedSettings).catch(() => {});
   });
+
+  // Sinkronisasi berkala jika ada perubahan jadwal langsung dari database Turso
+  setInterval(() => {
+    getSettings(true).catch(() => {});
+  }, 5 * 60 * 1000);
 }
 
-export function getCronStatus(): CronWorkerStatus {
+export async function getCronStatus(): Promise<CronWorkerStatus> {
   const { dateStr, timeStr } = getWibNow();
+  const activeSettings = await getSettings();
   const state = getSchedulerState();
+  const alpaTrigger = getAlpaTriggerTime(activeSettings.jamToleransi);
 
   return {
     initialized: isInitialized,
     timezone: 'Asia/Jakarta (WIB)',
-    targetSchedule: '13:30 WIB (Alpa), 15:00 WIB (Bolos), 23:00 WIB (Arsip)',
+    targetSchedule: `${alpaTrigger.timeStr} WIB (Alpa), ${activeSettings.jamTutupPulang || '15:00'} WIB (Bolos), 23:00 WIB (Arsip)`,
     currentWibTime: `${dateStr} ${timeStr} WIB`,
     lastRunDate: state.lastArchivedDate,
     lastRunTime: state.lastArchivedDate ? '23:00:00 WIB' : null,
@@ -219,6 +229,6 @@ export async function runCronNow(targetDate?: string) {
     lastArchivedDate: dateStr,
     lastStatusMessage: `Trigger Manual Sukses: ${result.message} (${result.archivedCount} log, ${result.bolosCount} bolos)`,
   });
-  scheduleNextTarget();
+  await scheduleNextTarget();
   return result;
 }

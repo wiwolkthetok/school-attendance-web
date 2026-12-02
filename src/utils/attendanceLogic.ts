@@ -127,3 +127,47 @@ export function calculateResetCountdown(currentDate: Date): { hours: number; min
 
   return { hours: hoursLeft, minutes: minutesLeft };
 }
+
+export function evaluateStudentSP(
+  records: Array<{ date?: string; type?: string; status?: string }>,
+  settings?: { spWali?: string; spBk?: string } | null,
+  currentMonthIso?: string,
+): { spWali: boolean; spBk: boolean; spBadge: string | null } {
+  const byDate = new Map<string, string>();
+  for (const r of records || []) {
+    if (!r.date || r.status === 'Libur') continue;
+    const prev = byDate.get(r.date);
+    if (!prev || r.type !== 'pulang') {
+      byDate.set(r.date, r.status || '');
+    }
+  }
+
+  const dates = Array.from(byDate.keys()).sort();
+  const monthPrefix =
+    currentMonthIso || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }).slice(0, 7);
+
+  let streak = 0;
+  let maxLateStreak = 0;
+  let monthLateCount = 0;
+  let alpaCount = 0;
+
+  for (const d of dates) {
+    const st = byDate.get(d);
+    if (st === 'Terlambat') {
+      streak++;
+      if (streak > maxLateStreak) maxLateStreak = streak;
+      if (d.startsWith(monthPrefix)) monthLateCount++;
+    } else {
+      streak = 0;
+    }
+    if (st === 'Alpa') alpaCount++;
+  }
+
+  const spWali = (settings?.spWali || '').includes('5 Hari') ? monthLateCount >= 5 : maxLateStreak >= 3;
+  const spBk = (settings?.spBk || '').includes('5 Hari') ? alpaCount >= 5 : alpaCount >= 3;
+  return { spWali, spBk, spBadge: spBk ? 'SP BK' : spWali ? 'SP Wali' : null };
+}
+
+export function formatPointsWithSP(points: number, spBadge: string | null): string {
+  return spBadge ? `${points} P (${spBadge})` : `${points} Poin`;
+}

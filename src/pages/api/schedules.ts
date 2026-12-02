@@ -1,17 +1,18 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
+import { getVerifiedSession } from '../../utils/authSession';
 import { getSchedules, saveSchedule, deleteSchedule, clearAllSchedules } from '../../utils/scheduleStorage';
 import { attendanceEmitter } from '../../utils/attendanceEvents';
 
-export const GET: APIRoute = async ({ request }) => {
+export const GET: APIRoute = async ({ request, cookies }) => {
   try {
     const url = new URL(request.url);
     const day = url.searchParams.get('day');
     const category = url.searchParams.get('category');
     const visibility = url.searchParams.get('visibility');
 
-    const cookieHeader = request.headers.get('cookie') || '';
-    const isStaff = cookieHeader.includes('auth_session=admin') || cookieHeader.includes('auth_session=guru');
+    const session = getVerifiedSession(request, cookies);
+    const isStaff = Boolean(session?.isStaff);
 
     let list = await getSchedules();
 
@@ -60,10 +61,10 @@ export const GET: APIRoute = async ({ request }) => {
   }
 };
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, cookies }) => {
   try {
-    const cookieHeader = request.headers.get('cookie') || '';
-    const isStaff = cookieHeader.includes('auth_session=admin') || cookieHeader.includes('auth_session=guru');
+    const session = getVerifiedSession(request, cookies);
+    const isStaff = Boolean(session?.isStaff);
     if (!isStaff) {
       return new Response(
         JSON.stringify({ status: 'error', message: 'Akses ditolak: Hanya staf atau admin yang berhak mengelola agenda.' }),
@@ -116,10 +117,10 @@ export const POST: APIRoute = async ({ request }) => {
   }
 };
 
-export const DELETE: APIRoute = async ({ request }) => {
+export const DELETE: APIRoute = async ({ request, cookies }) => {
   try {
-    const cookieHeader = request.headers.get('cookie') || '';
-    const isStaff = cookieHeader.includes('auth_session=admin') || cookieHeader.includes('auth_session=guru');
+    const session = getVerifiedSession(request, cookies);
+    const isStaff = Boolean(session?.isStaff);
     if (!isStaff) {
       return new Response(
         JSON.stringify({ status: 'error', message: 'Akses ditolak: Hanya staf atau admin yang berhak menghapus agenda.' }),

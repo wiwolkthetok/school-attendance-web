@@ -4,12 +4,13 @@
  * @description Halaman Kelola Data Siswa, Guru, dan Pendaftaran Kartu RFID
  */
 export const prerender = false;
+import { getVerifiedSession } from "../utils/authSession";
 
-const authSession = Astro.cookies.get("auth_session")?.value;
-if (!authSession) {
+const session = getVerifiedSession(Astro.request, Astro.cookies);
+if (!session) {
   return Astro.redirect("/login");
 }
-if (authSession === "siswa" || authSession === "guru") {
+if (!session.isAdmin) {
   return Astro.redirect("/profil-siswa");
 }
 
@@ -24,13 +25,9 @@ const guruCount = 0;
 <Layout title="Data Siswa" activeNav="siswa-guru">
   <div class="flex flex-col gap-6">
     <!-- Top Action Bar & Dynamic Metrics Banner -->
-    <div
-      class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-xl shadow-xs border border-slate-200/80"
-    >
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-xl shadow-xs border border-slate-200/80">
       <div>
-        <h1
-          class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight"
-        >
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
           Data Siswa
         </h1>
         <p class="text-xs text-slate-500 mt-0.5">
@@ -43,7 +40,7 @@ const guruCount = 0;
         <button
           type="button"
           onclick="window.resetAttendance()"
-          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs transition-colors cursor-pointer"
+          class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs transition-colors cursor-pointer"
           title="Reset semua status presensi hari ini kembali ke Belum Absen"
         >
           <span class="material-symbols-outlined text-base">restart_alt</span>
@@ -52,15 +49,17 @@ const guruCount = 0;
         <button
           id="btn-open-promote-modal"
           type="button"
-          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-200/80 shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-200/80 shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           title="Kenaikan Kelas & Tahun Ajaran Baru (Khusus Kepsek & Waka)"
         >
-          <span class="material-symbols-outlined text-base text-slate-500">school</span>
+          <span class="material-symbols-outlined text-base text-slate-500">
+            school
+          </span>
           <span class="whitespace-nowrap">Kenaikan Kelas</span>
         </button>
         <button
           id="btn-open-student-modal"
-          class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
+          class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
           title="Tambah siswa Baru"
         >
           <span class="material-symbols-outlined text-base">person_add</span>
@@ -81,14 +80,18 @@ const guruCount = 0;
             <span class="font-mono text-[10px] tracking-wider uppercase font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
               AKL
             </span>
-            <span class="text-xs text-slate-500 font-medium">Akuntansi & Keuangan</span>
+            <span class="text-xs text-slate-500 font-medium">
+              Akuntansi & Keuangan Lembaga
+            </span>
           </div>
           <div class="text-2xl sm:text-3xl font-semibold font-mono text-slate-900">
             <span id="stat-count-akl">{aklCount}</span>
-            <span class="text-xs font-sans text-slate-400 font-normal ml-1">Siswa</span>
+            <span class="text-xs font-sans text-slate-500 font-normal ml-1">
+              Siswa
+            </span>
           </div>
         </div>
-        <div class="w-8 h-8 rounded-lg bg-slate-50 group-hover:bg-slate-100 border border-slate-200/60 flex items-center justify-center text-slate-400 group-hover:text-slate-600 transition-colors">
+        <div class="w-8 h-8 rounded-lg bg-slate-50 group-hover:bg-slate-100 border border-slate-200/60 flex items-center justify-center text-slate-500 group-hover:text-slate-700 transition-colors">
           <span class="material-symbols-outlined text-lg">arrow_forward</span>
         </div>
       </div>
@@ -103,14 +106,18 @@ const guruCount = 0;
             <span class="font-mono text-[10px] tracking-wider uppercase font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded">
               RPL
             </span>
-            <span class="text-xs text-slate-500 font-medium">Rekayasa Perangkat Lunak</span>
+            <span class="text-xs text-slate-600 font-medium">
+              Rekayasa Perangkat Lunak
+            </span>
           </div>
           <div class="text-2xl sm:text-3xl font-semibold font-mono text-slate-900">
             <span id="stat-count-rpl">{rplCount}</span>
-            <span class="text-xs font-sans text-slate-400 font-normal ml-1">Siswa</span>
+            <span class="text-xs font-sans text-slate-500 font-normal ml-1">
+              Siswa
+            </span>
           </div>
         </div>
-        <div class="w-8 h-8 rounded-lg bg-slate-50 group-hover:bg-slate-100 border border-slate-200/60 flex items-center justify-center text-slate-400 group-hover:text-slate-600 transition-colors">
+        <div class="w-8 h-8 rounded-lg bg-slate-50 group-hover:bg-slate-100 border border-slate-200/60 flex items-center justify-center text-slate-500 group-hover:text-slate-700 transition-colors">
           <span class="material-symbols-outlined text-lg">arrow_forward</span>
         </div>
       </div>
@@ -122,33 +129,31 @@ const guruCount = 0;
       >
         <div class="space-y-1.5">
           <div class="flex items-center gap-2">
-            <span class="font-mono text-[10px] tracking-wider uppercase font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+            <span class="font-mono text-[10px] tracking-wider uppercase font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
               GURU
             </span>
-            <span class="text-xs text-slate-500 font-medium">Dewan Pendidik</span>
+            <span class="text-xs text-slate-600 font-medium">
+              Dewan Pendidik
+            </span>
           </div>
           <div class="text-2xl sm:text-3xl font-semibold font-mono text-slate-900">
             <span id="stat-count-guru">{guruCount}</span>
-            <span class="text-xs font-sans text-slate-400 font-normal ml-1">Pendidik</span>
+            <span class="text-xs font-sans text-slate-500 font-normal ml-1">
+              Pendidik
+            </span>
           </div>
         </div>
-        <div class="w-8 h-8 rounded-lg bg-slate-50 group-hover:bg-slate-100 border border-slate-200/60 flex items-center justify-center text-slate-400 group-hover:text-slate-600 transition-colors">
+        <div class="w-8 h-8 rounded-lg bg-slate-50 group-hover:bg-slate-100 border border-slate-200/60 flex items-center justify-center text-slate-500 group-hover:text-slate-700 transition-colors">
           <span class="material-symbols-outlined text-lg">arrow_forward</span>
         </div>
       </div>
     </div>
 
     <!-- Filters, Segmented Tabs & Instant Search with Accessible Ring-Focus -->
-    <div
-      class="flex flex-col gap-3.5 sm:gap-4 bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-200/80"
-    >
-      <div
-        class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3"
-      >
+    <div class="flex flex-col gap-3.5 sm:gap-4 bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-200/80">
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         <!-- Segmented Tabs -->
-        <div
-          class="inline-flex p-1 rounded-lg bg-slate-100 max-w-full overflow-x-auto gap-1 border border-slate-200/60 no-scrollbar select-none shrink-0"
-        >
+        <div class="inline-flex p-1 rounded-lg bg-slate-100 max-w-full overflow-x-auto gap-1 border border-slate-200/60 no-scrollbar select-none shrink-0">
           <button
             data-filter="all"
             class="tab-civitas px-3 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap bg-white text-slate-900 shadow-xs cursor-pointer"
@@ -174,12 +179,6 @@ const guruCount = 0;
             Guru
           </button>
           <button
-            data-filter="admin"
-            class="tab-civitas px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap cursor-pointer"
-          >
-            Admin
-          </button>
-          <button
             data-filter="alumni"
             class="tab-civitas px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap cursor-pointer"
           >
@@ -189,11 +188,15 @@ const guruCount = 0;
 
         <!-- Accessible Real-Time Search Bar -->
         <div class="relative flex-1 w-full lg:max-w-md">
-          <label for="search-civitas-input" class="sr-only">Cari Siswa</label>
+          <label for="search-civitas-input" class="sr-only">
+            Cari Siswa
+          </label>
           <span
             class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none"
-            aria-hidden="true">search</span
+            aria-hidden="true"
           >
+            search
+          </span>
           <input
             id="search-civitas-input"
             class="w-full pl-9 pr-3.5 py-1.5 text-xs rounded-lg bg-slate-50 text-slate-800 placeholder-slate-400 border border-slate-200 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-all"
@@ -205,19 +208,19 @@ const guruCount = 0;
     </div>
 
     <!-- Table of Civitas Akademika (Sticky Header + Zebra Striping + Contrast Badges) -->
-    <div
-      class="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden"
-    >
+    <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden">
       <!-- Table Header Bar -->
-      <div
-        class="px-4 sm:px-5 py-3 border-b border-slate-200/80 bg-slate-50/60 flex items-center justify-between flex-wrap gap-2"
-      >
+      <div class="px-4 sm:px-5 py-3 border-b border-slate-200/80 bg-slate-50/60 flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
           <span
             class="material-symbols-outlined text-slate-500 text-lg"
-            aria-hidden="true">format_list_bulleted</span
+            aria-hidden="true"
           >
-          <h2 class="text-xs font-semibold text-slate-900 uppercase tracking-wide">Daftar Siswa & Civitas</h2>
+            format_list_bulleted
+          </span>
+          <h2 class="text-xs font-semibold text-slate-900 uppercase tracking-wide">
+            Daftar Siswa
+          </h2>
           <span
             id="header-total-count"
             class="text-[11px] font-mono font-medium text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md"
@@ -231,15 +234,23 @@ const guruCount = 0;
       <div class="hidden md:block overflow-x-auto max-h-[580px] overflow-y-auto">
         <table class="w-full text-left text-xs min-w-[700px] table-fixed">
           <!-- Sticky Header Locked at Top -->
-          <thead
-            class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm text-slate-500 font-mono text-[10px] uppercase tracking-wider border-b border-slate-200/80"
-          >
+          <thead class="sticky top-0 z-10 bg-slate-50 text-slate-500 font-mono text-[10px] uppercase tracking-wider border-b border-slate-200/80">
             <tr>
-              <th scope="col" class="py-2.5 px-4 w-[34%]">Nama & ID</th>
-              <th scope="col" class="py-2.5 px-3 w-[12%]">Tingkat</th>
-              <th scope="col" class="py-2.5 px-3 w-[16%]">Jurusan</th>
-              <th scope="col" class="py-2.5 px-3 w-[22%]">Status</th>
-              <th scope="col" class="py-2.5 px-4 text-center w-[16%]">Aksi</th>
+              <th scope="col" class="py-2.5 px-4 w-[34%]">
+                Nama & ID
+              </th>
+              <th scope="col" class="py-2.5 px-3 w-[12%]">
+                Tingkat
+              </th>
+              <th scope="col" class="py-2.5 px-3 w-[16%]">
+                Jurusan
+              </th>
+              <th scope="col" class="py-2.5 px-3 w-[22%]">
+                Status
+              </th>
+              <th scope="col" class="py-2.5 px-4 text-center w-[16%]">
+                Aksi
+              </th>
             </tr>
           </thead>
           <!-- Zebra-striped table rows -->
@@ -251,8 +262,9 @@ const guruCount = 0;
               <td
                 colspan="5"
                 class="py-8 text-center text-slate-400 font-medium"
-                >Memuat data siswa...</td
               >
+                Memuat data siswa...
+              </td>
             </tr>
           </tbody>
         </table>
@@ -273,11 +285,9 @@ const guruCount = 0;
   <!-- Modal Dialog: Pendaftaran & Pairing Kartu RFID (Gaya Desain Multi-Step Sesuai Referensi) -->
   <div
     id="student-modal"
-    class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto"
+    class="fixed inset-0 z-50 bg-slate-900/60 hidden items-center justify-center p-4 overflow-y-auto"
   >
-    <div
-      class="bg-white rounded-xl max-w-xl w-full p-6 sm:p-7 shadow-xl border border-slate-200/80 space-y-5 relative overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8"
-    >
+    <div class="bg-white rounded-xl max-w-xl w-full p-6 sm:p-7 shadow-xl border border-slate-200/80 space-y-5 relative overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8">
       <!-- Top Header & Sub-link -->
       <div class="flex items-center justify-between relative z-10 pb-3 border-b border-slate-100">
         <div>
@@ -309,8 +319,7 @@ const guruCount = 0;
               id="stepper-progress-line"
               class="h-full bg-blue-600 transition-all duration-300"
               style="width: 0%"
-            >
-            </div>
+            ></div>
           </div>
 
           <!-- Step 1 -->
@@ -327,8 +336,9 @@ const guruCount = 0;
             <span
               id="step-label-1"
               class="text-[10px] font-bold text-blue-700 whitespace-nowrap"
-              >Pilih Peran</span
             >
+              Pilih Peran
+            </span>
           </div>
 
           <!-- Step 2 -->
@@ -345,8 +355,9 @@ const guruCount = 0;
             <span
               id="step-label-2"
               class="text-[10px] font-semibold text-slate-400 whitespace-nowrap"
-              >Data Pokok</span
             >
+              Data Pokok
+            </span>
           </div>
 
           <!-- Step 3 -->
@@ -363,8 +374,9 @@ const guruCount = 0;
             <span
               id="step-label-3"
               class="text-[10px] font-semibold text-slate-400 whitespace-nowrap"
-              >Rombel / Tugas</span
             >
+              Rombel / Tugas
+            </span>
           </div>
 
           <!-- Step 4 -->
@@ -381,8 +393,9 @@ const guruCount = 0;
             <span
               id="step-label-4"
               class="text-[10px] font-semibold text-slate-400 whitespace-nowrap"
-              >Pairing RFID</span
             >
+              Pairing RFID
+            </span>
           </div>
         </div>
       </div>
@@ -409,9 +422,7 @@ const guruCount = 0;
               data-tag=""
             >
               <div class="flex items-start justify-between">
-                <div
-                  class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform"
-                >
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
                   <span class="material-symbols-outlined text-xl">school</span>
                 </div>
                 <div
@@ -423,8 +434,12 @@ const guruCount = 0;
               </div>
               <div class="mt-3">
                 <div class="flex items-center gap-1 mb-1">
-                  <h4 class="text-xs font-black text-slate-900">Siswa / Siswi</h4>
-                  <span class="text-[8px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.2 rounded-full">Reguler</span>
+                  <h4 class="text-xs font-black text-slate-900">
+                    Siswa / Siswi
+                  </h4>
+                  <span class="text-[8px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.2 rounded-full">
+                    Reguler
+                  </span>
                 </div>
                 <p class="text-[10px] text-slate-600 leading-relaxed">
                   Peserta didik aktif dengan NISN dan data wali.
@@ -440,10 +455,10 @@ const guruCount = 0;
               data-tag=""
             >
               <div class="flex items-start justify-between">
-                <div
-                  class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 to-amber-700 text-white flex items-center justify-center shadow-md shadow-amber-900/10 group-hover:scale-105 transition-transform"
-                >
-                  <span class="material-symbols-outlined text-xl">co_present</span>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 to-amber-700 text-white flex items-center justify-center shadow-md shadow-amber-900/10 group-hover:scale-105 transition-transform">
+                  <span class="material-symbols-outlined text-xl">
+                    co_present
+                  </span>
                 </div>
                 <div
                   id="role-radio-guru"
@@ -455,7 +470,9 @@ const guruCount = 0;
               <div class="mt-3">
                 <div class="flex items-center gap-1 mb-1">
                   <h4 class="text-xs font-black text-slate-900">Guru Biasa</h4>
-                  <span class="text-[8px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded-full">Pendidik</span>
+                  <span class="text-[8px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded-full">
+                    Pendidik
+                  </span>
                 </div>
                 <p class="text-[10px] text-slate-600 leading-relaxed">
                   Tenaga pendidik pengajar KBM & kejuruan.
@@ -471,10 +488,10 @@ const guruCount = 0;
               data-tag="waka"
             >
               <div class="flex items-start justify-between">
-                <div
-                  class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-blue-700 text-white flex items-center justify-center shadow-md shadow-indigo-900/10 group-hover:scale-105 transition-transform"
-                >
-                  <span class="material-symbols-outlined text-xl">shield_person</span>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-blue-700 text-white flex items-center justify-center shadow-md shadow-indigo-900/10 group-hover:scale-105 transition-transform">
+                  <span class="material-symbols-outlined text-xl">
+                    shield_person
+                  </span>
                 </div>
                 <div
                   id="role-radio-waka"
@@ -485,8 +502,12 @@ const guruCount = 0;
               </div>
               <div class="mt-3">
                 <div class="flex items-center gap-1 mb-1">
-                  <h4 class="text-xs font-black text-slate-900">Waka Kesiswaan</h4>
-                  <span class="text-[8px] font-bold text-indigo-700 bg-indigo-100 px-1.5 py-0.2 rounded-full">Akses Admin</span>
+                  <h4 class="text-xs font-black text-slate-900">
+                    Waka Kesiswaan
+                  </h4>
+                  <span class="text-[8px] font-bold text-indigo-700 bg-indigo-100 px-1.5 py-0.2 rounded-full">
+                    Akses Admin
+                  </span>
                 </div>
                 <p class="text-[10px] text-slate-600 leading-relaxed">
                   Pendidik dengan hak akses dashboard & reset.
@@ -502,10 +523,10 @@ const guruCount = 0;
               data-tag="kepsek"
             >
               <div class="flex items-start justify-between">
-                <div
-                  class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-800 text-white flex items-center justify-center shadow-md shadow-purple-900/10 group-hover:scale-105 transition-transform"
-                >
-                  <span class="material-symbols-outlined text-xl">workspace_premium</span>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-800 text-white flex items-center justify-center shadow-md shadow-purple-900/10 group-hover:scale-105 transition-transform">
+                  <span class="material-symbols-outlined text-xl">
+                    workspace_premium
+                  </span>
                 </div>
                 <div
                   id="role-radio-kepsek"
@@ -516,8 +537,12 @@ const guruCount = 0;
               </div>
               <div class="mt-3">
                 <div class="flex items-center gap-1 mb-1">
-                  <h4 class="text-xs font-black text-slate-900">Kepala Sekolah</h4>
-                  <span class="text-[8px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.2 rounded-full">Pimpinan</span>
+                  <h4 class="text-xs font-black text-slate-900">
+                    Kepala Sekolah
+                  </h4>
+                  <span class="text-[8px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.2 rounded-full">
+                    Pimpinan
+                  </span>
                 </div>
                 <p class="text-[10px] text-slate-600 leading-relaxed">
                   Pimpinan sekolah, otorisasi penuh & dashboard.
@@ -533,10 +558,10 @@ const guruCount = 0;
               data-tag="bendahara"
             >
               <div class="flex items-start justify-between">
-                <div
-                  class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-md shadow-emerald-900/10 group-hover:scale-105 transition-transform"
-                >
-                  <span class="material-symbols-outlined text-xl">account_balance_wallet</span>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-md shadow-emerald-900/10 group-hover:scale-105 transition-transform">
+                  <span class="material-symbols-outlined text-xl">
+                    account_balance_wallet
+                  </span>
                 </div>
                 <div
                   id="role-radio-bendahara"
@@ -548,7 +573,9 @@ const guruCount = 0;
               <div class="mt-3">
                 <div class="flex items-center gap-1 mb-1">
                   <h4 class="text-xs font-black text-slate-900">Bendahara</h4>
-                  <span class="text-[8px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-full">Keuangan</span>
+                  <span class="text-[8px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-full">
+                    Keuangan
+                  </span>
                 </div>
                 <p class="text-[10px] text-slate-600 leading-relaxed">
                   Staf administrasi keuangan & tata usaha.
@@ -564,10 +591,10 @@ const guruCount = 0;
               data-tag="admin"
             >
               <div class="flex items-start justify-between">
-                <div
-                  class="w-10 h-10 rounded-xl bg-gradient-to-tr from-slate-700 to-slate-900 text-white flex items-center justify-center shadow-md shadow-slate-900/10 group-hover:scale-105 transition-transform"
-                >
-                  <span class="material-symbols-outlined text-xl">admin_panel_settings</span>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-slate-700 to-slate-900 text-white flex items-center justify-center shadow-md shadow-slate-900/10 group-hover:scale-105 transition-transform">
+                  <span class="material-symbols-outlined text-xl">
+                    admin_panel_settings
+                  </span>
                 </div>
                 <div
                   id="role-radio-admin"
@@ -578,8 +605,12 @@ const guruCount = 0;
               </div>
               <div class="mt-3">
                 <div class="flex items-center gap-1 mb-1">
-                  <h4 class="text-xs font-black text-slate-900">Administrator</h4>
-                  <span class="text-[8px] font-bold text-slate-700 bg-slate-200 px-1.5 py-0.2 rounded-full">Akses Penuh</span>
+                  <h4 class="text-xs font-black text-slate-900">
+                    Administrator
+                  </h4>
+                  <span class="text-[8px] font-bold text-slate-700 bg-slate-200 px-1.5 py-0.2 rounded-full">
+                    Akses Penuh
+                  </span>
                 </div>
                 <p class="text-[10px] text-slate-600 leading-relaxed">
                   Pengelola sistem IT dan perangkat IoT RFID.
@@ -588,21 +619,17 @@ const guruCount = 0;
             </div>
           </div>
 
-          <div
-            class="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 text-[11px] text-slate-600 flex items-center gap-2"
-          >
-            <span class="material-symbols-outlined text-blue-600 text-base"
-              >info</span
-            >
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 text-[11px] text-slate-600 flex items-center gap-2">
+            <span class="material-symbols-outlined text-blue-600 text-base">
+              info
+            </span>
             <span>Formulir akan menyesuaikan otomatis berdasarkan peran.</span>
           </div>
         </div>
 
         <!-- ================= TAHAP 2: DATA POKOK ================= -->
         <div id="step-panel-2" class="step-panel space-y-4 hidden">
-          <div
-            class="flex items-start justify-between border-b border-slate-100 pb-3"
-          >
+          <div class="flex items-start justify-between border-b border-slate-100 pb-3">
             <div>
               <h3
                 id="step-2-title"
@@ -630,25 +657,27 @@ const guruCount = 0;
               >
                 <span
                   id="avatar-default-icon"
-                  class="material-symbols-outlined text-2xl">photo_camera</span
+                  class="material-symbols-outlined text-2xl"
                 >
+                  photo_camera
+                </span>
                 <img
                   id="avatar-preview-img"
                   class="w-full h-full object-cover hidden"
                   alt="Foto Siswa"
                 />
-                <div
-                  class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"
-                >
-                  <span class="material-symbols-outlined text-xs text-white"
-                    >upload</span
-                  >
+                <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                  <span class="material-symbols-outlined text-xs text-white">
+                    upload
+                  </span>
                 </div>
               </div>
               <span
                 id="avatar-label"
-                class="text-[10px] font-bold text-blue-600">Foto Siswa</span
+                class="text-[10px] font-bold text-blue-600"
               >
+                Foto Siswa
+              </span>
             </div>
           </div>
 
@@ -656,8 +685,9 @@ const guruCount = 0;
             <label
               for="student-name-input"
               class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5"
-              >Nama Lengkap *</label
             >
+              Nama Lengkap *
+            </label>
             <input
               id="student-name-input"
               required
@@ -672,8 +702,9 @@ const guruCount = 0;
                 id="label-identifier"
                 for="student-identifier-input"
                 class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5"
-                >NISN *</label
               >
+                NISN *
+              </label>
               <input
                 id="student-identifier-input"
                 type="tel"
@@ -688,8 +719,9 @@ const guruCount = 0;
               <label
                 for="student-birth-input"
                 class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5"
-                >Tanggal Lahir</label
               >
+                Tanggal Lahir
+              </label>
               <input
                 id="student-birth-input"
                 placeholder="Contoh: 12 Mei 2007"
@@ -702,8 +734,9 @@ const guruCount = 0;
             <label
               for="student-address-input"
               class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5"
-              >Alamat *</label
             >
+              Alamat *
+            </label>
             <input
               id="student-address-input"
               required
@@ -716,8 +749,9 @@ const guruCount = 0;
             <label
               for="student-email-input"
               class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5"
-              >Email</label
             >
+              Email
+            </label>
             <input
               id="student-email-input"
               type="email"
@@ -728,14 +762,11 @@ const guruCount = 0;
 
           <!-- Gender Radio Buttons Sesuai Foto -->
           <div>
-            <span
-              class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-2"
-              >Jenis Kelamin *</span
-            >
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-2">
+              Jenis Kelamin *
+            </span>
             <div class="flex items-center gap-6">
-              <label
-                class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800"
-              >
+              <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800">
                 <input
                   type="radio"
                   name="gender-radio"
@@ -745,9 +776,7 @@ const guruCount = 0;
                 />
                 <span>Laki-laki</span>
               </label>
-              <label
-                class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800"
-              >
+              <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800">
                 <input
                   type="radio"
                   name="gender-radio"
@@ -777,15 +806,16 @@ const guruCount = 0;
                 id="label-category-select"
                 for="student-category-select"
                 class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5"
-                >Keahlian *</label
               >
+                Keahlian *
+              </label>
               <select
                 id="student-category-select"
                 class="w-full text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200/90 rounded-2xl px-4 py-3 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-2xs"
               >
-                <option value="rpl" selected
-                  >Rekayasa Perangkat Lunak (RPL)</option
-                >
+                <option value="rpl" selected>
+                  Rekayasa Perangkat Lunak (RPL)
+                </option>
                 <option value="akl">Akuntansi & Keuangan Lembaga (AKL)</option>
                 <option value="alumni">Alumni (Lulus Sekolah)</option>
               </select>
@@ -795,8 +825,9 @@ const guruCount = 0;
                 id="label-class-input"
                 for="student-class-input"
                 class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5"
-                >Kelas Aktif *</label
               >
+                Kelas Aktif *
+              </label>
               <input
                 id="student-class-input"
                 required
@@ -818,7 +849,9 @@ const guruCount = 0;
               id="student-tag-select"
               class="w-full text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200/90 rounded-2xl px-4 py-3 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-2xs"
             >
-              <option value="" selected>Guru Biasa / Pengajar</option>
+              <option value="" selected>
+                Guru Biasa / Pengajar
+              </option>
               <option value="waka">Waka Kesiswaan (Akses Admin)</option>
               <option value="kepsek">Kepala Sekolah (Akses Admin)</option>
               <option value="bendahara">Bendahara / Staf TU</option>
@@ -835,13 +868,15 @@ const guruCount = 0;
                 id="label-parent-phone"
                 for="student-parent-phone"
                 class="block text-[11px] font-bold uppercase tracking-wider text-slate-700"
-                >WhatsApp Wali *</label
               >
+                WhatsApp Siswa *
+              </label>
               <span
                 id="phone-counter-admin"
                 class="text-[10px] font-mono font-bold text-slate-400"
-                >0 / 10–13 digit</span
               >
+                0 / 10–13 digit
+              </span>
             </div>
             <input
               id="student-parent-phone"
@@ -873,16 +908,12 @@ const guruCount = 0;
             </p>
           </div>
 
-          <div
-            class="p-4 bg-gradient-to-br from-blue-50/80 to-indigo-50/80 rounded-2xl border border-blue-200/70 space-y-3"
-          >
+          <div class="p-4 bg-gradient-to-br from-blue-50/80 to-indigo-50/80 rounded-2xl border border-blue-200/70 space-y-3">
             <div class="flex items-center justify-between">
-              <span
-                class="text-xs font-bold text-blue-950 flex items-center gap-1.5"
-              >
-                <span class="material-symbols-outlined text-blue-600 text-base"
-                  >contactless</span
-                >
+              <span class="text-xs font-bold text-blue-950 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-blue-600 text-base">
+                  contactless
+                </span>
                 <span>UID RFID *</span>
               </span>
               <button
@@ -896,35 +927,38 @@ const guruCount = 0;
             <input
               id="student-uid-input"
               type="text"
+              inputmode="numeric"
+              pattern="[0-9]{9,10}"
               required
-              maxlength="20"
-              placeholder="Nomor kartu RFID (Desimal)"
+              maxlength="10"
+              placeholder="Nomor kartu RFID (9–10 digit)"
               class="w-full text-sm font-mono font-black uppercase tracking-widest text-blue-950 bg-white border-2 border-blue-300/80 rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-inner"
             />
-            <div
-              class="flex items-center gap-2 text-[11px] text-blue-900 font-semibold"
-            >
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"
-              ></span>
+            <div class="flex items-center gap-2 text-[11px] text-blue-900 font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span>Scanner siap membaca kartu</span>
             </div>
           </div>
 
           <!-- Ringkasan Data Sebelum Simpan -->
-          <div
-            class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70 text-xs space-y-1.5 font-medium text-slate-700"
-          >
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70 text-xs space-y-1.5 font-medium text-slate-700">
             <div class="flex justify-between">
               <span class="text-slate-400">Nama:</span>
-              <span id="summary-name" class="font-bold text-slate-900">-</span>
+              <span id="summary-name" class="font-bold text-slate-900">
+                -
+              </span>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-400">Peran:</span>
-              <span id="summary-role" class="font-bold text-blue-700">-</span>
+              <span id="summary-role" class="font-bold text-blue-700">
+                -
+              </span>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-400">Kelas:</span>
-              <span id="summary-class" class="font-bold text-blue-700">-</span>
+              <span id="summary-class" class="font-bold text-blue-700">
+                -
+              </span>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-400">Server:</span>
@@ -937,13 +971,10 @@ const guruCount = 0;
         <div
           id="student-form-error"
           class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-2xl font-medium"
-        >
-        </div>
+        ></div>
 
         <!-- Tombol Aksi Kapsul Sesuai Desain Foto (Save & Continue) -->
-        <div
-          class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100"
-        >
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100">
           <button
             type="button"
             id="btn-step-prev"
@@ -975,11 +1006,9 @@ const guruCount = 0;
   <!-- Modal Dialog: Kenaikan Kelas Siswa (Khusus Kepsek & Waka) -->
   <div
     id="promote-modal"
-    class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto"
+    class="fixed inset-0 z-50 bg-slate-900/60 hidden items-center justify-center p-4 overflow-y-auto"
   >
-    <div
-      class="bg-white rounded-xl max-w-xl w-full p-6 sm:p-7 shadow-xl border border-slate-200/80 space-y-5 relative overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8"
-    >
+    <div class="bg-white rounded-xl max-w-xl w-full p-6 sm:p-7 shadow-xl border border-slate-200/80 space-y-5 relative overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8">
       <!-- Header Modal -->
       <div class="flex items-center justify-between relative z-10 pb-3 border-b border-slate-100">
         <div class="flex items-center gap-3">
@@ -987,8 +1016,12 @@ const guruCount = 0;
             <span class="material-symbols-outlined text-xl">school</span>
           </div>
           <div>
-            <h2 class="text-base font-bold text-slate-900 tracking-tight">Kenaikan Kelas Siswa</h2>
-            <p class="text-[11px] text-slate-400 font-medium">Khusus Otorisasi Kepala Sekolah & Waka Kesiswaan</p>
+            <h2 class="text-base font-bold text-slate-900 tracking-tight">
+              Kenaikan Kelas Siswa
+            </h2>
+            <p class="text-[11px] text-slate-400 font-medium">
+              Khusus Otorisasi Kepala Sekolah & Waka Kesiswaan
+            </p>
           </div>
         </div>
         <button
@@ -1005,7 +1038,10 @@ const guruCount = 0;
         <!-- Rombel Asal & Rombel Tujuan Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label for="promote-source-class" class="block text-[11px] font-bold text-slate-700 mb-1.5">
+            <label
+              for="promote-source-class"
+              class="block text-[11px] font-bold text-slate-700 mb-1.5"
+            >
               Rombel Asal:
             </label>
             <select
@@ -1016,7 +1052,10 @@ const guruCount = 0;
             </select>
           </div>
           <div>
-            <label for="promote-target-class" class="block text-[11px] font-bold text-slate-700 mb-1.5">
+            <label
+              for="promote-target-class"
+              class="block text-[11px] font-bold text-slate-700 mb-1.5"
+            >
               Rombel Tujuan:
             </label>
             <select
@@ -1036,11 +1075,19 @@ const guruCount = 0;
         <!-- Section Checklist Siswa -->
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs px-1">
-            <span id="promote-student-count-badge" class="font-bold text-slate-700">
+            <span
+              id="promote-student-count-badge"
+              class="font-bold text-slate-700"
+            >
               0 Siswa Terdaftar
             </span>
             <label class="inline-flex items-center gap-1.5 font-bold text-blue-700 cursor-pointer select-none">
-              <input type="checkbox" id="promote-check-all" checked class="rounded text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <input
+                type="checkbox"
+                id="promote-check-all"
+                checked
+                class="rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
+              />
               <span>Pilih Semua</span>
             </label>
           </div>
@@ -1050,7 +1097,9 @@ const guruCount = 0;
             id="promote-students-list"
             class="max-h-56 overflow-y-auto space-y-2 p-3 rounded-2xl bg-slate-50/70 border border-slate-200/80 divide-y divide-slate-100"
           >
-            <p class="text-center text-xs text-slate-400 py-6">Pilih rombel asal di atas untuk memuat siswa...</p>
+            <p class="text-center text-xs text-slate-400 py-6">
+              Pilih rombel asal di atas untuk memuat siswa...
+            </p>
           </div>
           <p class="text-[10px] text-slate-400 px-1 italic">
             * Hilangkan centang pada nama siswa yang tinggal kelas (tidak naik).
@@ -1059,11 +1108,19 @@ const guruCount = 0;
 
         <!-- Opsi Pemutihan Poin -->
         <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-bold cursor-pointer select-none">
-          <input type="checkbox" id="promote-reset-points" checked class="rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+          <input
+            type="checkbox"
+            id="promote-reset-points"
+            checked
+            class="rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+          />
           <span>Reset Poin Siswa ke 100 Poin Penuh (Tahun Ajaran Baru)</span>
         </label>
 
-        <div id="promote-error-msg" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+        <div
+          id="promote-error-msg"
+          class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"
+        ></div>
 
         <!-- Tombol Aksi Bawah -->
         <div class="pt-2 flex items-center justify-between gap-3 border-t border-slate-100">
@@ -1083,6 +1140,46 @@ const guruCount = 0;
             <span>Terapkan Kenaikan Kelas</span>
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus Civitas -->
+  <div
+    id="delete-confirm-modal"
+    class="fixed inset-0 z-50 bg-slate-900/60 hidden items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-confirm-title"
+  >
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200/80 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-lg">delete</span>
+        </div>
+        <div class="min-w-0">
+          <h3 id="delete-confirm-title" class="text-sm font-bold text-slate-900">
+            Hapus Data Siswa?
+          </h3>
+          <p id="delete-confirm-desc" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button
+          type="button"
+          id="btn-cancel-delete-modal"
+          class="min-h-[40px] px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition-colors cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          id="btn-confirm-delete-modal"
+          class="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+        >
+          Ya, Hapus
+        </button>
       </div>
     </div>
   </div>
@@ -1141,13 +1238,19 @@ const guruCount = 0;
       "search-civitas-input",
     ) as HTMLInputElement | null;
 
+    function filterVisibleCivitas(list: any[]): any[] {
+      return list.filter(
+        (s: any) => s?.role !== "admin" && s?.category !== "admin",
+      );
+    }
+
     function loadCachedData() {
       try {
         const cached = localStorage.getItem("civitas_data_cache");
         if (cached) {
           const parsed = JSON.parse(cached);
           if (Array.isArray(parsed.students)) {
-            allStudents = parsed.students;
+            allStudents = filterVisibleCivitas(parsed.students);
             currentLogs = parsed.logs || [];
             currentPermissions = parsed.permissions || [];
             updateCategoryCounts();
@@ -1157,20 +1260,42 @@ const guruCount = 0;
       } catch (e) {}
     }
 
-    async function loadData() {
+    function saveCivitasLocalCache() {
       try {
-        const [sRes, lRes, pRes] = await Promise.all([
-          fetch("/api/students"),
-          fetch("/api/attendance?t=" + Date.now()),
-          fetch("/api/permissions"),
-        ]);
-        allStudents = await sRes.json();
-        currentLogs = await lRes.json();
-        currentPermissions = await pRes.json();
+        localStorage.setItem(
+          "civitas_data_cache",
+          JSON.stringify({
+            students: allStudents,
+            logs: currentLogs,
+            permissions: currentPermissions,
+          }),
+        );
+      } catch (e) {}
+    }
 
-        try {
-          localStorage.setItem("civitas_data_cache", JSON.stringify({ students: allStudents, logs: currentLogs, permissions: currentPermissions }));
-        } catch (e) {}
+    let loadSeq = 0;
+
+    async function loadData(forceFresh = false) {
+      const seq = ++loadSeq;
+      try {
+        const ts = Date.now();
+        const [sRes, lRes, pRes] = await Promise.all([
+          fetch("/api/students?" + (forceFresh ? "fresh=1&" : "") + "t=" + ts, { cache: "no-store" }),
+          fetch("/api/attendance?t=" + ts, { cache: "no-store" }),
+          fetch("/api/permissions?t=" + ts, { cache: "no-store" }),
+        ]);
+        const sData = sRes.ok ? await sRes.json().catch(() => null) : null;
+        const lData = lRes.ok ? await lRes.json().catch(() => null) : null;
+        const pData = pRes.ok ? await pRes.json().catch(() => null) : null;
+        if (seq !== loadSeq) return;
+
+        if (Array.isArray(sData)) allStudents = filterVisibleCivitas(sData);
+        if (Array.isArray(lData)) currentLogs = lData;
+        if (Array.isArray(pData)) currentPermissions = pData;
+
+        if (Array.isArray(sData)) {
+          saveCivitasLocalCache();
+        }
 
         updateCategoryCounts();
         renderTable();
@@ -1182,9 +1307,16 @@ const guruCount = 0;
     loadCachedData();
 
     function updateCategoryCounts() {
-      const isAlumni = (s: any) => s.category === "alumni" || (s.className || "").toLowerCase().includes("alumni") || (s.className || "").toLowerCase().includes("lulus");
-      const akl = allStudents.filter((s) => s.category === "akl" && !isAlumni(s)).length;
-      const rpl = allStudents.filter((s) => s.category === "rpl" && !isAlumni(s)).length;
+      const isAlumni = (s: any) =>
+        s.category === "alumni" ||
+        (s.className || "").toLowerCase().includes("alumni") ||
+        (s.className || "").toLowerCase().includes("lulus");
+      const akl = allStudents.filter(
+        (s) => s.category === "akl" && !isAlumni(s),
+      ).length;
+      const rpl = allStudents.filter(
+        (s) => s.category === "rpl" && !isAlumni(s),
+      ).length;
       const guru = allStudents.filter(
         (s) => s.role === "guru" || s.category === "guru",
       ).length;
@@ -1203,6 +1335,15 @@ const guruCount = 0;
         headerTotal.textContent = `${allStudents.length} Terdaftar`;
     }
 
+    function escapeHtml(str: any): string {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
     function renderTable() {
       if (!tbody && !mobileContainer) return;
 
@@ -1218,8 +1359,6 @@ const guruCount = 0;
           (activeFilter === "alumni" && isAlumniStudent) ||
           (activeFilter === "guru" &&
             (s.role === "guru" || s.category === "guru")) ||
-          (activeFilter === "admin" &&
-            (s.role === "admin" || s.category === "admin")) ||
           (s.category === activeFilter && !isAlumniStudent);
 
         const matchQuery =
@@ -1269,14 +1408,20 @@ const guruCount = 0;
               : item.className.split(" ")[0] || "X";
 
         // Normalisasi pencocokan log ke siswa (kebal leading zero, huruf besar/kecil, atau kecocokan ID/Nama)
-        const itemCleanUid = (item.rfidUid || '').trim().toUpperCase().replace(/^0+/, '');
-        const itemName = (item.name || '').trim().toLowerCase();
-        const itemId = (item.id || '').trim().toUpperCase();
+        const itemCleanUid = (item.rfidUid || "")
+          .trim()
+          .toUpperCase()
+          .replace(/^0+/, "");
+        const itemName = (item.name || "").trim().toLowerCase();
+        const itemId = (item.id || "").trim().toUpperCase();
 
         const studentLogs = currentLogs.filter((l: any) => {
-          const lCleanUid = (l.rfidUid || '').trim().toUpperCase().replace(/^0+/, '');
-          const lName = (l.name || '').trim().toLowerCase();
-          const lId = (l.id || '').trim().toUpperCase();
+          const lCleanUid = (l.rfidUid || "")
+            .trim()
+            .toUpperCase()
+            .replace(/^0+/, "");
+          const lName = (l.name || "").trim().toLowerCase();
+          const lId = (l.id || "").trim().toUpperCase();
           return (
             (itemCleanUid && lCleanUid && itemCleanUid === lCleanUid) ||
             (itemId && lId.includes(itemId)) ||
@@ -1285,9 +1430,12 @@ const guruCount = 0;
         });
 
         // Prioritas presensi masuk: Utamakan log 'Hadir' atau 'Terlambat' asli di atas tiket 'Alpa' otomatis
-        const masukLogs = studentLogs.filter((l: any) => l.type === 'masuk');
-        const masukLog = masukLogs.find((l: any) => l.status === 'Hadir' || l.status === 'Terlambat') || masukLogs[0];
-        const pulangLog = studentLogs.find((l: any) => l.type === 'pulang');
+        const masukLogs = studentLogs.filter((l: any) => l.type === "masuk");
+        const masukLog =
+          masukLogs.find(
+            (l: any) => l.status === "Hadir" || l.status === "Terlambat",
+          ) || masukLogs[0];
+        const pulangLog = studentLogs.find((l: any) => l.type === "pulang");
 
         // Cek apakah civitas memiliki izin resmi yang disetujui untuk hari ini
         const todayStr = new Date().toLocaleDateString("en-CA", {
@@ -1307,8 +1455,12 @@ const guruCount = 0;
           );
         });
 
-        const masukTimeStr = masukLog?.time ? masukLog.time.substring(0, 5) : '';
-        const pulangTimeStr = pulangLog?.time ? pulangLog.time.substring(0, 5) : '';
+        const masukTimeStr = masukLog?.time
+          ? masukLog.time.substring(0, 5)
+          : "";
+        const pulangTimeStr = pulangLog?.time
+          ? pulangLog.time.substring(0, 5)
+          : "";
 
         let statusBadgeHtml = "";
 
@@ -1330,13 +1482,14 @@ const guruCount = 0;
                 BOLOS
               </span>
               <span class="text-[11px] font-mono text-slate-500 whitespace-nowrap">
-                ${masukTimeStr ? `Masuk ${masukTimeStr} • ` : ''}Tanpa Pulang
+                ${masukTimeStr ? `Masuk ${masukTimeStr} • ` : ""}Tanpa Pulang
               </span>
             </div>
           `;
         } else if (masukLog && pulangLog) {
           const isLate = masukLog.status === "Terlambat";
-          const isAlpa = masukLog.status === "Alpa" || pulangLog.status === "Alpa";
+          const isAlpa =
+            masukLog.status === "Alpa" || pulangLog.status === "Alpa";
           if (isAlpa) {
             statusBadgeHtml = `
               <div class="inline-flex items-center gap-2">
@@ -1429,13 +1582,14 @@ const guruCount = 0;
               </div>
             `;
           } else {
+            const isSundayHol = typeof (window as any).isSchoolHoliday === "function" ? (window as any).isSchoolHoliday() : (new Date().getDay() === 0);
             statusBadgeHtml = `
               <div class="inline-flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase bg-slate-50 text-slate-500 border-slate-200 shrink-0">
-                  BELUM
+                <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase ${isSundayHol ? "bg-slate-100 text-slate-600 border-slate-200" : "bg-slate-50 text-slate-500 border-slate-200"} shrink-0">
+                  ${isSundayHol ? "LIBUR" : "BELUM"}
                 </span>
                 <span class="text-[11px] text-slate-400 whitespace-nowrap">
-                  Belum Hadir
+                  ${isSundayHol ? "Libur Sekolah" : "Belum Hadir"}
                 </span>
               </div>
             `;
@@ -1478,10 +1632,18 @@ const guruCount = 0;
             '<span class="text-slate-400 font-medium">RFID: Aktif</span>';
         }
 
-        const isItemAlumni = (item.category === "alumni" || (item.className || "").toLowerCase().includes("alumni") || (item.className || "").toLowerCase().includes("lulus")) ? "true" : "false";
+        const isItemAlumni =
+          item.category === "alumni" ||
+          (item.className || "").toLowerCase().includes("alumni") ||
+          (item.className || "").toLowerCase().includes("lulus")
+            ? "true"
+            : "false";
 
-        // Desktop Table Row
-        tableHtml += `
+        const isDesktop = window.innerWidth >= 768;
+
+        // Desktop Table Row (hanya dibangun saat viewport desktop)
+        if (isDesktop) {
+          tableHtml += `
           <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-blue-50/40 transition-colors duration-150 group">
             <td class="py-3 px-4">
               <div class="flex items-center gap-3">
@@ -1490,10 +1652,10 @@ const guruCount = 0;
                 </div>
                 <div class="truncate">
                   <a href="/profil-siswa?id=${item.id}" class="font-semibold text-xs text-slate-900 group-hover:text-blue-600 transition-colors truncate hover:underline block" title="Buka Profil ${roleLabel}">
-                    ${item.name}
+                    ${escapeHtml(item.name)}
                   </a>
                   <p class="text-[10px] text-slate-400 font-mono mt-0.5">
-                    ID: ${item.identifier || "-"} • ${rfidBadgeHtml}
+                    ID: ${escapeHtml(item.identifier || "-")} • ${rfidBadgeHtml}
                   </p>
                 </div>
               </div>
@@ -1502,7 +1664,7 @@ const guruCount = 0;
               <span class="font-mono text-xs font-medium text-slate-700">${tingkat}</span>
             </td>
             <td class="py-3 px-3 truncate">
-              <span class="text-xs font-medium text-slate-800">${item.className}</span>
+              <span class="text-xs font-medium text-slate-800">${escapeHtml(item.className)}</span>
               ${tagBadge}
             </td>
             <td class="py-3 px-3">${statusBadgeHtml}</td>
@@ -1526,7 +1688,7 @@ const guruCount = 0;
                 </button>
                 <button
                   type="button"
-                  data-student='${JSON.stringify(item)}'
+                  data-id="${item.id}"
                   class="btn-row-edit p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200/80 shadow-2xs transition-colors cursor-pointer inline-flex items-center justify-center"
                   title="Edit Data & Pairing Kartu"
                 >
@@ -1535,7 +1697,7 @@ const guruCount = 0;
                 <button
                   type="button"
                   data-id="${item.id}"
-                  data-name="${item.name}"
+                  data-name="${escapeHtml(item.name)}"
                   class="btn-row-delete p-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200/80 shadow-2xs transition-colors cursor-pointer inline-flex items-center justify-center"
                   title="Hapus Siswa"
                 >
@@ -1545,9 +1707,9 @@ const guruCount = 0;
             </td>
           </tr>
         `;
-
-        // Mobile Card Item
-        mobileHtml += `
+        } else {
+          // Mobile Card Item (hanya dibangun saat viewport mobile)
+          mobileHtml += `
           <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-2.5">
             <div class="flex items-start justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -1556,10 +1718,10 @@ const guruCount = 0;
                 </div>
                 <div class="min-w-0">
                   <a href="/profil-siswa?id=${item.id}" class="font-semibold text-slate-900 hover:text-blue-600 transition-colors block truncate text-xs" title="Buka Profil ${roleLabel}">
-                    ${item.name}
+                    ${escapeHtml(item.name)}
                   </a>
                   <p class="text-[10px] text-slate-400 font-mono mt-0.5">
-                    ID: ${item.identifier || "-"} • ${rfidBadgeHtml}
+                    ID: ${escapeHtml(item.identifier || "-")} • ${rfidBadgeHtml}
                   </p>
                 </div>
               </div>
@@ -1571,7 +1733,7 @@ const guruCount = 0;
             <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
               <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                 <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] border border-slate-200">${tingkat}</span>
-                <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium text-[10px] border border-blue-200/60 truncate max-w-[120px]">${item.className}</span>
+                <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium text-[10px] border border-blue-200/60 truncate max-w-[120px]">${escapeHtml(item.className)}</span>
                 ${tagBadge}
               </div>
               <div class="flex items-center gap-1 shrink-0">
@@ -1593,7 +1755,7 @@ const guruCount = 0;
                 </button>
                 <button
                   type="button"
-                  data-student='${JSON.stringify(item)}'
+                  data-id="${item.id}"
                   class="btn-row-edit p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200/80 shadow-2xs transition-colors cursor-pointer inline-flex items-center justify-center"
                   title="Edit Data"
                 >
@@ -1602,7 +1764,7 @@ const guruCount = 0;
                 <button
                   type="button"
                   data-id="${item.id}"
-                  data-name="${item.name}"
+                  data-name="${escapeHtml(item.name)}"
                   class="btn-row-delete p-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200/80 shadow-2xs transition-colors cursor-pointer inline-flex items-center justify-center"
                   title="Hapus"
                 >
@@ -1612,49 +1774,59 @@ const guruCount = 0;
             </div>
           </div>
         `;
+        }
       });
 
-      if (tbody) tbody.innerHTML = tableHtml;
-      if (mobileContainer) mobileContainer.innerHTML = mobileHtml;
+      const isDesktopRender = window.innerWidth >= 768;
+      if (isDesktopRender && tbody) tbody.innerHTML = tableHtml;
+      else if (!isDesktopRender && mobileContainer) mobileContainer.innerHTML = mobileHtml;
 
-      // Wire Row Buttons
-      const wireRowActions = (container: HTMLElement | null) => {
-        if (!container) return;
-        container.querySelectorAll(".btn-row-tap").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const isAlumni = (btn as HTMLElement).dataset.isAlumni === "true";
-            if (isAlumni) {
-              alert(
-                "Presensi ditolak: Siswa ini berstatus Alumni (Lulus). Presensi harian gerbang tidak berlaku untuk Alumni.",
-              );
-              return;
-            }
-            const uid = (btn as HTMLElement).dataset.uid;
-            if (uid && (window as any).tap) (window as any).tap(uid);
-          });
-        });
-
-        container.querySelectorAll(".btn-row-edit").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const s = JSON.parse((btn as HTMLElement).dataset.student || "{}");
-            openEditModal(s);
-          });
-        });
-
-        container.querySelectorAll(".btn-row-delete").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const id = (btn as HTMLElement).dataset.id;
-            const name = (btn as HTMLElement).dataset.name;
-            if (id && confirm(`Hapus siswa "${name}" dari sistem?`)) {
-              deleteStudentItem(id);
-            }
-          });
-        });
-      };
-
-      wireRowActions(tbody);
-      wireRowActions(mobileContainer);
+      attachDelegatedRowActions(tbody);
+      attachDelegatedRowActions(mobileContainer);
     }
+
+    function attachDelegatedRowActions(container: HTMLElement | null) {
+      if (!container || container.dataset.delegated === "true") return;
+      container.dataset.delegated = "true";
+      container.addEventListener("click", (e) => {
+        const target = e.target as HTMLElement | null;
+        if (!target) return;
+
+        const tapBtn = target.closest(".btn-row-tap") as HTMLElement | null;
+        if (tapBtn) {
+          if (tapBtn.dataset.isAlumni === "true") {
+            alert(
+              "Presensi ditolak: Siswa ini berstatus Alumni (Lulus). Presensi harian gerbang tidak berlaku untuk Alumni.",
+            );
+            return;
+          }
+          const uid = tapBtn.dataset.uid;
+          if (uid && (window as any).tap) (window as any).tap(uid);
+          return;
+        }
+
+        const editBtn = target.closest(".btn-row-edit") as HTMLElement | null;
+        if (editBtn) {
+          const id = editBtn.dataset.id;
+          const s = allStudents.find((st) => String(st.id) === String(id));
+          if (s) openEditModal(s);
+          return;
+        }
+
+        const delBtn = target.closest(".btn-row-delete") as HTMLElement | null;
+        if (delBtn) {
+          const id = delBtn.dataset.id;
+          const name = delBtn.dataset.name;
+          if (id) {
+            openDeleteConfirmModal(id, name || "civitas ini");
+          }
+        }
+      });
+    }
+
+    window.matchMedia("(min-width: 768px)").addEventListener("change", () => {
+      renderTable();
+    });
 
     // Multi-Step Stepper & Avatar Elements
     let currentStep = 1;
@@ -1718,21 +1890,21 @@ const guruCount = 0;
                 height = maxDim;
               }
             }
-            const canvas = document.createElement('canvas');
+            const canvas = document.createElement("canvas");
             canvas.width = width;
             canvas.height = height;
-            const ctx = canvas.getContext('2d');
+            const ctx = canvas.getContext("2d");
             if (ctx) {
               ctx.drawImage(img, 0, 0, width, height);
-              resolve(canvas.toDataURL('image/jpeg', 0.7));
+              resolve(canvas.toDataURL("image/jpeg", 0.7));
             } else {
-              resolve((e.target?.result as string) || '');
+              resolve((e.target?.result as string) || "");
             }
           };
-          img.onerror = () => resolve((e.target?.result as string) || '');
+          img.onerror = () => resolve((e.target?.result as string) || "");
           img.src = e.target?.result as string;
         };
-        reader.onerror = () => resolve('');
+        reader.onerror = () => resolve("");
         reader.readAsDataURL(file);
       });
     }
@@ -1880,6 +2052,19 @@ const guruCount = 0;
       ) as HTMLSelectElement | null;
       if (tagSelect) tagSelect.value = tag;
 
+      // Sesuaikan batas digit UID / Kode Login (Admin: 6-15 digit, Siswa/Guru: 9-10 digit)
+      if (uidInput) {
+        if (role === "admin") {
+          uidInput.maxLength = 15;
+          uidInput.pattern = "[0-9]{6,15}";
+          uidInput.placeholder = "Kode login / UID Admin (6–15 digit)";
+        } else {
+          uidInput.maxLength = 10;
+          uidInput.pattern = "[0-9]{9,10}";
+          uidInput.placeholder = "Nomor kartu RFID (9–10 digit)";
+        }
+      }
+
       // Dynamic labels
       const step2Title = document.getElementById("step-2-title");
       const step2Subtitle = document.getElementById("step-2-subtitle");
@@ -1910,15 +2095,14 @@ const guruCount = 0;
         }
         if (labelClass) labelClass.textContent = "Kelas Aktif *";
         if (classInput) classInput.placeholder = "Contoh: XII RPL";
-        if (labelParentPhone) labelParentPhone.textContent = "WhatsApp Wali *";
+        if (labelParentPhone) labelParentPhone.textContent = "WhatsApp Siswa *";
       } else {
         const isAdm = role === "admin" || tag === "waka" || tag === "kepsek";
         if (step2Title)
           step2Title.textContent = isAdm
             ? "Identitas Administrator / Pejabat"
             : "Identitas Guru / Staf";
-        if (step2Subtitle)
-          step2Subtitle.textContent = "Nama dan NIP/NUPTK/ID.";
+        if (step2Subtitle) step2Subtitle.textContent = "Nama dan NIP/NUPTK/ID.";
         if (labelIdentifier) labelIdentifier.textContent = "NIP / NUPTK / ID *";
         if (identInput)
           identInput.placeholder = "Contoh: 198503152010011002 atau NUPTK";
@@ -1927,10 +2111,8 @@ const guruCount = 0;
 
         if (step3Title) step3Title.textContent = "Penugasan & Jabatan";
         if (step3Subtitle)
-          step3Subtitle.textContent =
-            "Tentukan jabatan struktural di sekolah.";
-        if (labelCategory)
-          labelCategory.textContent = "Kategori Penugasan *";
+          step3Subtitle.textContent = "Tentukan jabatan struktural di sekolah.";
+        if (labelCategory) labelCategory.textContent = "Kategori Penugasan *";
         if (catSelect) {
           catSelect.innerHTML = `
             <option value="guru" ${tag === "" ? "selected" : ""}>Dewan Guru (Umum)</option>
@@ -1946,10 +2128,8 @@ const guruCount = 0;
             classInput.value = "Wakil Kepala Sekolah (Kesiswaan)";
           else if (tag === "kepsek")
             classInput.value = "Kepala SMK Ma'arif Padang Ratu";
-          else if (tag === "bendahara")
-            classInput.value = "Bendahara Sekolah";
-          else if (role === "admin")
-            classInput.value = "Administrator Sekolah";
+          else if (tag === "bendahara") classInput.value = "Bendahara Sekolah";
+          else if (role === "admin") classInput.value = "Administrator Sekolah";
           else
             classInput.placeholder =
               "Contoh: Guru Pemrograman Web / Guru Kejuruan";
@@ -2295,7 +2475,9 @@ const guruCount = 0;
       }
       if (btnGenUid) btnGenUid.classList.remove("hidden");
       resetAvatar();
-      const defaultGRadio = document.querySelector('input[name="gender-radio"][value="L"]') as HTMLInputElement;
+      const defaultGRadio = document.querySelector(
+        'input[name="gender-radio"][value="L"]',
+      ) as HTMLInputElement;
       if (defaultGRadio) defaultGRadio.checked = true;
       setRole("siswa", "");
       const tagSelect = document.getElementById(
@@ -2323,8 +2505,10 @@ const guruCount = 0;
       if (birthInput) birthInput.value = student.birthDate || "";
       if (emailInput) emailInput.value = student.email || "";
       if (phoneInput) phoneInput.value = student.phone || "";
-      const g = student.gender === 'P' ? 'P' : 'L';
-      const gRadio = document.querySelector(`input[name="gender-radio"][value="${g}"]`) as HTMLInputElement;
+      const g = student.gender === "P" ? "P" : "L";
+      const gRadio = document.querySelector(
+        `input[name="gender-radio"][value="${g}"]`,
+      ) as HTMLInputElement;
       if (gRadio) gRadio.checked = true;
       const r = (
         student.role === "admin"
@@ -2379,6 +2563,13 @@ const guruCount = 0;
     btnCloseModal?.addEventListener("click", closeModal);
     btnCancelModal?.addEventListener("click", closeModal);
 
+    // Batasi ketikan UID RFID (Admin: 6–15 digit, Siswa/Guru: 9–10 digit)
+    uidInput?.addEventListener("input", () => {
+      const maxLen = selectedRole === "admin" ? 15 : 10;
+      const cleaned = uidInput.value.replace(/[^0-9]/g, "").slice(0, maxLen);
+      if (uidInput.value !== cleaned) uidInput.value = cleaned;
+    });
+
     // Generate random 9-digit decimal UID helper
     btnGenUid?.addEventListener("click", () => {
       const rand = Math.floor(100000000 + Math.random() * 900000000).toString();
@@ -2404,17 +2595,26 @@ const guruCount = 0;
 
       const uid = uidInput?.value?.trim().toUpperCase() || "";
       const isExistingAdmin = selectedRole === "admin" && !!idInput?.value;
-      if (!uid && !isExistingAdmin) {
+      const uidRegex = selectedRole === "admin" ? /^[0-9]{6,15}$/ : /^[0-9]{9,10}$/;
+      if (!isExistingAdmin && !uidRegex.test(uid)) {
         if (formError) {
-          formError.textContent =
-            "Nomor UID Kartu RFID wajib diisi (ketik manual, scan kartu, atau klik Acak UID Test).";
+          formError.textContent = !uid
+            ? "Nomor UID Kartu RFID wajib diisi (ketik manual, scan kartu, atau klik Acak UID Test)."
+            : selectedRole === "admin"
+              ? "Kode Login / UID Admin harus terdiri dari 6–15 digit angka."
+              : "Nomor UID Kartu RFID harus terdiri dari 9–10 digit angka.";
           formError.classList.remove("hidden");
         }
         uidInput?.focus();
         return;
       }
 
-      const selectedGender = (document.querySelector('input[name="gender-radio"]:checked') as HTMLInputElement)?.value || "L";
+      const selectedGender =
+        (
+          document.querySelector(
+            'input[name="gender-radio"]:checked',
+          ) as HTMLInputElement
+        )?.value || "L";
 
       const payload = {
         id: idInput?.value || undefined,
@@ -2434,7 +2634,8 @@ const guruCount = 0;
         tag:
           selectedTag ||
           (document.getElementById("student-tag-select") as HTMLSelectElement)
-            ?.value || "",
+            ?.value ||
+          "",
         address: addressInput?.value?.trim() || "Padang Ratu, Lampung",
         birthDate: birthInput?.value?.trim() || "",
         email: emailInput?.value?.trim() || "",
@@ -2456,7 +2657,7 @@ const guruCount = 0;
           return;
         }
         closeModal();
-        await loadData();
+        await loadData(true);
       } catch (err: any) {
         if (formError) {
           formError.textContent = err.message || "Terjadi kesalahan sistem";
@@ -2465,18 +2666,111 @@ const guruCount = 0;
       }
     });
 
+    const deletingIds = new Set<string>();
+    const deleteConfirmModal = document.getElementById("delete-confirm-modal");
+    const deleteConfirmDesc = document.getElementById("delete-confirm-desc");
+    const btnCancelDeleteModal = document.getElementById("btn-cancel-delete-modal");
+    const btnConfirmDeleteModal = document.getElementById(
+      "btn-confirm-delete-modal",
+    ) as HTMLButtonElement | null;
+    let pendingDeleteId: string | null = null;
+
+    function openDeleteConfirmModal(id: string, name: string) {
+      pendingDeleteId = id;
+      if (deleteConfirmDesc) {
+        deleteConfirmDesc.textContent = `Hapus "${name}" dari daftar siswa?`;
+      }
+      if (deleteConfirmModal) {
+        deleteConfirmModal.classList.remove("hidden");
+        deleteConfirmModal.classList.add("flex");
+        btnConfirmDeleteModal?.focus();
+      }
+    }
+
+    function closeDeleteConfirmModal() {
+      pendingDeleteId = null;
+      if (deleteConfirmModal) {
+        deleteConfirmModal.classList.add("hidden");
+        deleteConfirmModal.classList.remove("flex");
+      }
+    }
+
+    btnCancelDeleteModal?.addEventListener("click", closeDeleteConfirmModal);
+    btnConfirmDeleteModal?.addEventListener("click", () => {
+      const targetId = pendingDeleteId;
+      closeDeleteConfirmModal();
+      if (targetId) deleteStudentItem(targetId);
+    });
+    deleteConfirmModal?.addEventListener("click", (e) => {
+      if (e.target === deleteConfirmModal) closeDeleteConfirmModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.key === "Escape" &&
+        deleteConfirmModal &&
+        !deleteConfirmModal.classList.contains("hidden")
+      ) {
+        closeDeleteConfirmModal();
+      }
+    });
+
     async function deleteStudentItem(id: string) {
+      if (!id || deletingIds.has(id)) return;
+      deletingIds.add(id);
+
+      const prevStudents = allStudents;
+      const syncView = () => {
+        updateCategoryCounts();
+        renderTable();
+        saveCivitasLocalCache();
+      };
+      const rollback = (msg: string) => {
+        loadSeq += 1;
+        allStudents = prevStudents;
+        syncView();
+        (window as any).showToast?.(msg, "error");
+      };
+
+      loadSeq += 1;
+      allStudents = allStudents.filter((s: any) => String(s.id) !== String(id));
+      syncView();
+
+      const ctrl = new AbortController();
+      const abortTimer = setTimeout(() => ctrl.abort(), 12_000);
+
       try {
         const res = await fetch("/api/students", {
           method: "DELETE",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id }),
+          cache: "no-store",
+          signal: ctrl.signal,
         });
         if (res.ok) {
-          await loadData();
+          (window as any).showToast?.("Data civitas berhasil dihapus.", "success");
+          await loadData(true);
+        } else if (res.status === 404) {
+          (window as any).showToast?.("Data sudah tidak ada di database, daftar diperbarui.", "info");
+          await loadData(true);
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          const baseMsg = errData.message || "Gagal menghapus data civitas.";
+          const msg =
+            res.status === 403
+              ? `${baseMsg} Jika login sebagai Admin, silakan login ulang di /login.`
+              : baseMsg;
+          rollback(msg);
         }
-      } catch (e) {
+      } catch (e: any) {
         console.error("Gagal menghapus civitas:", e);
+        const errMsg =
+          e?.name === "AbortError"
+            ? "Koneksi timeout saat menghapus data (coba lagi)."
+            : "Koneksi gagal saat menghapus data: " + (e?.message || "Unknown error");
+        rollback(errMsg);
+      } finally {
+        clearTimeout(abortTimer);
+        deletingIds.delete(id);
       }
     }
 
@@ -2530,43 +2824,78 @@ const guruCount = 0;
       });
     }
 
-    // Instant Search
+    // Debounced Search (150ms) agar mengetik tidak berat
+    let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
     searchInput?.addEventListener("input", (e) => {
       searchQuery = (e.target as HTMLInputElement).value;
-      renderTable();
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        renderTable();
+      }, 150);
     });
 
     // ==========================================
     // FITUR KENAIKAN KELAS SISWA (KEPSEK & WAKA)
     // ==========================================
     const promoteModal = document.getElementById("promote-modal");
-    const btnOpenPromoteModal = document.getElementById("btn-open-promote-modal") as HTMLButtonElement | null;
-    const btnClosePromoteModal = document.getElementById("btn-close-promote-modal");
-    const btnCancelPromoteModal = document.getElementById("btn-cancel-promote-modal");
-    const promoteSourceSelect = document.getElementById("promote-source-class") as HTMLSelectElement | null;
-    const promoteTargetSelect = document.getElementById("promote-target-class") as HTMLSelectElement | null;
-    const promoteStudentsList = document.getElementById("promote-students-list");
-    const promoteCountBadge = document.getElementById("promote-student-count-badge");
-    const promoteCheckAll = document.getElementById("promote-check-all") as HTMLInputElement | null;
-    const promoteResetPoints = document.getElementById("promote-reset-points") as HTMLInputElement | null;
-    const btnSubmitPromote = document.getElementById("btn-submit-promote") as HTMLButtonElement | null;
+    const btnOpenPromoteModal = document.getElementById(
+      "btn-open-promote-modal",
+    ) as HTMLButtonElement | null;
+    const btnClosePromoteModal = document.getElementById(
+      "btn-close-promote-modal",
+    );
+    const btnCancelPromoteModal = document.getElementById(
+      "btn-cancel-promote-modal",
+    );
+    const promoteSourceSelect = document.getElementById(
+      "promote-source-class",
+    ) as HTMLSelectElement | null;
+    const promoteTargetSelect = document.getElementById(
+      "promote-target-class",
+    ) as HTMLSelectElement | null;
+    const promoteStudentsList = document.getElementById(
+      "promote-students-list",
+    );
+    const promoteCountBadge = document.getElementById(
+      "promote-student-count-badge",
+    );
+    const promoteCheckAll = document.getElementById(
+      "promote-check-all",
+    ) as HTMLInputElement | null;
+    const promoteResetPoints = document.getElementById(
+      "promote-reset-points",
+    ) as HTMLInputElement | null;
+    const btnSubmitPromote = document.getElementById(
+      "btn-submit-promote",
+    ) as HTMLButtonElement | null;
     const promoteErrorMsg = document.getElementById("promote-error-msg");
 
     function initPromoteAuth() {
       const authRaw = localStorage.getItem("auth_civitas");
       let civ: any = null;
-      try { if (authRaw) civ = JSON.parse(authRaw); } catch {}
+      try {
+        if (authRaw) civ = JSON.parse(authRaw);
+      } catch {}
       const authRole = localStorage.getItem("auth_role") || civ?.role || "";
       const tag = civ?.tag || "";
-      const isWaka = tag === "waka" || (civ?.className && (civ.className.toLowerCase().includes("waka") || civ.className.toLowerCase().includes("wakil")));
-      const isKepsek = !isWaka && (tag === "kepsek" || (civ?.className && civ.className.toLowerCase().includes("kepala sekolah")));
-      const isAdmin = authRole === "admin" || sessionStorage.getItem("bypass_login") === "true";
+      const isWaka =
+        tag === "waka" ||
+        (civ?.className &&
+          (civ.className.toLowerCase().includes("waka") ||
+            civ.className.toLowerCase().includes("wakil")));
+      const isKepsek =
+        !isWaka &&
+        (tag === "kepsek" ||
+          (civ?.className &&
+            civ.className.toLowerCase().includes("kepala sekolah")));
+      const isAdmin = authRole === "admin";
       const canPromote = isKepsek || isWaka || isAdmin;
 
       if (btnOpenPromoteModal) {
         if (!canPromote) {
           btnOpenPromoteModal.disabled = true;
-          btnOpenPromoteModal.title = "Akses ditolak: Hanya Kepala Sekolah & Waka Kesiswaan yang berhak menaikkan kelas.";
+          btnOpenPromoteModal.title =
+            "Akses ditolak: Hanya Kepala Sekolah & Waka Kesiswaan yang berhak menaikkan kelas.";
         } else {
           btnOpenPromoteModal.disabled = false;
         }
@@ -2581,13 +2910,19 @@ const guruCount = 0;
 
       // Isi dropdown rombel asal
       if (promoteSourceSelect) {
-        promoteSourceSelect.innerHTML = '<option value="">Pilih Rombel Asal...</option>';
+        promoteSourceSelect.innerHTML =
+          '<option value="">Pilih Rombel Asal...</option>';
         const studentClasses = Array.from(
           new Set(
             allStudents
-              .filter((s) => s.role === "siswa" && s.className && !s.className.toLowerCase().includes("alumni"))
-              .map((s) => s.className.trim())
-          )
+              .filter(
+                (s) =>
+                  s.role === "siswa" &&
+                  s.className &&
+                  !s.className.toLowerCase().includes("alumni"),
+              )
+              .map((s) => s.className.trim()),
+          ),
         ).sort();
 
         studentClasses.forEach((cls) => {
@@ -2599,7 +2934,8 @@ const guruCount = 0;
       }
 
       if (promoteStudentsList) {
-        promoteStudentsList.innerHTML = '<p class="text-center text-xs text-slate-400 py-6">Pilih rombel asal di atas untuk memuat siswa...</p>';
+        promoteStudentsList.innerHTML =
+          '<p class="text-center text-xs text-slate-400 py-6">Pilih rombel asal di atas untuk memuat siswa...</p>';
       }
       if (promoteCountBadge) {
         promoteCountBadge.textContent = "0 Siswa Terdaftar";
@@ -2618,8 +2954,10 @@ const guruCount = 0;
       if (!promoteSourceSelect || !promoteStudentsList) return;
       const src = promoteSourceSelect.value.trim();
       if (!src) {
-        promoteStudentsList.innerHTML = '<p class="text-center text-xs text-slate-400 py-6">Pilih rombel asal di atas untuk memuat siswa...</p>';
-        if (promoteCountBadge) promoteCountBadge.textContent = "0 Siswa Terdaftar";
+        promoteStudentsList.innerHTML =
+          '<p class="text-center text-xs text-slate-400 py-6">Pilih rombel asal di atas untuk memuat siswa...</p>';
+        if (promoteCountBadge)
+          promoteCountBadge.textContent = "0 Siswa Terdaftar";
         return;
       }
 
@@ -2655,16 +2993,26 @@ const guruCount = 0;
       }
 
       // Muat daftar siswa rombel asal
-      const classStudents = allStudents.filter((s) => s.role === "siswa" && s.className === src);
+      const classStudents = allStudents.filter(
+        (s) => s.role === "siswa" && s.className === src,
+      );
       if (!classStudents.length) {
-        promoteStudentsList.innerHTML = '<p class="text-center text-xs text-slate-400 py-6">Tidak ada siswa terdaftar di rombel ini.</p>';
-        if (promoteCountBadge) promoteCountBadge.textContent = "0 Siswa Terdaftar";
+        promoteStudentsList.innerHTML =
+          '<p class="text-center text-xs text-slate-400 py-6">Tidak ada siswa terdaftar di rombel ini.</p>';
+        if (promoteCountBadge)
+          promoteCountBadge.textContent = "0 Siswa Terdaftar";
         return;
       }
 
-      promoteStudentsList.innerHTML = classStudents.map((s) => {
-        const initials = s.name.split(" ").map((n: string) => n[0]).slice(0, 2).join("").toUpperCase();
-        return `
+      promoteStudentsList.innerHTML = classStudents
+        .map((s) => {
+          const initials = s.name
+            .split(" ")
+            .map((n: string) => n[0])
+            .slice(0, 2)
+            .join("")
+            .toUpperCase();
+          return `
           <label class="promote-student-item flex items-center justify-between p-2 rounded-xl hover:bg-white bg-white/70 transition cursor-pointer select-none">
             <div class="flex items-center gap-2.5">
               <input type="checkbox" class="promote-student-chk rounded text-blue-600 focus:ring-blue-500 cursor-pointer" data-id="${s.id}" checked />
@@ -2679,31 +3027,40 @@ const guruCount = 0;
             <span class="promote-status-badge text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Naik Kelas</span>
           </label>
         `;
-      }).join("");
+        })
+        .join("");
 
       updatePromoteCount();
 
       // Pasang listener pada setiap checkbox siswa
-      promoteStudentsList.querySelectorAll(".promote-student-chk").forEach((chk) => {
-        chk.addEventListener("change", updatePromoteCount);
-      });
+      promoteStudentsList
+        .querySelectorAll(".promote-student-chk")
+        .forEach((chk) => {
+          chk.addEventListener("change", updatePromoteCount);
+        });
     }
 
     function updatePromoteCount() {
       if (!promoteStudentsList || !promoteCountBadge) return;
-      const allChk = promoteStudentsList.querySelectorAll(".promote-student-chk") as NodeListOf<HTMLInputElement>;
+      const allChk = promoteStudentsList.querySelectorAll(
+        ".promote-student-chk",
+      ) as NodeListOf<HTMLInputElement>;
       const checkedCount = Array.from(allChk).filter((c) => c.checked).length;
       const total = allChk.length;
       const tinggalCount = total - checkedCount;
 
       allChk.forEach((chk) => {
-        const badge = chk.closest(".promote-student-item")?.querySelector(".promote-status-badge");
+        const badge = chk
+          .closest(".promote-student-item")
+          ?.querySelector(".promote-status-badge");
         if (badge) {
           if (chk.checked) {
-            badge.className = "promote-status-badge text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200";
+            badge.className =
+              "promote-status-badge text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200";
             badge.textContent = "Naik Kelas";
           } else {
-            badge.className = "promote-status-badge text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200";
+            badge.className =
+              "promote-status-badge text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200";
             badge.textContent = "Tinggal Kelas";
           }
         }
@@ -2712,15 +3069,20 @@ const guruCount = 0;
       promoteCountBadge.textContent = `${checkedCount} dari ${total} Siswa Terpilih${tinggalCount > 0 ? ` (${tinggalCount} Tinggal Kelas)` : ""}`;
       if (promoteCheckAll) {
         promoteCheckAll.checked = checkedCount === total && total > 0;
-        promoteCheckAll.indeterminate = checkedCount > 0 && checkedCount < total;
+        promoteCheckAll.indeterminate =
+          checkedCount > 0 && checkedCount < total;
       }
     }
 
     promoteCheckAll?.addEventListener("change", () => {
       if (!promoteStudentsList) return;
-      const chks = promoteStudentsList.querySelectorAll(".promote-student-chk") as NodeListOf<HTMLInputElement>;
+      const chks = promoteStudentsList.querySelectorAll(
+        ".promote-student-chk",
+      ) as NodeListOf<HTMLInputElement>;
       const checked = promoteCheckAll.checked;
-      chks.forEach((c) => { c.checked = checked; });
+      chks.forEach((c) => {
+        c.checked = checked;
+      });
       updatePromoteCount();
     });
 
@@ -2739,25 +3101,33 @@ const guruCount = 0;
 
       if (!sourceClass || !targetClass) {
         if (promoteErrorMsg) {
-          promoteErrorMsg.textContent = "Pilih rombel asal dan rombel tujuan terlebih dahulu.";
+          promoteErrorMsg.textContent =
+            "Pilih rombel asal dan rombel tujuan terlebih dahulu.";
           promoteErrorMsg.classList.remove("hidden");
         }
         return;
       }
 
-      const checkedBoxes = (promoteStudentsList?.querySelectorAll(".promote-student-chk:checked") as NodeListOf<HTMLInputElement>) || [];
-      const studentIds = Array.from(checkedBoxes).map((c) => c.dataset.id || "").filter(Boolean);
+      const checkedBoxes =
+        (promoteStudentsList?.querySelectorAll(
+          ".promote-student-chk:checked",
+        ) as NodeListOf<HTMLInputElement>) || [];
+      const studentIds = Array.from(checkedBoxes)
+        .map((c) => c.dataset.id || "")
+        .filter(Boolean);
 
       if (!studentIds.length) {
         if (promoteErrorMsg) {
-          promoteErrorMsg.textContent = "Pilih minimal 1 siswa yang akan dinaikkan kelasnya.";
+          promoteErrorMsg.textContent =
+            "Pilih minimal 1 siswa yang akan dinaikkan kelasnya.";
           promoteErrorMsg.classList.remove("hidden");
         }
         return;
       }
 
       const resetPts = promoteResetPoints?.checked ?? true;
-      const confirmText = `Apakah Anda yakin ingin menaikkan ${studentIds.length} siswa dari ${sourceClass} ke ${targetClass}?\n\n` +
+      const confirmText =
+        `Apakah Anda yakin ingin menaikkan ${studentIds.length} siswa dari ${sourceClass} ke ${targetClass}?\n\n` +
         `• Siswa yang tidak dicentang akan tetap di ${sourceClass}.\n` +
         `• Poin kedisiplinan siswa yang naik kelas akan ${resetPts ? "direset ke 100 Poin penuh." : "dipertahankan."}`;
 
@@ -2765,7 +3135,8 @@ const guruCount = 0;
 
       const origText = btnSubmitPromote.innerHTML;
       btnSubmitPromote.disabled = true;
-      btnSubmitPromote.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">sync</span><span>Memproses...</span>';
+      btnSubmitPromote.innerHTML =
+        '<span class="material-symbols-outlined text-sm animate-spin">sync</span><span>Memproses...</span>';
 
       try {
         const res = await fetch("/api/students/promote", {
@@ -2782,18 +3153,22 @@ const guruCount = 0;
         const result = await res.json();
         if (!res.ok) {
           if (promoteErrorMsg) {
-            promoteErrorMsg.textContent = result.message || "Gagal memproses kenaikan kelas";
+            promoteErrorMsg.textContent =
+              result.message || "Gagal memproses kenaikan kelas";
             promoteErrorMsg.classList.remove("hidden");
           }
           return;
         }
 
-        alert("✅ " + (result.message || "Kenaikan kelas berhasil diterapkan!"));
+        alert(
+          "✅ " + (result.message || "Kenaikan kelas berhasil diterapkan!"),
+        );
         closePromoteModal();
         await loadData();
       } catch (err: any) {
         if (promoteErrorMsg) {
-          promoteErrorMsg.textContent = err.message || "Terjadi kesalahan sistem";
+          promoteErrorMsg.textContent =
+            err.message || "Terjadi kesalahan sistem";
           promoteErrorMsg.classList.remove("hidden");
         }
       } finally {
@@ -2803,7 +3178,11 @@ const guruCount = 0;
     });
 
     // SSE Realtime Listener
-    window.addEventListener("attendance-updated", loadData);
+    window.addEventListener("attendance-updated", (ev: Event) => {
+      const payload = (ev as CustomEvent)?.detail;
+      loadData(payload?.type === "students_updated");
+    });
+    window.addEventListener("holidays-updated", () => renderTable());
 
     // Initial Load: Eksekusi instan dari cache lokal (0ms), lalu sinkronisasi background
     initPromoteAuth();

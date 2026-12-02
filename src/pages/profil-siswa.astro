@@ -4,16 +4,18 @@
  * @description Halaman Profil Siswa dengan Sidebar Khusus yang Menggantikan Sidebar Utama
  */
 export const prerender = false;
+import { getVerifiedSession } from "../utils/authSession";
 
-const authSession = Astro.cookies.get("auth_session")?.value;
-if (!authSession) {
+const session = getVerifiedSession(Astro.request, Astro.cookies);
+if (!session) {
   return Astro.redirect("/login");
 }
 
 const url = new URL(Astro.request.url);
 const paramId = url.searchParams.get("id") || "";
-const isGuruInitial = authSession === "guru" || paramId.startsWith("GUR-");
-const canAccessDashboardInitial = authSession === "admin";
+const isGuruInitial =
+  (session.role === "guru" && !session.isAdmin) || paramId.startsWith("GUR-");
+const canAccessDashboardInitial = Boolean(session.isAdmin);
 
 import Layout from "../layouts/Layout.astro";
 ---
@@ -248,7 +250,7 @@ import Layout from "../layouts/Layout.astro";
   <nav
     slot="bottom-nav"
     aria-label="Navigasi Profil Mobile"
-    class="fixed bottom-0 inset-x-0 z-40 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200/90 shadow-[0_-4px_25px_rgba(0,0,0,0.06)] md:hidden select-none safe-bottom transition-all duration-200 touch-manipulation"
+    class="fixed bottom-0 inset-x-0 z-40 w-full bg-white border-t border-slate-200/90 shadow-[0_-4px_25px_rgba(0,0,0,0.06)] md:hidden select-none safe-bottom transition-all duration-200 touch-manipulation print:hidden"
   >
     <div
       class="grid grid-cols-6 items-center px-1 py-1.5 w-full relative touch-manipulation"
@@ -354,18 +356,20 @@ import Layout from "../layouts/Layout.astro";
         </span>
       </a>
 
-      <!-- 6B. Logout (Khusus Siswa & Guru Biasa di Mobile) -->
+      <!-- 6B. Tab Rapor (Khusus Siswa & Guru Biasa di Mobile; Logout sudah ada di Navbar) -->
       <button
         type="button"
-        id="profile-mobile-logout-btn"
-        class={`${canAccessDashboardInitial ? "hidden " : "flex "}flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative cursor-pointer touch-manipulation`}
-        title="Keluar dari Aplikasi"
+        id="profile-mobile-rapor-btn"
+        data-target="sec-rapor"
+        data-index="5"
+        class={`${canAccessDashboardInitial ? "hidden " : "flex "}profile-mobile-nav-btn flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative cursor-pointer touch-manipulation`}
+        aria-label="Tab Rapor"
       >
-        <div class="w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-rose-500 group-hover:bg-rose-50 ease-[cubic-bezier(0.32,0.72,0,1)]">
-          <span class="material-symbols-outlined text-[20px]">logout</span>
+        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-slate-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]">
+          <span class="material-symbols-outlined text-[20px]">bar_chart</span>
         </div>
-        <span class="text-[9.5px] tracking-tight leading-tight whitespace-nowrap font-bold text-rose-500 mt-1">
-          Keluar
+        <span class="bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-slate-500 font-medium group-hover:text-slate-700 mt-1">
+          Rapor
         </span>
       </button>
     </div>
@@ -380,15 +384,15 @@ import Layout from "../layouts/Layout.astro";
       <!-- ==========================================
            SECTION 1: BIODATA & PROFIL LENGKAP
            ========================================== -->
-      <section id="sec-biodata" class="profile-section space-y-6">
-        <!-- Top Profile Card -->
-        <div class="rounded-xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-5">
+      <section id="sec-biodata" class="profile-section space-y-4 sm:space-y-5">
+        <!-- Top Profile Card (Hardware Nested Enclosure) -->
+        <div class="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 p-4 sm:p-6 shadow-xs space-y-4 sm:space-y-5 relative overflow-hidden">
           <!-- Header Row: Avatar, Identity, and Action Buttons -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-4 min-w-0">
-              <!-- Avatar Circle with Active Dot -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
+            <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+              <!-- Avatar Circle with Active Pulse Dot -->
               <div class="relative shrink-0">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-white border border-slate-200/80 shadow-2xs overflow-hidden">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-white border-2 border-slate-200/90 shadow-xs overflow-hidden ring-4 ring-blue-50/70">
                   <img
                     id="profile-avatar"
                     src="/assets/avatar_male.jpg"
@@ -398,7 +402,7 @@ import Layout from "../layouts/Layout.astro";
                 </div>
                 <span
                   id="profile-active-dot"
-                  class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white shadow-2xs"
+                  class="absolute bottom-1 right-1 inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white shadow-2xs"
                   title="Status Aktif"
                 ></span>
               </div>
@@ -407,27 +411,27 @@ import Layout from "../layouts/Layout.astro";
               <div class="min-w-0 flex-1">
                 <h1
                   id="profile-name"
-                  class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate"
+                  class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight truncate"
                 >
                   Memuat data siswa...
                 </h1>
                 <p
                   id="profile-headline"
-                  class="text-xs font-medium text-slate-500 mt-0.5 truncate"
+                  class="text-xs font-semibold text-slate-500 mt-0.5 truncate"
                 >
                   -
                 </p>
                 <div class="flex items-center gap-2 pt-2 flex-wrap">
                   <span
                     id="badge-role-tag"
-                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 font-medium text-[11px] border border-blue-200/60"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-blue-50 text-blue-700 font-bold text-[11px] border border-blue-200/70 shadow-2xs"
                   >
                     <span class="material-symbols-outlined text-sm">badge</span>
                     <span id="badge-role-text">Siswa Reguler</span>
                   </span>
                   <span
                     id="badge-verif-tag"
-                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-700 font-medium text-[11px] border border-purple-200/60"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-purple-50 text-purple-700 font-bold text-[11px] border border-purple-200/70 shadow-2xs"
                   >
                     <span class="material-symbols-outlined text-sm">
                       verified
@@ -439,12 +443,21 @@ import Layout from "../layouts/Layout.astro";
             </div>
 
             <!-- Action Buttons -->
-            <div class="flex items-center gap-2 shrink-0 self-start sm:self-center">
+            <div class="flex items-center gap-2 shrink-0 self-start sm:self-center w-full sm:w-auto pt-1 sm:pt-0">
+              <button
+                type="button"
+                id="btn-mobile-open-rapor"
+                class="md:hidden inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-700 border border-blue-200/80 font-bold text-xs transition-all cursor-pointer shadow-2xs"
+                title="Buka Rapor Kedisiplinan"
+              >
+                <span class="material-symbols-outlined text-sm">bar_chart</span>
+                <span>Rapor</span>
+              </button>
               <a
                 id="btn-wa-action"
                 href="#"
                 target="_blank"
-                class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 font-semibold text-xs transition duration-150 shadow-2xs"
+                class="hidden inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-700 border border-emerald-200/80 font-bold text-xs transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] shadow-2xs flex-1 sm:flex-initial"
               >
                 <span class="material-symbols-outlined text-sm text-emerald-600">
                   chat
@@ -454,7 +467,7 @@ import Layout from "../layouts/Layout.astro";
               <button
                 type="button"
                 id="btn-edit-current-profile"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80 font-semibold text-xs transition duration-150 cursor-pointer shadow-2xs"
+                class="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 border border-slate-200/80 font-bold text-xs transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer shadow-2xs flex-1 sm:flex-initial"
                 title="Edit Profil"
               >
                 <span class="material-symbols-outlined text-sm text-slate-500">
@@ -468,7 +481,7 @@ import Layout from "../layouts/Layout.astro";
           <!-- Divider -->
           <div class="border-t border-slate-100"></div>
 
-          <!-- Grid Data Pribadi: Clean Info Tiles -->
+          <!-- Grid Data Pribadi: Modern Hardware-Styled Spec Tiles -->
           <div
             id="profile-details-grid"
             class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-xs"
@@ -476,17 +489,20 @@ import Layout from "../layouts/Layout.astro";
             <!-- 1. NISN -->
             <div
               id="row-profile-nisn"
-              class="p-3 rounded-lg bg-slate-50/80 border border-slate-200/60 flex flex-col justify-between min-w-0"
+              class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 hover:bg-white hover:border-blue-300 hover:shadow-2xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col justify-between min-w-0 group"
             >
-              <span
-                id="profile-nisn-label"
-                class="text-[10px] font-mono font-medium uppercase tracking-wider text-slate-400"
-              >
-                NISN
-              </span>
+              <div class="flex items-center gap-1.5 text-slate-400 group-hover:text-blue-600 transition-colors">
+                <span class="material-symbols-outlined text-sm">badge</span>
+                <span
+                  id="profile-nisn-label"
+                  class="text-[10px] font-mono font-bold uppercase tracking-wider"
+                >
+                  NISN
+                </span>
+              </div>
               <span
                 id="profile-nisn"
-                class="font-semibold text-slate-900 font-mono text-xs sm:text-sm truncate mt-1"
+                class="font-bold text-slate-900 font-mono text-xs sm:text-sm truncate mt-1.5 block"
               >
                 0068472911
               </span>
@@ -495,17 +511,22 @@ import Layout from "../layouts/Layout.astro";
             <!-- 2. ID RFID -->
             <div
               id="row-profile-id"
-              class="p-3 rounded-lg bg-slate-50/80 border border-slate-200/60 flex flex-col justify-between min-w-0"
+              class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 hover:bg-white hover:border-blue-300 hover:shadow-2xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col justify-between min-w-0 group"
             >
-              <span
-                id="profile-id-label"
-                class="text-[10px] font-mono font-medium uppercase tracking-wider text-slate-400"
-              >
-                ID RFID
-              </span>
+              <div class="flex items-center gap-1.5 text-slate-400 group-hover:text-blue-600 transition-colors">
+                <span class="material-symbols-outlined text-sm">
+                  contactless
+                </span>
+                <span
+                  id="profile-id-label"
+                  class="text-[10px] font-mono font-bold uppercase tracking-wider"
+                >
+                  ID RFID
+                </span>
+              </div>
               <span
                 id="profile-custom-id"
-                class="font-semibold text-blue-700 font-mono text-xs sm:text-sm truncate mt-1"
+                class="font-bold text-blue-700 font-mono text-xs sm:text-sm truncate mt-1.5 block"
               >
                 A1B2C3D4
               </span>
@@ -514,17 +535,20 @@ import Layout from "../layouts/Layout.astro";
             <!-- 3. Alamat / Domisili -->
             <div
               id="row-profile-city"
-              class="p-3 rounded-lg bg-slate-50/80 border border-slate-200/60 flex flex-col justify-between min-w-0"
+              class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 hover:bg-white hover:border-blue-300 hover:shadow-2xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col justify-between min-w-0 group"
             >
-              <span
-                id="profile-city-label"
-                class="text-[10px] font-mono font-medium uppercase tracking-wider text-slate-400"
-              >
-                Alamat
-              </span>
+              <div class="flex items-center gap-1.5 text-slate-400 group-hover:text-blue-600 transition-colors">
+                <span class="material-symbols-outlined text-sm">home_pin</span>
+                <span
+                  id="profile-city-label"
+                  class="text-[10px] font-mono font-bold uppercase tracking-wider"
+                >
+                  Alamat
+                </span>
+              </div>
               <span
                 id="profile-city"
-                class="font-semibold text-slate-900 text-xs sm:text-sm truncate mt-1"
+                class="font-bold text-slate-900 text-xs sm:text-sm truncate mt-1.5 block"
               >
                 Padang Ratu, Lampung
               </span>
@@ -533,17 +557,20 @@ import Layout from "../layouts/Layout.astro";
             <!-- 4. Nama Lengkap -->
             <div
               id="row-profile-name"
-              class="p-3 rounded-lg bg-slate-50/80 border border-slate-200/60 flex flex-col justify-between min-w-0"
+              class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 hover:bg-white hover:border-blue-300 hover:shadow-2xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col justify-between min-w-0 group"
             >
-              <span
-                id="profile-name-label"
-                class="text-[10px] font-mono font-medium uppercase tracking-wider text-slate-400"
-              >
-                Nama
-              </span>
+              <div class="flex items-center gap-1.5 text-slate-400 group-hover:text-blue-600 transition-colors">
+                <span class="material-symbols-outlined text-sm">person</span>
+                <span
+                  id="profile-name-label"
+                  class="text-[10px] font-mono font-bold uppercase tracking-wider"
+                >
+                  Nama
+                </span>
+              </div>
               <span
                 id="profile-detail-name"
-                class="font-semibold text-slate-900 text-xs sm:text-sm truncate mt-1"
+                class="font-bold text-slate-900 text-xs sm:text-sm truncate mt-1.5 block"
               >
                 Alya Putri Ramadhani
               </span>
@@ -552,17 +579,22 @@ import Layout from "../layouts/Layout.astro";
             <!-- Data Ekstra (Disembunyikan untuk Siswa, tampil untuk Guru / Admin) -->
             <div
               id="row-profile-regdate"
-              class="hidden p-3 rounded-lg bg-slate-50/80 border border-slate-200/60 flex flex-col justify-between min-w-0"
+              class="hidden p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 hover:bg-white hover:border-blue-300 hover:shadow-2xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col justify-between min-w-0 group"
             >
-              <span
-                id="profile-reg-label"
-                class="text-[10px] font-mono font-medium uppercase tracking-wider text-slate-400"
-              >
-                Tgl Daftar
-              </span>
+              <div class="flex items-center gap-1.5 text-slate-400 group-hover:text-blue-600 transition-colors">
+                <span class="material-symbols-outlined text-sm">
+                  calendar_month
+                </span>
+                <span
+                  id="profile-reg-label"
+                  class="text-[10px] font-mono font-bold uppercase tracking-wider"
+                >
+                  Tgl Daftar
+                </span>
+              </div>
               <span
                 id="profile-regdate"
-                class="font-semibold text-slate-900 text-xs truncate mt-1"
+                class="font-bold text-slate-900 text-xs truncate mt-1.5 block"
               >
                 15 Juli 2024
               </span>
@@ -570,14 +602,17 @@ import Layout from "../layouts/Layout.astro";
 
             <div
               id="row-profile-birth"
-              class="hidden p-3 rounded-lg bg-slate-50/80 border border-slate-200/60 flex flex-col justify-between min-w-0"
+              class="hidden p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 hover:bg-white hover:border-blue-300 hover:shadow-2xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col justify-between min-w-0 group"
             >
-              <span class="text-[10px] font-mono font-medium uppercase tracking-wider text-slate-400">
-                Tgl Lahir
-              </span>
+              <div class="flex items-center gap-1.5 text-slate-400 group-hover:text-blue-600 transition-colors">
+                <span class="material-symbols-outlined text-sm">cake</span>
+                <span class="text-[10px] font-mono font-bold uppercase tracking-wider">
+                  Tgl Lahir
+                </span>
+              </div>
               <span
                 id="profile-birth"
-                class="font-semibold text-slate-900 text-xs truncate mt-1"
+                class="font-bold text-slate-900 text-xs truncate mt-1.5 block"
               >
                 12 Mei 2007
               </span>
@@ -585,17 +620,20 @@ import Layout from "../layouts/Layout.astro";
 
             <div
               id="row-profile-email"
-              class="hidden p-3 rounded-lg bg-slate-50/80 border border-slate-200/60 flex flex-col justify-between min-w-0"
+              class="hidden p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 hover:bg-white hover:border-blue-300 hover:shadow-2xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col justify-between min-w-0 group"
             >
-              <span
-                id="profile-email-label"
-                class="text-[10px] font-mono font-medium uppercase tracking-wider text-slate-400"
-              >
-                Email
-              </span>
+              <div class="flex items-center gap-1.5 text-slate-400 group-hover:text-blue-600 transition-colors">
+                <span class="material-symbols-outlined text-sm">mail</span>
+                <span
+                  id="profile-email-label"
+                  class="text-[10px] font-mono font-bold uppercase tracking-wider"
+                >
+                  Email
+                </span>
+              </div>
               <span
                 id="profile-email"
-                class="font-semibold text-slate-900 text-xs truncate mt-1"
+                class="font-bold text-slate-900 text-xs truncate mt-1.5 block"
                 title=""
               >
                 -
@@ -604,17 +642,20 @@ import Layout from "../layouts/Layout.astro";
 
             <div
               id="row-profile-phone"
-              class="hidden p-3 rounded-lg bg-slate-50/80 border border-slate-200/60 flex flex-col justify-between min-w-0"
+              class="hidden p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 hover:bg-white hover:border-blue-300 hover:shadow-2xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col justify-between min-w-0 group"
             >
-              <span
-                id="profile-phone-label"
-                class="text-[10px] font-mono font-medium uppercase tracking-wider text-slate-400"
-              >
-                Kontak
-              </span>
+              <div class="flex items-center gap-1.5 text-slate-400 group-hover:text-blue-600 transition-colors">
+                <span class="material-symbols-outlined text-sm">call</span>
+                <span
+                  id="profile-phone-label"
+                  class="text-[10px] font-mono font-bold uppercase tracking-wider"
+                >
+                  Kontak
+                </span>
+              </div>
               <span
                 id="profile-phone"
-                class="font-semibold text-slate-900 font-mono text-xs truncate mt-1"
+                class="font-bold text-slate-900 font-mono text-xs truncate mt-1.5 block"
               >
                 +62 821-7788-9900
               </span>
@@ -622,18 +663,18 @@ import Layout from "../layouts/Layout.astro";
           </div>
         </div>
 
-        <!-- 3 Kotak Status Ringkas -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
+        <!-- 3 Kotak Status Ringkas (Responsive Grid) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           <!-- 1. Presensi -->
-          <div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-between transition-colors hover:border-slate-300">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center font-bold shrink-0">
+          <div class="p-4 sm:p-4.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex items-center justify-between transition-all duration-200 hover:border-emerald-300 hover:shadow-xs ease-[cubic-bezier(0.32,0.72,0,1)]">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center font-bold shrink-0">
                 <span class="material-symbols-outlined text-xl">
                   check_circle
                 </span>
               </div>
               <div class="min-w-0">
-                <p class="text-[10px] font-mono font-medium text-slate-400 uppercase tracking-wider">
+                <p class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
                   Status Kehadiran
                 </p>
                 <p
@@ -644,21 +685,21 @@ import Layout from "../layouts/Layout.astro";
                 </p>
               </div>
             </div>
-            <span class="hidden lg:inline-block px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
               Realtime
             </span>
           </div>
 
           <!-- 2. Kartu RFID -->
-          <div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-between transition-colors hover:border-slate-300">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center font-bold shrink-0">
+          <div class="p-4 sm:p-4.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex items-center justify-between transition-all duration-200 hover:border-blue-300 hover:shadow-xs ease-[cubic-bezier(0.32,0.72,0,1)]">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center font-bold shrink-0">
                 <span class="material-symbols-outlined text-xl">
                   contactless
                 </span>
               </div>
               <div class="min-w-0">
-                <p class="text-[10px] font-mono font-medium text-slate-400 uppercase tracking-wider">
+                <p class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
                   Kartu RFID
                 </p>
                 <p
@@ -669,19 +710,19 @@ import Layout from "../layouts/Layout.astro";
                 </p>
               </div>
             </div>
-            <span class="hidden lg:inline-block px-2 py-0.5 rounded text-[10px] font-mono bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
               13.56 MHz
             </span>
           </div>
 
           <!-- 3. Rombel / Jabatan -->
-          <div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-between transition-colors hover:border-slate-300">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center font-bold shrink-0">
+          <div class="p-4 sm:p-4.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex items-center justify-between transition-all duration-200 hover:border-purple-300 hover:shadow-xs ease-[cubic-bezier(0.32,0.72,0,1)]">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center font-bold shrink-0">
                 <span class="material-symbols-outlined text-xl">verified</span>
               </div>
               <div class="min-w-0">
-                <p class="text-[10px] font-mono font-medium text-slate-400 uppercase tracking-wider">
+                <p class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
                   Rombel / Jabatan
                 </p>
                 <p
@@ -692,7 +733,7 @@ import Layout from "../layouts/Layout.astro";
                 </p>
               </div>
             </div>
-            <span class="hidden lg:inline-block px-2 py-0.5 rounded text-[10px] font-mono bg-purple-50 text-purple-700 border border-purple-200 shrink-0">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-purple-50 text-purple-700 border border-purple-200 shrink-0">
               Aktif
             </span>
           </div>
@@ -717,7 +758,7 @@ import Layout from "../layouts/Layout.astro";
               </div>
             </div>
             <div class="flex items-center gap-2">
-              {authSession !== "siswa" && (
+              {session.isStaff && (
                 <a
                   id="btn-manage-agenda-link"
                   href="/jadwal"
@@ -760,112 +801,403 @@ import Layout from "../layouts/Layout.astro";
       <!-- ==========================================
            SECTION 2: DATA KARTU & AKSES RFID
            ========================================== -->
-      <section id="sec-card" class="profile-section hidden space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-stretch">
-          <!-- Mockup Kartu Fisik Digital Smart Absen -->
-          <div class="rounded-xl bg-gradient-to-tr from-[#1e3a8a] via-[#1d4ed8] to-[#2563eb] text-white p-6 shadow-xs flex flex-col justify-between relative overflow-hidden min-h-[220px]">
-            <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
-
-            <div class="flex items-start justify-between relative z-10">
-              <div>
-                <span
-                  id="card-mockup-type"
-                  class="text-[10px] font-mono font-medium uppercase tracking-widest text-blue-200 block"
-                >
-                  KARTU AKSES CERDAS
+      <section
+        id="sec-card"
+        class="profile-section hidden space-y-5 sm:space-y-6"
+      >
+        <!-- Top Row: 3D Flip Card & Integration Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-stretch">
+          <!-- Col 1: Interactive 3D Digital Student Smart Card -->
+          <div class="space-y-2.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 font-medium px-1">
+              <span class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm text-blue-600">
+                  3d_rotation
                 </span>
-                <h3 class="font-bold text-sm text-white tracking-tight mt-0.5">
-                  SMK MA'ARIF 1 PADANG RATU
-                </h3>
-              </div>
-              <span class="material-symbols-outlined text-2xl text-blue-200/80">
-                contactless
+                <span>Sentuh & Geser untuk Memutar 3D</span>
+              </span>
+              <span class="text-[10px] text-slate-400 font-mono">
+                Orbit 360°
               </span>
             </div>
 
-            <!-- Chip & UID Mockup -->
-            <div class="relative z-10 py-4">
-              <div class="w-9 h-6 rounded bg-amber-300/80 border border-amber-200/90 shadow-2xs mb-2.5"></div>
-              <p
-                id="card-mockup-uid"
-                class="font-mono text-base sm:text-lg font-bold tracking-widest text-white"
+            <div
+              id="rfid-card-3d-wrapper"
+              class="perspective-1000 w-full max-w-[420px] aspect-[85.6/54] mx-auto touch-none select-none relative cursor-grab active:cursor-grabbing"
+              title="Geser/sentuh untuk memutar 3D, klik dua kali untuk mereset posisi"
+            >
+              <div
+                id="rfid-3d-card-inner"
+                class="w-full h-full relative transform-style-3d rounded-2xl select-none"
               >
-                -
-              </p>
-            </div>
+                <!-- TRUE SOLID 3D CUBOID (6 DINDING BIDANG PADAT TERTUTUP) -->
+                <!-- Dinding Kanan Solid (Right Wall) -->
+                <div
+                  class="absolute top-4 bottom-4 right-[-4px] w-[8px] bg-slate-300 pointer-events-none"
+                  style="transform: rotateY(90deg); transform-origin: center;"
+                ></div>
+                <!-- Dinding Kiri Solid (Left Wall) -->
+                <div
+                  class="absolute top-4 bottom-4 left-[-4px] w-[8px] bg-slate-300 pointer-events-none"
+                  style="transform: rotateY(-90deg); transform-origin: center;"
+                ></div>
+                <!-- Dinding Atas Solid (Top Wall - Highlight) -->
+                <div
+                  class="absolute left-4 right-4 top-[-4px] h-[8px] bg-slate-100 pointer-events-none"
+                  style="transform: rotateX(90deg); transform-origin: center;"
+                ></div>
+                <!-- Dinding Bawah Solid (Bottom Wall - Shadow) -->
+                <div
+                  class="absolute left-4 right-4 bottom-[-4px] h-[8px] bg-slate-400 pointer-events-none"
+                  style="transform: rotateX(-90deg); transform-origin: center;"
+                ></div>
+                <!-- Core Solid Body (Badan Inti Padat PVC Menutup Seluruh Rongga) -->
+                <div
+                  class="absolute inset-0 rounded-2xl bg-slate-200 border border-slate-300 pointer-events-none"
+                  style="transform: translateZ(-1px);"
+                ></div>
 
-            <div class="flex items-end justify-between relative z-10 border-t border-blue-400/30 pt-3">
-              <div>
-                <p class="text-[9px] text-blue-200 uppercase font-medium">
-                  Pemilik Kartu
-                </p>
-                <p
-                  id="card-mockup-name"
-                  class="font-bold text-xs text-white truncate max-w-[180px]"
+                <!-- FRONT FACE -->
+                <div
+                  id="card-front-face"
+                  class="absolute inset-0 backface-hidden rounded-2xl bg-blue-950 bg-gradient-to-tr from-[#0a1e47] via-[#103d8f] to-[#1d5ec4] text-white p-4 sm:p-5 flex flex-col justify-between overflow-hidden border border-blue-400/35 shadow-xl"
+                  style="transform: translateZ(0); backface-visibility: hidden; -webkit-backface-visibility: hidden;"
                 >
-                  Nama Siswa
-                </p>
+                  <!-- Specular Glare Sheen -->
+                  <div
+                    id="card-front-glare"
+                    class="absolute inset-0 bg-gradient-to-tr from-white/25 via-transparent to-white/5 pointer-events-none"
+                  ></div>
+                  <div
+                    class="absolute -right-12 -bottom-12 w-48 h-48 rounded-full pointer-events-none"
+                    style="background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, transparent 70%);"
+                  ></div>
+
+                  <div class="flex items-start justify-between relative z-10">
+                    <div>
+                      <span
+                        id="card-mockup-type"
+                        class="text-[10px] font-mono font-bold uppercase tracking-widest text-blue-200 block"
+                      >
+                        KARTU SISWA • RPL
+                      </span>
+                      <h3 class="font-black text-xs sm:text-sm text-white tracking-tight mt-0.5">
+                        SMK MA'ARIF 1 PADANG RATU
+                      </h3>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-white/80">
+                      <span class="material-symbols-outlined text-2xl">
+                        contactless
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Chip EMV Graphic & Monospace UID -->
+                  <div class="relative z-10 py-2 sm:py-3">
+                    <div class="w-10 h-7 rounded-md bg-linear-to-br from-amber-200 via-amber-300 to-amber-500 border border-amber-600/40 shadow-xs flex items-center justify-center p-0.5 mb-2.5">
+                      <div class="w-full h-full border border-amber-700/30 rounded-xs flex items-center justify-between px-0.5">
+                        <div class="w-1.5 h-3 border-r border-amber-700/40"></div>
+                        <div class="w-1.5 h-3 border-l border-amber-700/40"></div>
+                      </div>
+                    </div>
+                    <p
+                      id="card-mockup-uid"
+                      class="font-mono text-base sm:text-lg font-bold tracking-widest text-white drop-shadow-xs"
+                    >
+                      -
+                    </p>
+                  </div>
+
+                  <!-- Footer Card Front -->
+                  <div class="flex items-end justify-between relative z-10 border-t border-white/20 pt-2.5">
+                    <div class="min-w-0 pr-2">
+                      <p
+                        id="card-mockup-meta"
+                        class="text-[9px] text-blue-200 uppercase font-semibold tracking-wider truncate"
+                      >
+                        Siswa • NISN -
+                      </p>
+                      <p
+                        id="card-mockup-name"
+                        class="font-bold text-xs sm:text-sm text-white truncate max-w-[190px]"
+                      >
+                        Nama Civitas
+                      </p>
+                    </div>
+                    <span
+                      id="card-mockup-role-badge"
+                      class="text-[10px] font-mono font-bold text-blue-200 bg-blue-950/70 px-2.5 py-1 rounded-lg border border-blue-400/40 shadow-2xs whitespace-nowrap"
+                    >
+                      RFID 13.56 MHz
+                    </span>
+                  </div>
+                </div>
+
+                <!-- BACK FACE -->
+                <div
+                  id="card-back-face"
+                  class="absolute inset-0 backface-hidden rounded-2xl bg-slate-950 bg-gradient-to-tr from-slate-950 via-slate-900 to-indigo-950 text-white p-4 sm:p-5 flex flex-col justify-between overflow-hidden border border-white/20 shadow-xl"
+                  style="transform: rotateY(180deg) translateZ(1px); backface-visibility: hidden; -webkit-backface-visibility: hidden;"
+                >
+                  <!-- Magnetic Stripe Bar -->
+                  <div class="w-full h-8 bg-black/95 -mx-6 -mt-2 border-y border-white/10 flex items-center px-6 justify-between">
+                    <span class="text-[8px] font-mono tracking-widest text-white/50 uppercase">
+                      SMK MA'ARIF 1 SMART ACCESS SYSTEM
+                    </span>
+                    <span
+                      id="card-back-major"
+                      class="text-[7.5px] font-mono tracking-wider text-blue-400 font-bold uppercase"
+                    >
+                      REKAYASA PERANGKAT LUNAK
+                    </span>
+                  </div>
+
+                  <!-- Signature & Details Strip -->
+                  <div class="space-y-2 relative z-10">
+                    <div class="flex items-center justify-between text-[9px] text-slate-400 font-mono">
+                      <span>SIGNATURE PANEL</span>
+                      <span>SECURE RFID KEY</span>
+                    </div>
+                    <div class="h-7 bg-white rounded flex items-center justify-between px-3 text-slate-900 font-mono text-[10px] font-bold shadow-inner">
+                      <span
+                        id="card-back-name-sig"
+                        class="italic truncate max-w-[150px]"
+                      >
+                        Nama Siswa
+                      </span>
+                      <span class="text-[9px] text-slate-500 font-normal">
+                        AUTHORIZED
+                      </span>
+                    </div>
+
+                    <!-- Micro Data Rows -->
+                    <div class="grid grid-cols-3 gap-2 pt-0.5 text-[8.5px] font-mono text-slate-300">
+                      <div class="bg-white/5 px-2 py-1 rounded border border-white/10 truncate">
+                        <span class="text-slate-400 block text-[7.5px]">
+                          ID/NISN:
+                        </span>
+                        <span
+                          id="card-back-nisn"
+                          class="font-bold text-white truncate block"
+                        >
+                          -
+                        </span>
+                      </div>
+                      <div class="bg-white/5 px-2 py-1 rounded border border-white/10 truncate">
+                        <span class="text-slate-400 block text-[7.5px]">
+                          ROMBEL:
+                        </span>
+                        <span
+                          id="card-back-class"
+                          class="font-bold text-white truncate block"
+                        >
+                          -
+                        </span>
+                      </div>
+                      <div class="bg-white/5 px-2 py-1 rounded border border-white/10 truncate">
+                        <span class="text-slate-400 block text-[7.5px]">
+                          CHIP UID:
+                        </span>
+                        <span
+                          id="card-back-uid"
+                          class="font-bold text-emerald-300 truncate block"
+                        >
+                          -
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Terms & Notice -->
+                  <div class="relative z-10 border-t border-white/10 pt-2 text-[8px] text-slate-400 leading-relaxed flex items-center justify-between">
+                    <p class="max-w-[210px] line-clamp-2">
+                      Kartu resmi presensi digital. Tempelkan kartu pada scanner
+                      gerbang IoT saat masuk & pulang.
+                    </p>
+                    <span class="font-mono text-[9px] text-blue-400 font-bold border border-blue-400/40 px-2 py-0.5 rounded whitespace-nowrap">
+                      MIFARE 1K
+                    </span>
+                  </div>
+                </div>
               </div>
-              <span
-                id="card-mockup-role-badge"
-                class="text-[10px] font-mono font-medium text-emerald-300 bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-400/30"
+            </div>
+
+            <!-- Action Controls below 3D Card -->
+            <div class="grid grid-cols-3 gap-2 pt-0.5 max-w-[420px] mx-auto w-full">
+              <button
+                type="button"
+                id="btn-flip-card"
+                class="inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-2xs hover:border-slate-300 transition-all duration-150 active:scale-95 cursor-pointer ease-[cubic-bezier(0.32,0.72,0,1)]"
+                title="Balik ke sisi belakang/depan"
               >
-                RFID 13.56 MHz
-              </span>
+                <span class="material-symbols-outlined text-base text-blue-600">
+                  sync
+                </span>
+                <span>Balik</span>
+              </button>
+              <button
+                type="button"
+                id="btn-reset-card-3d"
+                class="inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-2xs hover:border-slate-300 transition-all duration-150 active:scale-95 cursor-pointer ease-[cubic-bezier(0.32,0.72,0,1)]"
+                title="Tegakkan kembali kartu"
+              >
+                <span class="material-symbols-outlined text-base text-slate-600">
+                  crop_portrait
+                </span>
+                <span>Tegak</span>
+              </button>
+              <button
+                type="button"
+                id="btn-copy-card-uid"
+                class="inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-2xs hover:border-slate-300 transition-all duration-150 active:scale-95 cursor-pointer ease-[cubic-bezier(0.32,0.72,0,1)]"
+                title="Salin UID ke papan klip"
+              >
+                <span
+                  id="copy-uid-icon"
+                  class="material-symbols-outlined text-base text-slate-500"
+                >
+                  content_copy
+                </span>
+                <span id="copy-uid-text">Salin</span>
+              </button>
             </div>
           </div>
 
-          <!-- Panel Spesifikasi & Status RFID -->
-          <div class="rounded-xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
-            <div class="space-y-3">
+          <!-- Col 2: Panel Spesifikasi & Status RFID -->
+          <div class="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
+            <div class="space-y-3.5">
               <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <span class="material-symbols-outlined text-blue-600 text-base">
+                  <span class="material-symbols-outlined text-blue-600 text-lg">
                     sensors
                   </span>
-                  <span>Status Integrasi Kartu</span>
+                  <span>Status Integrasi Hardware</span>
                 </h3>
-                <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Aktif & Terdaftar
+                <span class="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                  <span>Aktif & Terdaftar</span>
                 </span>
               </div>
 
+              <!-- UID Display Box -->
               <div class="space-y-1">
-                <label class="text-[10px] font-mono font-medium text-slate-400 uppercase tracking-wider block">
-                  Nomor UID Kartu RFID:
+                <label class="text-[10px] font-mono font-bold text-slate-600 uppercase tracking-wider block">
+                  Nomor UID Kartu Fisik:
                 </label>
-                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/80 flex items-center justify-between">
                   <span
                     id="card-uid-display"
-                    class="font-mono text-sm font-bold tracking-widest text-slate-800"
+                    class="font-mono text-sm sm:text-base font-bold tracking-widest text-slate-900"
                   >
                     -
                   </span>
-                  <span class="text-[10px] font-mono font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                  <span class="text-[10px] font-mono font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 shadow-2xs">
                     13.56 MHz
                   </span>
                 </div>
               </div>
 
-              <!-- Grid Protokol -->
+              <!-- Grid 4 Protokol Hardware -->
               <div class="grid grid-cols-2 gap-2 text-xs text-slate-700 pt-1">
-                <div class="p-2 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                  <span class="font-medium text-[11px]">RFID MIFARE</span>
+                <div class="p-2.5 rounded-xl bg-slate-50/70 border border-slate-200/70 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
+                  <div>
+                    <span class="font-bold text-[11px] block text-slate-800">
+                      RFID MIFARE
+                    </span>
+                    <span class="text-[9px] text-slate-400 font-mono">
+                      ISO/IEC 14443A
+                    </span>
+                  </div>
                 </div>
-                <div class="p-2 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                  <span class="font-medium text-[11px]">NFC Smart Tap</span>
+                <div class="p-2.5 rounded-xl bg-slate-50/70 border border-slate-200/70 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                  <div>
+                    <span class="font-bold text-[11px] block text-slate-800">
+                      NFC Smart Tap
+                    </span>
+                    <span class="text-[9px] text-slate-400 font-mono">
+                      Instant Read
+                    </span>
+                  </div>
                 </div>
-                <div class="p-2 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-                  <span class="font-medium text-[11px]">IoT Gerbang</span>
+                <div class="p-2.5 rounded-xl bg-slate-50/70 border border-slate-200/70 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
+                  <div>
+                    <span class="font-bold text-[11px] block text-slate-800">
+                      IoT Gerbang
+                    </span>
+                    <span class="text-[9px] text-slate-400 font-mono">
+                      Relay Solenoid
+                    </span>
+                  </div>
                 </div>
-                <div class="p-2 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
-                  <span class="font-medium text-[11px]">Cloud Realtime</span>
+                <div class="p-2.5 rounded-xl bg-slate-50/70 border border-slate-200/70 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span>
+                  <div>
+                    <span class="font-bold text-[11px] block text-slate-800">
+                      Cloud Realtime
+                    </span>
+                    <span class="text-[9px] text-slate-400 font-mono">
+                      Turso SQLite
+                    </span>
+                  </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Card Care & Guidelines Card -->
+        <div class="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="material-symbols-outlined text-slate-600 text-lg">
+                verified_user
+              </span>
+              <span>Panduan Penggunaan & Keamanan Kartu RFID</span>
+            </h3>
+            <span class="text-[10px] font-mono text-slate-400">
+              SMK Ma'arif 1
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70 space-y-1">
+              <div class="flex items-center gap-2 text-blue-700 font-bold text-xs">
+                <span class="material-symbols-outlined text-base">
+                  contactless
+                </span>
+                <span>Jarak Tempel Ideal</span>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                Cukup tempelkan kartu berjarak 1–3 cm pada sensor RFID mesin
+                gerbang. Tidak perlu digesek atau ditekan kencang.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70 space-y-1">
+              <div class="flex items-center gap-2 text-amber-700 font-bold text-xs">
+                <span class="material-symbols-outlined text-base">shield</span>
+                <span>Perawatan Fisik</span>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                Hindari menekuk kartu, melubangi area chip antena, atau
+                memaparkan kartu pada medan magnet tinggi agar kumparan RFID
+                awet.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70 space-y-1">
+              <div class="flex items-center gap-2 text-rose-700 font-bold text-xs">
+                <span class="material-symbols-outlined text-base">help</span>
+                <span>Jika Kartu Hilang?</span>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                Segera lapor ke Guru Piket atau Wakasis untuk memblokir UID lama
+                dan memasangkan kartu pengganti baru tanpa kehilangan rekam
+                presensi.
+              </p>
             </div>
           </div>
         </div>
@@ -978,14 +1310,14 @@ import Layout from "../layouts/Layout.astro";
                   </div>
                   <span class="text-[10px] font-mono text-slate-400 flex items-center gap-1">
                     <span class="material-symbols-outlined text-xs text-slate-400">
-                      event_repeat
+                      verified_user
                     </span>
-                    <span>Reset tiap Senin</span>
+                    <span>Reset oleh Kepsek / Waka</span>
                   </span>
                 </div>
                 <p id="timeline-poin-subtitle" class="text-xs text-slate-500">
                   Pemberitahuan otomatis jika terdapat pemotongan poin akibat
-                  keterlambatan gerbang pagi.
+                  keterlambatan, alpa, atau bolos.
                 </p>
                 <div id="timeline-poin-detail-box">
                   <!-- Render dinamis via JS -->
@@ -1203,9 +1535,9 @@ import Layout from "../layouts/Layout.astro";
                     </span>
                     <span class="text-[10px] font-mono text-slate-400 flex items-center gap-1 pl-1">
                       <span class="material-symbols-outlined text-xs">
-                        event_repeat
+                        verified_user
                       </span>
-                      <span>Reset tiap Senin</span>
+                      <span>Reset oleh Kepsek / Waka</span>
                     </span>
                   </div>
                 </div>
@@ -1216,7 +1548,7 @@ import Layout from "../layouts/Layout.astro";
                     <span class="text-[10px] font-mono text-slate-500 font-semibold block uppercase">
                       1 - 5 Mnt
                     </span>
-                    <p class="text-sm font-bold text-rose-600 font-mono">
+                    <p id="rule-lbl-telat-1" class="text-sm font-bold text-rose-600 font-mono">
                       -2 Poin
                     </p>
                     <p class="text-[10px] text-slate-400">Ringan</p>
@@ -1225,7 +1557,7 @@ import Layout from "../layouts/Layout.astro";
                     <span class="text-[10px] font-mono text-slate-500 font-semibold block uppercase">
                       6 - 9 Mnt
                     </span>
-                    <p class="text-sm font-bold text-rose-600 font-mono">
+                    <p id="rule-lbl-telat-2" class="text-sm font-bold text-rose-600 font-mono">
                       -3 Poin
                     </p>
                     <p class="text-[10px] text-slate-400">Sedang</p>
@@ -1234,7 +1566,7 @@ import Layout from "../layouts/Layout.astro";
                     <span class="text-[10px] font-mono text-slate-500 font-semibold block uppercase">
                       10 - 20 Mnt
                     </span>
-                    <p class="text-sm font-bold text-rose-600 font-mono">
+                    <p id="rule-lbl-telat-3" class="text-sm font-bold text-rose-600 font-mono">
                       -5 Poin
                     </p>
                     <p class="text-[10px] text-slate-400">Sedang</p>
@@ -1243,7 +1575,7 @@ import Layout from "../layouts/Layout.astro";
                     <span class="text-[10px] font-mono text-slate-500 font-semibold block uppercase">
                       20 - 30 Mnt
                     </span>
-                    <p class="text-sm font-bold text-rose-600 font-mono">
+                    <p id="rule-lbl-telat-4" class="text-sm font-bold text-rose-600 font-mono">
                       -30 Poin
                     </p>
                     <p class="text-[10px] text-slate-400">Berat</p>
@@ -1252,12 +1584,15 @@ import Layout from "../layouts/Layout.astro";
                     <span class="text-[10px] font-mono text-rose-500 font-semibold block uppercase">
                       &gt; 30 Mnt
                     </span>
-                    <p class="text-sm font-bold text-rose-700 font-mono">
+                    <p id="rule-lbl-telat-5" class="text-sm font-bold text-rose-700 font-mono">
                       -40 Poin
                     </p>
                     <p class="text-[10px] text-rose-500">Sangat Berat</p>
                   </div>
                 </div>
+                <p id="rule-lbl-alpa-bolos" class="text-[11px] text-slate-500 font-mono">
+                  Tanpa keterangan (Alpa): -10 Poin • Bolos pulang: -10 Poin
+                </p>
               </div>
 
               <!-- Log Catatan Pengurangan Poin Siswa -->
@@ -1290,47 +1625,36 @@ import Layout from "../layouts/Layout.astro";
            SECTION 5: RAPOR KEDISIPLINAN & PRESTASI
            ========================================== -->
       <section id="sec-rapor" class="profile-section hidden space-y-6">
-        <div class="rounded-xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-            <div class="space-y-1">
-              <span
-                id="rapor-category-tag"
-                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-[11px] font-semibold text-blue-700"
-              >
-                Rapor Kehadiran & Prestasi
-              </span>
+        <div class="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-5">
+          <div class="border-b border-slate-100 pb-3 flex items-start justify-between gap-3 flex-wrap">
+            <div>
               <h3
                 id="rapor-title"
-                class="text-base sm:text-lg font-bold tracking-tight text-slate-900 mt-1"
+                class="text-base sm:text-lg font-bold tracking-tight text-slate-900"
               >
                 Indikator Portofolio Siswa Berprestasi
               </h3>
-              <p id="rapor-subtitle" class="text-xs text-slate-500">
+              <p id="rapor-subtitle" class="text-xs text-slate-500 mt-0.5">
                 Catatan kedisiplinan semester berjalan di SMK Ma'arif 1 Padang
                 Ratu.
               </p>
             </div>
-            <!-- Tombol Cetak Dokumen Rapor -->
-            <div id="rapor-print-container" class="shrink-0">
-              <button
-                type="button"
-                onclick="window.print()"
-                class="py-2 px-3.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80 font-semibold text-xs shadow-2xs transition duration-150 flex items-center gap-2 cursor-pointer"
-              >
-                <span class="material-symbols-outlined text-base text-slate-500">
-                  print
-                </span>
-                <span id="rapor-action-text">Cetak Rapor & Kartu</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onclick="window.print()"
+              class="md:hidden inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition cursor-pointer active:scale-95 shrink-0 print:hidden"
+            >
+              <span class="material-symbols-outlined text-sm">print</span>
+              <span>Cetak</span>
+            </button>
           </div>
 
-          <!-- Grid Metrik Rapor -->
-          <div
-            id="rapor-stats-container"
-            class="grid grid-cols-1 sm:grid-cols-2 gap-3"
-          >
-            <!-- Render dinamis via JS -->
+          <!-- Container Rak Buku Rapor -->
+          <div id="rapor-stats-container" class="w-full">
+            <div class="py-10 flex flex-col items-center justify-center space-y-2.5 text-slate-400">
+              <div class="w-7 h-7 rounded-full border-2 border-blue-600 border-t-transparent animate-spin"></div>
+              <p class="text-xs font-semibold text-slate-500 font-mono">Memuat buku rapor...</p>
+            </div>
           </div>
         </div>
       </section>
@@ -1592,24 +1916,24 @@ import Layout from "../layouts/Layout.astro";
                   <label class="block font-medium text-slate-600 mb-1.5 text-[10px] uppercase font-mono tracking-wider">
                     Jurusan *
                   </label>
-                  <div class="flex items-center gap-4 pt-1 text-xs">
-                    <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700 select-none">
+                  <div class="flex flex-wrap items-center gap-2.5 text-sm">
+                    <label class="inline-flex items-center gap-2 min-h-[42px] px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer font-medium text-slate-700 select-none">
                       <input
                         type="checkbox"
                         id="cb-jurusan-rpl"
                         name="jurusan-checkbox"
                         value="RPL"
-                        class="w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
+                        class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
                       />
                       <span>RPL</span>
                     </label>
-                    <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700 select-none">
+                    <label class="inline-flex items-center gap-2 min-h-[42px] px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer font-medium text-slate-700 select-none">
                       <input
                         type="checkbox"
                         id="cb-jurusan-akl"
                         name="jurusan-checkbox"
                         value="AKL"
-                        class="w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
+                        class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
                       />
                       <span>AKL</span>
                     </label>
@@ -1622,7 +1946,7 @@ import Layout from "../layouts/Layout.astro";
                   </label>
                   <select
                     id="form-izin-category-select"
-                    class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-medium focus:bg-white focus:ring-1 focus:ring-blue-600 focus:outline-hidden"
+                    class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-medium focus:bg-white focus:ring-1 focus:ring-blue-600 focus:outline-hidden"
                   >
                     <option value="sakit">
                       Sakit (Surat Dokter / Keterangan)
@@ -1645,7 +1969,7 @@ import Layout from "../layouts/Layout.astro";
                     type="date"
                     id="form-izin-start-date"
                     required
-                    class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-medium focus:bg-white focus:ring-1 focus:ring-blue-600 focus:outline-hidden"
+                    class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-medium focus:bg-white focus:ring-1 focus:ring-blue-600 focus:outline-hidden"
                   />
                 </div>
                 <div>
@@ -1656,14 +1980,14 @@ import Layout from "../layouts/Layout.astro";
                     type="date"
                     id="form-izin-end-date"
                     required
-                    class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-medium focus:bg-white focus:ring-1 focus:ring-blue-600 focus:outline-hidden"
+                    class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-medium focus:bg-white focus:ring-1 focus:ring-blue-600 focus:outline-hidden"
                   />
                 </div>
                 <div>
                   <label class="block font-medium text-slate-600 mb-1 text-[10px] uppercase font-mono tracking-wider">
                     Estimasi Durasi
                   </label>
-                  <div class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs flex items-center justify-between">
+                  <div class="min-h-[44px] px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm flex items-center justify-between">
                     <span id="form-izin-days-text">1 Hari</span>
                     <span class="material-symbols-outlined text-sm text-blue-600">
                       date_range
@@ -1677,7 +2001,7 @@ import Layout from "../layouts/Layout.astro";
                 <button
                   type="button"
                   id="btn-step-1-next"
-                  class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-2xs transition flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  class="min-h-[44px] px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-2xs transition flex items-center gap-1.5 cursor-pointer active:scale-95"
                 >
                   <span>Lanjut: Alasan & Bukti</span>
                   <span class="material-symbols-outlined text-sm">
@@ -1699,7 +2023,7 @@ import Layout from "../layouts/Layout.astro";
                   rows="3"
                   required
                   placeholder="Tuliskan keterangan detail alasan izin..."
-                  class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-1 focus:ring-blue-600 focus:outline-hidden leading-relaxed"
+                  class="w-full px-3 py-2.5 text-sm rounded-lg bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-1 focus:ring-blue-600 focus:outline-hidden leading-relaxed"
                 ></textarea>
               </div>
 
@@ -1708,16 +2032,16 @@ import Layout from "../layouts/Layout.astro";
                 <label class="block font-medium text-slate-600 text-[10px] uppercase font-mono tracking-wider">
                   Foto Bukti Surat *
                 </label>
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                   <input
                     type="file"
                     id="form-izin-photo-input"
                     accept="image/*"
-                    class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+                    class="w-full sm:w-auto max-w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
                   />
                   <span
                     id="form-izin-photo-note"
-                    class="text-[10px] text-slate-400 font-mono"
+                    class="text-[11px] text-slate-400 font-mono"
                   >
                     Maks. 3MB
                   </span>
@@ -1736,7 +2060,7 @@ import Layout from "../layouts/Layout.astro";
                   <button
                     type="button"
                     id="btn-remove-photo-preview"
-                    class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-slate-900/80 text-white flex items-center justify-center text-[10px] hover:bg-rose-600 transition cursor-pointer"
+                    class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-slate-900/80 text-white flex items-center justify-center text-xs hover:bg-rose-600 transition cursor-pointer"
                     title="Hapus Foto"
                   >
                     ✕
@@ -1749,7 +2073,7 @@ import Layout from "../layouts/Layout.astro";
                 <button
                   type="button"
                   id="btn-step-2-prev"
-                  class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center gap-1 cursor-pointer"
+                  class="min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center gap-1 cursor-pointer"
                 >
                   <span class="material-symbols-outlined text-sm">
                     arrow_back
@@ -1759,7 +2083,7 @@ import Layout from "../layouts/Layout.astro";
                 <button
                   type="button"
                   id="btn-step-2-next"
-                  class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-2xs transition flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  class="min-h-[44px] px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-2xs transition flex items-center gap-1.5 cursor-pointer active:scale-95"
                 >
                   <span>Lanjut: Konfirmasi</span>
                   <span class="material-symbols-outlined text-sm">
@@ -1873,7 +2197,7 @@ import Layout from "../layouts/Layout.astro";
                 <button
                   type="button"
                   id="btn-step-3-prev"
-                  class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center gap-1 cursor-pointer"
+                  class="min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center gap-1 cursor-pointer"
                 >
                   <span class="material-symbols-outlined text-sm">
                     arrow_back
@@ -1885,7 +2209,7 @@ import Layout from "../layouts/Layout.astro";
                   <button
                     type="button"
                     id="btn-cancel-edit-izin"
-                    class="hidden px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer"
+                    class="hidden min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer"
                   >
                     Batal
                   </button>
@@ -1893,7 +2217,7 @@ import Layout from "../layouts/Layout.astro";
                   <button
                     type="submit"
                     id="btn-submit-izin-form"
-                    class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-2xs transition flex items-center gap-1.5 cursor-pointer active:scale-95"
+                    class="min-h-[44px] px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-2xs transition flex items-center gap-1.5 cursor-pointer active:scale-95"
                   >
                     <span class="material-symbols-outlined text-sm">send</span>
                     <span id="btn-submit-izin-text">Kirim Permohonan</span>
@@ -2293,27 +2617,332 @@ import Layout from "../layouts/Layout.astro";
   </div>
 
   <script>
+    import {
+      initCard3DOrbitController,
+      syncCardProfile,
+    } from "../scripts/card3d";
+    import { renderRaporBookshelf } from "../scripts/raporBookshelf";
+    import { evaluateStudentSP } from "../utils/attendanceLogic";
+
     let allCivitas: any[] = [];
     let allLogs: any[] = [];
     let allPermissions: any[] = [];
     let currentCivitas: any = null;
+    let cachedProfileSettings: any = null;
     let authRole = "";
     let authCivitas: any = null;
+    let lastStudentDeductionsCount = 0;
+    let latestStudentLcdCtx: any = null;
+    let prevStudentLcdKey = "";
+    let suppressNextLcdDiff = false;
+
+    function isSiswaAccountSession(): boolean {
+      const role = authRole || localStorage.getItem("auth_role") || "";
+      const isKepsekOrWaka =
+        authCivitas?.tag === "kepsek" || authCivitas?.tag === "waka";
+      return !isKepsekOrWaka && role === "siswa";
+    }
+
+    function formatShortUid(rawUid: string): string {
+      const clean = (rawUid || "").trim().toUpperCase();
+      if (!clean) return "-";
+      return clean.length === 9
+        ? clean.match(/.{1,3}/g)?.join(" ") || clean
+        : clean.match(/.{1,4}/g)?.join(" ") || clean;
+    }
+
+    function emitStudentLcdSync(payload: any) {
+      if (!isSiswaAccountSession()) return;
+      const ctrl = (window as any).__studentNavLcd;
+      if (ctrl && typeof ctrl.sync === "function") {
+        ctrl.sync(payload);
+      } else {
+        (window as any).__pendingStudentLcdState = payload;
+        window.dispatchEvent(new CustomEvent("student-lcd:sync", { detail: payload }));
+      }
+    }
+
+    function emitStudentLcdReact(detail: any) {
+      if (!isSiswaAccountSession()) return;
+      const ctrl = (window as any).__studentNavLcd;
+      if (ctrl && typeof ctrl.react === "function") {
+        ctrl.react(detail);
+      } else {
+        window.dispatchEvent(new CustomEvent("student-lcd:react", { detail }));
+      }
+    }
+
+    function syncStudentLcdSnapshot(
+      points: number,
+      ctx: {
+        civitas: any;
+        civitasLogs: any[];
+        todayCivitasLogs: any[];
+        civitasPerms: any[];
+        activeApprovedPerm: any;
+        isHol: boolean;
+        holLabel: string | null;
+        isAlumni: boolean;
+        fromLiveLoad: boolean;
+      },
+    ) {
+      if (!isSiswaAccountSession() || !ctx.civitas) return;
+      if (authCivitas?.id && ctx.civitas.id && authCivitas.id !== ctx.civitas.id) return;
+
+      const spInfo = evaluateStudentSP(ctx.civitasLogs, cachedProfileSettings);
+      const spBadge = spInfo.spBadge;
+      const spSuffix = spBadge ? ` • ${spBadge}` : "";
+      const todayPendingPerm = ctx.civitasPerms.find(
+        (p: any) => p.status === "Menunggu",
+      );
+      const latest =
+        ctx.todayCivitasLogs.length > 0
+          ? ctx.todayCivitasLogs[ctx.todayCivitasLogs.length - 1]
+          : null;
+
+      let statusKey = "belum";
+      let badgeLabel = "Belum Hadir";
+      let statusSentence = "Belum ada tap kartu di gerbang hari ini.";
+      let inlineShort = "Belum hadir";
+      let tone: "normal" | "happy" | "warn" = "normal";
+
+      if (ctx.activeApprovedPerm) {
+        const cat = ctx.activeApprovedPerm.categoryLabel || "Izin";
+        statusKey = "izin";
+        badgeLabel = `Izin (${cat})`;
+        statusSentence = `Hari ini berstatus Izin (${cat}).`;
+        inlineShort = `Izin ${cat}`;
+        tone = "normal";
+      } else if (latest) {
+        if (latest.status === "Bolos") {
+          statusKey = "bolos";
+          badgeLabel = "Bolos";
+          statusSentence = "Tercatat masuk pagi tanpa tap pulang (Bolos).";
+          inlineShort = "Bolos";
+          tone = "warn";
+        } else if (latest.status === "Alpa") {
+          statusKey = "alpa";
+          badgeLabel = "Alpa";
+          statusSentence = "Hari ini tercatat Alpa tanpa keterangan sah.";
+          inlineShort = "Alpa";
+          tone = "warn";
+        } else if (latest.type === "pulang" || latest.status === "Pulang") {
+          const wasLate =
+            latest.status === "Terlambat" ||
+            ctx.todayCivitasLogs.some((l: any) => l.status === "Terlambat");
+          statusKey = "pulang";
+          badgeLabel = wasLate ? "Pulang (Telat Pagi)" : "Sudah Pulang";
+          statusSentence = `Presensi pulang pukul ${latest.time} WIB${wasLate ? " (tadi terlambat masuk)" : ""}.`;
+          inlineShort = `Pulang ${String(latest.time || "").slice(0, 5)}`;
+          tone = wasLate ? "warn" : "happy";
+        } else if (latest.status === "Terlambat") {
+          statusKey = "terlambat";
+          badgeLabel = "Terlambat";
+          statusSentence = `Presensi masuk terlambat pukul ${latest.time} WIB. Jangan lupa tap pulang.`;
+          inlineShort = `Telat ${String(latest.time || "").slice(0, 5)}`;
+          tone = "warn";
+        } else {
+          statusKey = "hadir";
+          badgeLabel = "Hadir";
+          statusSentence = `Hadir tepat waktu pukul ${latest.time} WIB.`;
+          inlineShort = `Hadir ${String(latest.time || "").slice(0, 5)}`;
+          tone = "happy";
+        }
+      } else if (ctx.isHol) {
+        statusKey = "libur";
+        badgeLabel = ctx.holLabel ? `Libur: ${ctx.holLabel}` : "Libur Sekolah";
+        statusSentence = `Hari ini ${ctx.holLabel || "libur sekolah"}, tidak ada KBM.`;
+        inlineShort = "Libur";
+        tone = "happy";
+      } else if (ctx.isAlumni) {
+        statusKey = "alumni";
+        badgeLabel = "Alumni";
+        statusSentence = "Status akun terdaftar sebagai alumni.";
+        inlineShort = "Alumni";
+        tone = "normal";
+      } else if (todayPendingPerm) {
+        statusSentence = `Belum tap gerbang. Izin ${todayPendingPerm.categoryLabel || "siswa"} menunggu persetujuan.`;
+      }
+
+      const isLocked = points <= 0;
+      let inlineText = `${inlineShort} • ${points} Poin`;
+      let summaryText = `${statusSentence} Sisa ${points} poin disiplin.`;
+
+      if (isLocked) {
+        tone = "warn";
+        badgeLabel = `${badgeLabel} • Kartu Terkunci`;
+        inlineText = "0 Poin • Kartu Terkunci";
+        summaryText = `${statusSentence} Kartu RFID terkunci (0 poin). Segera temui guru piket atau wakasis untuk reset.`;
+      } else if (spInfo.spBk) {
+        tone = "warn";
+        badgeLabel = `${badgeLabel}${spSuffix}`;
+        inlineText = `${inlineShort} • ${points} P (${spBadge})`;
+        summaryText = `${statusSentence} Sisa ${points} poin dengan status ${spBadge}. Segera temui Guru BK.`;
+      } else if (spInfo.spWali) {
+        tone = "warn";
+        badgeLabel = `${badgeLabel}${spSuffix}`;
+        inlineText = `${inlineShort} • ${points} P (${spBadge})`;
+        summaryText = `${statusSentence} Sisa ${points} poin dengan status ${spBadge}. Segera temui Wali Kelas.`;
+      } else if (points < 10) {
+        tone = "warn";
+        inlineText = `${inlineShort} • Kritis ${points} P`;
+        summaryText = `${statusSentence} Poin kritis sisa ${points}, segera temui guru piket.`;
+      } else if (points < 50) {
+        if (tone === "happy") tone = "warn";
+        summaryText = `${statusSentence} Perhatian: sisa ${points} poin disiplin.`;
+      } else if (points === 100) {
+        summaryText = `${statusSentence} 100 poin disiplin utuh.`;
+      }
+
+      const payload = {
+        studentId: ctx.civitas.id,
+        name: ctx.civitas.name,
+        statusKey,
+        badgeLabel,
+        summaryText,
+        inlineText,
+        tone,
+        points,
+        spBadge,
+        isLocked,
+      };
+
+      const pendingPerms = ctx.civitasPerms.filter(
+        (p: any) => p.status === "Menunggu",
+      ).length;
+      const approvedPerms = ctx.civitasPerms.filter(
+        (p: any) => p.status === "Disetujui",
+      ).length;
+
+      latestStudentLcdCtx = {
+        ...payload,
+        className: ctx.civitas.className || "Siswa",
+        formattedUid: formatShortUid(ctx.civitas.rfidUid || ""),
+        logsCount: ctx.civitasLogs.length,
+        deductionsCount: lastStudentDeductionsCount,
+        pendingPerms,
+        approvedPerms,
+      };
+
+      const diffKey = `${statusKey}|${points}|${spBadge || ""}|${ctx.civitas.name}|${ctx.civitas.className || ""}`;
+      if (ctx.fromLiveLoad) {
+        if (prevStudentLcdKey && prevStudentLcdKey !== diffKey) {
+          if (suppressNextLcdDiff) {
+            suppressNextLcdDiff = false;
+          } else {
+            emitStudentLcdReact({
+              badgeLabel,
+              text: `Status terbaru: ${summaryText}`,
+              inlineText,
+              tone,
+              openPopover: true,
+              autoCloseMs: 4500,
+            });
+          }
+        } else {
+          suppressNextLcdDiff = false;
+        }
+        prevStudentLcdKey = diffKey;
+      }
+
+      emitStudentLcdSync(payload);
+    }
+
+    function reactToTabSwitch(targetId: string) {
+      if (!isSiswaAccountSession() || !currentCivitas) return;
+      const snap = latestStudentLcdCtx;
+      const firstName = (currentCivitas.name || "Siswa").trim().split(/\s+/)[0];
+      const pts = snap?.points ?? 100;
+      const uidLabel = snap?.formattedUid || formatShortUid(currentCivitas.rfidUid || "");
+
+      if (targetId === "sec-biodata") {
+        emitStudentLcdReact({
+          badgeLabel: "Tab Biodata",
+          text: `Biodata ${firstName} (${currentCivitas.className || "Siswa"}). Status hari ini: ${snap?.badgeLabel || "Memuat"}.`,
+          inlineText: `Biodata • ${snap?.badgeLabel || "Portal"}`,
+          tone: snap?.tone || "normal",
+        });
+      } else if (targetId === "sec-card") {
+        emitStudentLcdReact({
+          badgeLabel: "Tab Kartu RFID",
+          text: snap?.isLocked
+            ? `Kartu RFID ${uidLabel} terkunci karena 0 poin. Temui piket untuk buka kunci.`
+            : `Kartu RFID ${uidLabel} siap dipakai, tempelkan 1-3 cm ke scanner gerbang.`,
+          inlineText: snap?.isLocked ? "Kartu Terkunci" : `Kartu ${uidLabel}`,
+          tone: snap?.isLocked ? "warn" : "happy",
+        });
+      } else if (targetId === "sec-timeline") {
+        emitStudentLcdReact({
+          badgeLabel: "Tab Riwayat",
+          text: `Riwayat presensi mencatat ${snap?.logsCount ?? 0} log gerbang. Hari ini: ${snap?.badgeLabel || "Belum Hadir"}.`,
+          inlineText: `Riwayat (${snap?.logsCount ?? 0} log)`,
+          tone: snap?.tone || "normal",
+        });
+      } else if (targetId === "sec-poin") {
+        const msg = snap?.isLocked
+          ? "0 poin disiplin, akses gerbang terkunci sampai direset sekolah."
+          : snap?.spBadge
+            ? `Sisa ${pts} poin dengan status ${snap.spBadge}.`
+            : pts === 100
+              ? "100 poin disiplin utuh tanpa pengurangan."
+              : `Sisa ${pts} poin disiplin (${snap?.deductionsCount ?? 0} catatan).`;
+        emitStudentLcdReact({
+          badgeLabel: "Tab Poin",
+          text: msg,
+          inlineText: snap?.spBadge ? `${pts} P (${snap.spBadge})` : `Poin ${pts}/100`,
+          tone: snap?.isLocked || snap?.spBadge || pts < 50 ? "warn" : "happy",
+        });
+      } else if (targetId === "sec-izin") {
+        const pend = snap?.pendingPerms ?? 0;
+        const appr = snap?.approvedPerms ?? 0;
+        emitStudentLcdReact({
+          badgeLabel: "Tab Perizinan",
+          text: `Izin siswa: ${pend} menunggu, ${appr} disetujui. Lampirkan foto surat bila mengajukan.`,
+          inlineText: `Izin (${pend} menunggu)`,
+          tone: "normal",
+        });
+      } else if (targetId === "sec-rapor") {
+        emitStudentLcdReact({
+          badgeLabel: "Tab Rapor",
+          text: `Rapor kedisiplinan ${firstName}: ${pts} poin semester berjalan.`,
+          inlineText: `Rapor • ${pts} Poin`,
+          tone: snap?.isLocked || snap?.spBadge ? "warn" : "happy",
+        });
+      }
+    }
+
+    function escapeHtml(str: any): string {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
 
     async function loadData() {
       try {
-        const [civRes, logsRes, permRes, schRes] = await Promise.all([
-          fetch("/api/students"),
-          fetch("/api/attendance"),
-          fetch("/api/permissions"),
-          fetch("/api/schedules"),
+        const ts = Date.now();
+        const [civRes, logsRes, permRes, schRes, holRes, setRes] = await Promise.all([
+          fetch("/api/students?t=" + ts),
+          fetch("/api/attendance/archive?filter=all&t=" + ts),
+          fetch("/api/permissions?t=" + ts),
+          fetch("/api/schedules?t=" + ts),
+          fetch("/api/holidays?active=1&t=" + ts),
+          fetch("/api/settings?t=" + ts),
         ]);
 
         if (civRes.ok) allCivitas = await civRes.json();
         if (logsRes.ok) allLogs = await logsRes.json();
         if (permRes.ok) allPermissions = await permRes.json();
+        if (setRes.ok) cachedProfileSettings = await setRes.json().catch(() => cachedProfileSettings);
         let allSchedules: any[] = [];
         if (schRes.ok) allSchedules = await schRes.json();
+        let allHolidays: any[] = [];
+        if (holRes.ok) {
+          const holJson = await holRes.json();
+          if (Array.isArray(holJson?.holidays)) allHolidays = holJson.holidays;
+        }
 
         // Target ID dari URL (?id=GUR-001 atau ?id=STD-001)
         const urlParams = new URLSearchParams(window.location.search);
@@ -2356,14 +2985,14 @@ import Layout from "../layouts/Layout.astro";
         }
 
         renderSwitcher();
-        renderProfile();
-        renderAgendas(allSchedules);
+        renderProfile(true);
+        renderAgendas(allSchedules, allHolidays);
       } catch (err) {
         console.error("Gagal memuat profil civitas:", err);
       }
     }
 
-    function renderAgendas(allSchedules: any[]) {
+    function renderAgendas(allSchedules: any[], allHolidays: any[] = []) {
       const container = document.getElementById("profil-agenda-list");
       const badge = document.getElementById("profil-agenda-count-badge");
       if (!container) return;
@@ -2407,26 +3036,51 @@ import Layout from "../layouts/Layout.astro";
       });
       const todayDate = new Date(todayStr + "T00:00:00");
 
+      const matchesStudentTarget = (rawTarget: string, rawStudentClass: string): boolean => {
+        const target = (rawTarget || "").trim().toLowerCase();
+        if (
+          !target ||
+          target === "semua" ||
+          target === "semua kelas" ||
+          target === "semua siswa" ||
+          target === "seluruh siswa" ||
+          target === "seluruh sekolah" ||
+          target === "all"
+        ) {
+          return true;
+        }
+        if (/^(dewan guru|guru|guru\s*&\s*staf|staf|admin|tata usaha)$/.test(target)) {
+          return false;
+        }
+        const studentClean = (rawStudentClass || "").trim().toLowerCase().replace(/^kelas\s+/, "").trim();
+        if (!studentClean) return true;
+
+        const studentTokens = studentClean.split(/\s+/).filter(Boolean);
+        const studentGrade = studentTokens.find((t) => t === "x" || t === "xi" || t === "xii") || "";
+
+        const parts = target.split(/[,;/]+/).map((p) => p.trim()).filter(Boolean);
+        return parts.some((part) => {
+          if (part === "semua siswa" || part === "semua kelas" || part === "seluruh sekolah" || part === "semua") {
+            return true;
+          }
+          const cleanPart = part.replace(/^kelas\s+/, "").trim();
+          if (!cleanPart) return false;
+          if (cleanPart === studentClean) return true;
+          if (/^(xii|xi|x)$/.test(cleanPart)) return cleanPart === studentGrade;
+          if (studentTokens.includes(cleanPart)) return true;
+          if (cleanPart.includes("akuntansi") && studentTokens.includes("akl")) return true;
+          if (cleanPart.includes("rekayasa") && studentTokens.includes("rpl")) return true;
+          const escapedPart = cleanPart.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          return new RegExp(`(?:^|\\s)${escapedPart}(?:$|\\s)`).test(studentClean);
+        });
+      };
+
       // Siswa hanya boleh melihat agenda publik yang sudah masuk rentang notifikasi (H-x) dan target kelas yang relevan
       const visibleList = allSchedules.filter((s: any) => {
         if (isSiswaViewer) {
           if (s.visibility === "guru") return false;
-
-          // Filter target kelas jika diatur spesifik
-          const target = (s.classTarget || "").trim();
-          if (
-            target &&
-            target.toLowerCase() !== "semua" &&
-            target.toLowerCase() !== "semua kelas"
-          ) {
-            const studentClass = (currentCivitas?.className || "").trim();
-            if (
-              studentClass &&
-              !target.toLowerCase().includes(studentClass.toLowerCase()) &&
-              !studentClass.toLowerCase().includes(target.toLowerCase())
-            ) {
-              return false;
-            }
+          if (!matchesStudentTarget(s.classTarget || "", currentCivitas?.className || "")) {
+            return false;
           }
 
           const leadDays = Number(s.notifyLeadDays ?? 0);
@@ -2476,15 +3130,77 @@ import Layout from "../layouts/Layout.astro";
         return (b.timeStart || "").localeCompare(a.timeStart || "");
       });
 
+      const next7Date = new Date(todayDate);
+      next7Date.setDate(next7Date.getDate() + 7);
+      const next7Str = next7Date.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+
+      const activeHoliday = allHolidays.find(
+        (h: any) => h.isActive !== false && todayStr >= h.startDate && todayStr <= h.endDate,
+      );
+      const isSundayToday = new Date(todayStr + "T12:00:00+07:00").getDay() === 0;
+      const isTodayHoliday = Boolean(activeHoliday) || isSundayToday || (typeof (window as any).isSchoolHoliday === "function" && (window as any).isSchoolHoliday(todayStr));
+      const todayHolidayLabel = activeHoliday?.label || (isSundayToday ? "Hari Minggu (Akhir Pekan)" : "Hari Libur Sekolah");
+
+      const upcomingHolidays = allHolidays.filter(
+        (h: any) => h.isActive !== false && h.startDate > todayStr && h.startDate <= next7Str,
+      );
+
+      const fmtShortDate = (dStr: string) => {
+        try {
+          return new Date(dStr + "T12:00:00+07:00").toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "Asia/Jakarta",
+          });
+        } catch {
+          return dStr;
+        }
+      };
+
+      let holidayNoticeHtml = "";
+      if (isTodayHoliday) {
+        holidayNoticeHtml += `
+          <div class="p-3.5 rounded-xl bg-rose-50/90 border border-rose-200/80 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-600 text-white">Hari Ini Libur</span>
+              <span class="text-[11px] font-mono font-semibold text-rose-700">Tidak Ada KBM</span>
+            </div>
+            <h4 class="text-xs sm:text-sm font-bold text-rose-950">${escapeHtml(todayHolidayLabel)}</h4>
+            <p class="text-[11px] text-rose-700">Presensi siswa diliburkan dan otomatis bebas Alpa.</p>
+          </div>
+        `;
+      }
+      if (upcomingHolidays.length > 0) {
+        holidayNoticeHtml += upcomingHolidays
+          .map((h: any) => {
+            const rangeTxt = h.startDate === h.endDate ? fmtShortDate(h.startDate) : `${fmtShortDate(h.startDate)} – ${fmtShortDate(h.endDate)}`;
+            return `
+              <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500 text-white">Libur Terdekat</span>
+                    <span class="text-[11px] font-mono text-amber-800">${escapeHtml(rangeTxt)}</span>
+                  </div>
+                  <div class="text-xs font-semibold text-slate-900 truncate mt-0.5">${escapeHtml(h.label)}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
       const totalCount = activeList.length + pastList.length;
       if (badge) {
         badge.textContent =
           activeList.length > 0
             ? `${activeList.length} Aktif`
-            : `${totalCount} Agenda`;
+            : isTodayHoliday
+              ? "Libur"
+              : `${totalCount} Agenda`;
       }
 
-      if (totalCount === 0) {
+      if (totalCount === 0 && !holidayNoticeHtml) {
         container.innerHTML = `
           <div class="py-6 text-center text-slate-300 font-medium text-xs">
             <span class="material-symbols-outlined text-xl block mb-1 opacity-60">event_available</span>
@@ -2578,18 +3294,18 @@ import Layout from "../layouts/Layout.astro";
                 ${isMultiDay ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-200/60">Multi Hari</span>' : ""}
               </div>
               <span class="text-[11px] font-mono font-bold text-slate-500">
-                ${item.timeStart} - ${item.timeEnd} WIB
+                ${escapeHtml(item.timeStart)} - ${escapeHtml(item.timeEnd)} WIB
               </span>
             </div>
             <h4 class="${titleClass}">
-              ${item.title}
+              ${escapeHtml(item.title)}
             </h4>
             <div class="text-[11px] text-slate-500 flex items-center gap-2 pt-0.5">
-              <span class="font-medium">📅 ${dateDisplay}</span>
+              <span class="font-medium">📅 ${escapeHtml(dateDisplay)}</span>
               <span class="text-slate-300">•</span>
-              <span class="truncate">📍 ${item.room || "SMK"}</span>
+              <span class="truncate">📍 ${escapeHtml(item.room || "SMK")}</span>
               <span class="text-slate-300">•</span>
-              <span class="font-bold text-slate-700 truncate">${item.classTarget || "Semua"}</span>
+              <span class="font-bold text-slate-700 truncate">${escapeHtml(item.classTarget || "Semua")}</span>
             </div>
           </div>
         `;
@@ -2610,7 +3326,7 @@ import Layout from "../layouts/Layout.astro";
         html += pastList.map((item) => renderCard(item, true)).join("");
       }
 
-      container.innerHTML = html;
+      container.innerHTML = holidayNoticeHtml + html;
     }
 
     function renderSwitcher() {
@@ -2670,7 +3386,7 @@ import Layout from "../layouts/Layout.astro";
       });
     }
 
-    function renderProfile() {
+    function renderProfile(fromLiveLoad = false) {
       if (!currentCivitas) return;
 
       const isGuru = currentCivitas.role === "guru";
@@ -2693,10 +3409,6 @@ import Layout from "../layouts/Layout.astro";
       const headerWaBtn = document.getElementById("btn-wa-action");
       if (headerWaBtn) {
         headerWaBtn.classList.toggle("hidden", isSiswaLoggedIn);
-      }
-      const raporPrintBox = document.getElementById("rapor-print-container");
-      if (raporPrintBox) {
-        raporPrintBox.classList.toggle("hidden", isSiswaLoggedIn);
       }
       const btnOpenIzin = document.getElementById("btn-open-modal-izin");
       if (btnOpenIzin) {
@@ -2796,8 +3508,10 @@ import Layout from "../layouts/Layout.astro";
           sbWaText.textContent = "Hubungi Guru via WA";
           sbWaBtn.href = `https://wa.me/6281369014432?text=Halo%20Bapak%2FIbu%20${encodeURIComponent(currentCivitas.name)}`;
         } else {
-          sbWaText.textContent = "Hubungi Wali via WA";
-          sbWaBtn.href = `https://wa.me/6282177889900?text=Halo%20Wali%20Murid%20dari%20${encodeURIComponent(currentCivitas.name)}`;
+          sbWaText.textContent = "Hubungi Siswa via WA";
+          const sbDigits = (currentCivitas.phone || "6282177889900").replace(/[^0-9]/g, "");
+          const sbTargetPhone = sbDigits.startsWith("0") ? `62${sbDigits.slice(1)}` : sbDigits;
+          sbWaBtn.href = `https://wa.me/${sbTargetPhone}?text=Halo%20${encodeURIComponent(currentCivitas.name)}`;
         }
       }
 
@@ -2919,7 +3633,7 @@ import Layout from "../layouts/Layout.astro";
           ? "Kontak Admin:"
           : isGuru
             ? "Kontak Pendidik:"
-            : "No. Wali / Kontak:";
+            : "No. WhatsApp:";
       if (phoneEl)
         phoneEl.textContent =
           currentCivitas.phone ||
@@ -2932,7 +3646,7 @@ import Layout from "../layouts/Layout.astro";
       if (btnWaAction && btnWaText) {
         if (isStaffLoggedIn) {
           btnWaAction.classList.remove("hidden");
-          const targetPhone = (
+          const rawTargetDigits = (
             currentCivitas.phone ||
             (isAdmin
               ? "6281234567890"
@@ -2940,6 +3654,9 @@ import Layout from "../layouts/Layout.astro";
                 ? "6281369014432"
                 : "6282177889900")
           ).replace(/[^0-9]/g, "");
+          const targetPhone = rawTargetDigits.startsWith("0")
+            ? `62${rawTargetDigits.slice(1)}`
+            : rawTargetDigits;
           if (isAdmin) {
             btnWaText.textContent = "WhatsApp";
             btnWaAction.href = `https://wa.me/${targetPhone}?text=Halo%20Admin%20${encodeURIComponent(currentCivitas.name)}`;
@@ -2947,8 +3664,8 @@ import Layout from "../layouts/Layout.astro";
             btnWaText.textContent = "WhatsApp";
             btnWaAction.href = `https://wa.me/${targetPhone}?text=Halo%20Bapak%2FIbu%20${encodeURIComponent(currentCivitas.name)}`;
           } else {
-            btnWaText.textContent = "WhatsApp Wali";
-            btnWaAction.href = `https://wa.me/${targetPhone}?text=Halo%20Wali%20Murid%20dari%20${encodeURIComponent(currentCivitas.name)}`;
+            btnWaText.textContent = "WhatsApp Siswa";
+            btnWaAction.href = `https://wa.me/${targetPhone}?text=Halo%20${encodeURIComponent(currentCivitas.name)}`;
           }
         } else {
           btnWaAction.classList.add("hidden");
@@ -3003,57 +3720,40 @@ import Layout from "../layouts/Layout.astro";
           currentCivitas.className ||
           (isAdmin ? "Administrator" : isGuru ? "Dewan Guru" : "Siswa");
 
-      // 4. Section 2 (Kartu RFID Asli)
-      const cardUidEl = document.getElementById("card-uid-display");
-      const cardMockupUid = document.getElementById("card-mockup-uid");
-      const cardMockupName = document.getElementById("card-mockup-name");
-      const cardMockupType = document.getElementById("card-mockup-type");
-      const cardMockupRoleBadge = document.getElementById(
-        "card-mockup-role-badge",
-      );
-
-      if (cardUidEl) cardUidEl.textContent = formattedUid;
-      if (cardMockupUid)
-        cardMockupUid.textContent = isAdmin
-          ? "Admin Key (Database Only)"
-          : `${formattedUid} (RFID)`;
-      if (cardMockupName) cardMockupName.textContent = currentCivitas.name;
-
-      if (cardMockupType) {
-        cardMockupType.textContent = isAdmin
-          ? "KARTU AKSES ADMINISTRATOR"
-          : isGuru
-            ? "KARTU AKSES DEWAN GURU"
-            : "KARTU AKSES CERDAS SISWA";
-      }
-
-      if (cardMockupRoleBadge) {
-        cardMockupRoleBadge.textContent = isAdmin
-          ? "ADMIN 13.56 MHz"
-          : isGuru
-            ? "GURU 13.56 MHz"
-            : "RFID 13.56 MHz";
-      }
+      // 4. Section 2 (Kartu RFID Asli) - Sinkronisasi Data 3D Card & Tema Jurusan
+      syncCardProfile(currentCivitas, formattedUid, rawUid, isAdmin, isGuru);
 
       // 5. Section 3 (Linimasa) & Status Presensi Harian
       const civitasLogs = allLogs.filter(
         (l: any) =>
           (l.rfidUid &&
             currentCivitas.rfidUid &&
-            l.rfidUid.toUpperCase() === currentCivitas.rfidUid.toUpperCase()) ||
-          l.name === currentCivitas.name,
+            l.rfidUid.trim().toUpperCase() ===
+              currentCivitas.rfidUid.trim().toUpperCase()) ||
+          (l.name &&
+            currentCivitas.name &&
+            l.name.trim().toLowerCase() ===
+              currentCivitas.name.trim().toLowerCase()),
       );
+      // Urutkan kronologis ascending agar log paling akhir (terbaru) berada di ujung
+      civitasLogs.sort((a: any, b: any) => (a.date || "").localeCompare(b.date || "") || (a.time || "").localeCompare(b.time || ""));
       const civitasPerms = allPermissions.filter(
         (p: any) =>
           p.studentId === currentCivitas.id ||
           (p.name &&
             currentCivitas.name &&
-            p.name.toLowerCase() === currentCivitas.name.toLowerCase()),
+            p.name.trim().toLowerCase() ===
+              currentCivitas.name.trim().toLowerCase()) ||
+          (p.rfidUid &&
+            currentCivitas.rfidUid &&
+            p.rfidUid.trim().toUpperCase() ===
+              currentCivitas.rfidUid.trim().toUpperCase()),
       );
 
       const todayStr = new Date().toLocaleDateString("en-CA", {
         timeZone: "Asia/Jakarta",
       });
+      const todayCivitasLogs = civitasLogs.filter((l: any) => l.date === todayStr);
       const activeApprovedPerm = civitasPerms.find(
         (p: any) =>
           p.status === "Disetujui" &&
@@ -3061,32 +3761,47 @@ import Layout from "../layouts/Layout.astro";
           todayStr <= (p.endDate || p.startDate),
       );
 
+      const todayIsHol =
+        typeof (window as any).isSchoolHoliday === "function"
+          ? (window as any).isSchoolHoliday()
+          : new Date().getDay() === 0;
+      const todayHolLabel =
+        todayIsHol && typeof (window as any).getSchoolHolidayLabel === "function"
+          ? (window as any).getSchoolHolidayLabel()
+          : null;
+
       // Status Presensi Snapshot di Bio
       if (bioPresensiStatus) {
         if (activeApprovedPerm) {
           bioPresensiStatus.textContent = `Izin (${activeApprovedPerm.categoryLabel || "Izin"})`;
           bioPresensiStatus.className = "text-xs font-black text-purple-700";
-        } else if (civitasLogs.length > 0) {
-          const latest = civitasLogs[civitasLogs.length - 1];
+        } else if (todayCivitasLogs.length > 0) {
+          const latest = todayCivitasLogs[todayCivitasLogs.length - 1];
           if (latest.status === "Bolos") {
-            bioPresensiStatus.textContent = "Bolos (-10 Poin)";
+            bioPresensiStatus.textContent = "Bolos";
             bioPresensiStatus.className =
               "text-xs font-black text-rose-600 animate-pulse";
-          } else if (latest.status === "Hadir") {
+          } else if (latest.status === "Alpa") {
+            bioPresensiStatus.textContent = "Alpa (Tanpa Keterangan)";
+            bioPresensiStatus.className = "text-xs font-black text-slate-600";
+          } else if (
+            latest.status === "Hadir" ||
+            latest.status === "Pulang"
+          ) {
             bioPresensiStatus.textContent =
-              latest.type === "pulang" ? "Sudah Pulang" : "Hadir Tepat Waktu";
+              latest.type === "pulang" || latest.status === "Pulang"
+                ? "Sudah Pulang"
+                : "Hadir Tepat Waktu";
             bioPresensiStatus.className = "text-xs font-black text-emerald-600";
           } else {
             bioPresensiStatus.textContent = latest.status;
             bioPresensiStatus.className = "text-xs font-black text-amber-600";
           }
         } else {
-          const isHol =
-            typeof (window as any).isSchoolHoliday === "function"
-              ? (window as any).isSchoolHoliday()
-              : new Date().getDay() === 0;
-          if (isHol) {
-            bioPresensiStatus.textContent = "Libur Sekolah (Minggu)";
+          if (todayIsHol) {
+            bioPresensiStatus.textContent = todayHolLabel
+              ? `Libur (${todayHolLabel})`
+              : "Libur Sekolah";
             bioPresensiStatus.className = "text-xs font-black text-indigo-600";
           } else {
             bioPresensiStatus.textContent = isAlumni
@@ -3143,13 +3858,16 @@ import Layout from "../layouts/Layout.astro";
         }
         if (timelinePresensiId)
           timelinePresensiId.textContent = activeApprovedPerm.id;
-      } else if (civitasLogs.length > 0) {
-        const latest = civitasLogs[civitasLogs.length - 1];
+      } else if (todayCivitasLogs.length > 0) {
+        const latest = todayCivitasLogs[todayCivitasLogs.length - 1];
         if (timelinePresensiBadge) {
           timelinePresensiBadge.textContent = latest.status || "Hadir";
           if (latest.status === "Bolos") {
             timelinePresensiBadge.className =
               "px-2 py-0.5 rounded text-[10px] font-mono font-medium uppercase bg-rose-50 text-rose-700 border border-rose-200";
+          } else if (latest.status === "Alpa") {
+            timelinePresensiBadge.className =
+              "px-2 py-0.5 rounded text-[10px] font-mono font-medium uppercase bg-slate-100 text-slate-700 border border-slate-300";
           } else if (latest.status === "Hadir") {
             timelinePresensiBadge.className =
               "px-2 py-0.5 rounded text-[10px] font-mono font-medium uppercase bg-emerald-50 text-emerald-700 border border-emerald-200";
@@ -3160,7 +3878,9 @@ import Layout from "../layouts/Layout.astro";
         }
         if (timelinePresensiDesc) {
           if (latest.status === "Bolos") {
-            timelinePresensiDesc.textContent = `Tercatat presensi masuk pagi namun TIDAK melakukan presensi kepulangan (Bolos • Poin berkurang -20).`;
+            timelinePresensiDesc.textContent = `Tercatat presensi masuk pagi namun tidak melakukan presensi kepulangan (Bolos). Detail potongan poin tercatat pada tab Poin Disiplin.`;
+          } else if (latest.status === "Alpa") {
+            timelinePresensiDesc.textContent = `Tidak hadir di sekolah tanpa keterangan sah hingga batas kepulangan (Alpa).`;
           } else {
             timelinePresensiDesc.textContent = `Tap ${latest.type || "masuk"} pada pukul ${latest.time} WIB • Status: ${latest.status} (Gerbang Utama)`;
           }
@@ -3171,6 +3891,10 @@ import Layout from "../layouts/Layout.astro";
           typeof (window as any).isSchoolHoliday === "function"
             ? (window as any).isSchoolHoliday()
             : new Date().getDay() === 0;
+        const holLabel =
+          isHol && typeof (window as any).getSchoolHolidayLabel === "function"
+            ? (window as any).getSchoolHolidayLabel()
+            : null;
         if (timelinePresensiBadge) {
           timelinePresensiBadge.textContent = isHol ? "Libur" : "Belum Hadir";
           timelinePresensiBadge.className = isHol
@@ -3179,14 +3903,14 @@ import Layout from "../layouts/Layout.astro";
         }
         if (timelinePresensiDesc) {
           timelinePresensiDesc.textContent = isHol
-            ? "Hari ini adalah hari Minggu (Libur Sekolah Akhir Pekan). Siswa dan guru tidak ada jadwal KBM."
+            ? `Hari ini libur: ${holLabel || "Hari Libur Sekolah"}. Siswa dan guru tidak ada jadwal KBM.`
             : isGuru
               ? "Belum ada pemindaian kartu RFID guru pada hari ini."
               : "Belum ada pemindaian kartu RFID siswa pada hari ini.";
         }
         if (timelinePresensiId)
           timelinePresensiId.textContent = isHol
-            ? "LIBUR-AKHIR-PEKAN"
+            ? "LIBUR-SEKOLAH"
             : "MENUNGGU-SCAN";
       }
 
@@ -3238,7 +3962,7 @@ import Layout from "../layouts/Layout.astro";
             } else {
               timelineIzinBadge.textContent = "Menunggu Persetujuan";
               timelineIzinBadge.className =
-                "px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-amber-500 text-white animate-pulse";
+                "px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200";
             }
           }
 
@@ -3251,6 +3975,11 @@ import Layout from "../layouts/Layout.astro";
           }
 
           if (timelineIzinActionsBox) {
+            const canVerifyTimeline = Boolean(
+              authRole === "admin" ||
+                authCivitas?.tag === "kepsek" ||
+                authCivitas?.tag === "waka",
+            );
             timelineIzinActionsBox.innerHTML = `
               <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
                 <span>Status Verifikasi Sekolah:</span>
@@ -3266,6 +3995,9 @@ import Layout from "../layouts/Layout.astro";
                   ${status === "Disetujui" ? "✓ Diterima (Disetujui)" : status === "Selesai" ? "✓ Izin Telah Selesai & Diarsipkan" : status === "Ditolak" ? "✗ Tidak Diterima / Ditolak" : "⏳ Menunggu Persetujuan Guru"}
                 </span>
               </div>
+              ${
+                canVerifyTimeline
+                  ? `
               <div class="flex items-center gap-1">
                 ${
                   status === "Disetujui"
@@ -3300,6 +4032,9 @@ import Layout from "../layouts/Layout.astro";
                   ✗ Tolak Izin
                 </button>
               </div>
+              `
+                  : ""
+              }
             `;
 
             timelineIzinActionsBox
@@ -3320,9 +4055,13 @@ import Layout from "../layouts/Layout.astro";
                     });
                     if (res.ok) {
                       await loadData();
+                    } else {
+                      const errData = await res.json().catch(() => ({}));
+                      alert(errData.message || "Gagal memperbarui status izin.");
                     }
                   } catch (err) {
                     console.error("Gagal update status izin:", err);
+                    alert("Terjadi kesalahan koneksi saat memperbarui status izin.");
                   }
                 });
               });
@@ -3379,47 +4118,41 @@ import Layout from "../layouts/Layout.astro";
             </div>
           `;
         } else {
+          const statusStyleMap: Record<string, { border: string; numBg: string; badge: string; label: string; session: string }> = {
+            Bolos: { border: "border-rose-300 bg-rose-50/40", numBg: "bg-rose-100 text-rose-800", badge: "bg-rose-50 text-rose-700 border-rose-200", label: "BOLOS", session: "Evaluasi Kepulangan" },
+            Terlambat: { border: "border-amber-300 bg-amber-50/30", numBg: "bg-amber-100 text-amber-800", badge: "bg-amber-50 text-amber-700 border-amber-200", label: "TERLAMBAT", session: "" },
+            Alpa: { border: "border-slate-300 bg-slate-50/60", numBg: "bg-slate-200 text-slate-700", badge: "bg-slate-100 text-slate-700 border-slate-300", label: "ALPA", session: "Tanpa Keterangan" },
+            Izin: { border: "border-purple-200 bg-purple-50/30", numBg: "bg-purple-100 text-purple-800", badge: "bg-purple-50 text-purple-700 border-purple-200", label: "IZIN", session: "Perizinan Sah" },
+            Sakit: { border: "border-purple-200 bg-purple-50/30", numBg: "bg-purple-100 text-purple-800", badge: "bg-purple-50 text-purple-700 border-purple-200", label: "SAKIT", session: "Surat Keterangan" },
+            Dispensasi: { border: "border-indigo-200 bg-indigo-50/30", numBg: "bg-indigo-100 text-indigo-800", badge: "bg-indigo-50 text-indigo-700 border-indigo-200", label: "DISPENSASI", session: "Dispensasi Sekolah" },
+            Libur: { border: "border-sky-200 bg-sky-50/30", numBg: "bg-sky-100 text-sky-800", badge: "bg-sky-50 text-sky-700 border-sky-200", label: "LIBUR", session: "Hari Libur Sekolah" },
+            Hadir: { border: "border-slate-200", numBg: "bg-emerald-100 text-emerald-800", badge: "bg-emerald-50 text-emerald-700 border-emerald-200", label: "HADIR", session: "" },
+          };
           const reversedLogs = [...civitasLogs].reverse();
           tlHistoryList.innerHTML = reversedLogs
             .map((log: any, idx: number) => {
-              const isBolos = log.status === "Bolos";
-              const isLate = log.status === "Terlambat";
-              const isMasuk = log.type === "masuk";
-
-              let borderBg = "border-slate-200";
-              if (isBolos) borderBg = "border-rose-300 bg-rose-50/40";
-              else if (isLate) borderBg = "border-amber-300 bg-amber-50/30";
-
-              let badgeHtml = "";
-              if (isBolos) {
-                badgeHtml =
-                  '<span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase bg-rose-50 text-rose-700 border-rose-200 shrink-0">BOLOS</span>';
-              } else if (isLate) {
-                badgeHtml =
-                  '<span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase bg-amber-50 text-amber-700 border-amber-200 shrink-0">TERLAMBAT</span>';
-              } else {
-                badgeHtml =
-                  '<span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">HADIR</span>';
-              }
+              const st = statusStyleMap[log.status] || statusStyleMap.Hadir;
+              const sessionText = st.session || (log.type === "masuk" ? "Presensi Masuk (Pagi)" : "Presensi Pulang");
+              const timeDisplay = log.time && log.time !== "-" ? `${escapeHtml(log.time)} WIB` : "-";
 
               return `
-              <div class="p-3 rounded-xl bg-white border ${borderBg} flex items-center justify-between gap-3 text-xs flex-wrap">
+              <div class="p-3 rounded-xl bg-white border ${st.border} flex items-center justify-between gap-3 text-xs flex-wrap">
                 <div class="flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-lg ${isBolos ? "bg-rose-100 text-rose-800" : isLate ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"} text-[11px] font-black flex items-center justify-center">
+                  <span class="w-6 h-6 rounded-lg ${st.numBg} text-[11px] font-black flex items-center justify-center">
                     #${civitasLogs.length - idx}
                   </span>
                   <div>
                     <div class="flex items-center gap-2">
-                      <span class="font-bold text-slate-800">${log.date}</span>
-                      <span class="font-mono text-slate-500 text-[11px] font-semibold">${log.time} WIB</span>
+                      <span class="font-bold text-slate-800">${escapeHtml(log.date)}</span>
+                      <span class="font-mono text-slate-500 text-[11px] font-semibold">${timeDisplay}</span>
                     </div>
                     <p class="text-[11px] text-slate-500">
-                      Sesi: <span class="font-semibold text-slate-700 uppercase">${isMasuk ? "Presensi Masuk (Pagi)" : "Presensi Pulang"}</span> • ID: <span class="font-mono text-slate-400">${log.id}</span>
+                      Sesi: <span class="font-semibold text-slate-700 uppercase">${sessionText}</span> • ID: <span class="font-mono text-slate-400">${escapeHtml(log.id)}</span>
                     </p>
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  ${badgeHtml}
+                  <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase ${st.badge} shrink-0">${st.label}</span>
                 </div>
               </div>
             `;
@@ -3428,133 +4161,78 @@ import Layout from "../layouts/Layout.astro";
         }
       }
 
-      // 6. Section 4: Poin Disiplin Siswa (Sesuai ide.txt)
-      updatePointsDisplay();
+      // 6. Section 4: Poin Disiplin Siswa & Section 5: Rapor Buku Portofolio Interaktif
+      updatePointsDisplay(civitasLogs).then((points) => {
+        const activePts = typeof points === "number" ? points : 100;
+        if (!isGuru) {
+          renderRaporBookshelf({
+            civitas: currentCivitas,
+            logs: civitasLogs,
+            permissions: civitasPerms,
+            points: activePts,
+            isGuru: false,
+          });
+          syncStudentLcdSnapshot(activePts, {
+            civitas: currentCivitas,
+            civitasLogs,
+            todayCivitasLogs,
+            civitasPerms,
+            activeApprovedPerm,
+            isHol: todayIsHol,
+            holLabel: todayHolLabel,
+            isAlumni,
+            fromLiveLoad,
+          });
+        }
+      });
 
-      // 7. Section 5 (Rapor)
-      const raporCategoryTag = document.getElementById("rapor-category-tag");
+      // 7. Section 5 (Rapor Buku Portofolio Interaktif - Inisialisasi awal)
       const raporTitle = document.getElementById("rapor-title");
       const raporSubtitle = document.getElementById("rapor-subtitle");
-      const raporStatsContainer = document.getElementById(
-        "rapor-stats-container",
-      );
-      const raporActionText = document.getElementById("rapor-action-text");
 
       if (isGuru) {
-        if (raporCategoryTag)
-          raporCategoryTag.textContent = "Rapor Kinerja & Presensi Guru";
         if (raporTitle)
           raporTitle.textContent = "Indikator Kinerja Pendidik Profesional";
         if (raporSubtitle)
           raporSubtitle.textContent =
             "Catatan kehadiran dan kedisiplinan mengajar semester berjalan.";
-        if (raporActionText)
-          raporActionText.textContent = "Cetak Rapor Kinerja & Kartu Pendidik";
 
-        const teacherTotal = civitasLogs.length;
-        const teacherOnTime = civitasLogs.filter(
-          (l: any) => l.status === "Hadir",
-        ).length;
-        const teacherLate = civitasLogs.filter(
-          (l: any) => l.status === "Terlambat",
-        ).length;
-        const teacherRatio =
-          teacherTotal > 0
-            ? Math.round((teacherOnTime / teacherTotal) * 100)
-            : 100;
-
-        if (raporStatsContainer) {
-          raporStatsContainer.innerHTML = `
-            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-3">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-              <div>
-                <p class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Rasio Mengajar</p>
-                <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${teacherRatio}% (${teacherRatio === 100 ? "Sangat Baik" : "Cukup"})</p>
-              </div>
-            </div>
-            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-3">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-              <div>
-                <p class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Tepat Waktu</p>
-                <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${teacherOnTime} Hari</p>
-              </div>
-            </div>
-            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-3">
-              <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-              <div>
-                <p class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Keterlambatan</p>
-                <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${teacherLate} Hari</p>
-              </div>
-            </div>
-            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-3">
-              <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
-              <div>
-                <p class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Surat Tugas / Izin</p>
-                <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${civitasPerms.length} Berkas</p>
-              </div>
-            </div>
-          `;
-        }
+        renderRaporBookshelf({
+          civitas: currentCivitas,
+          logs: civitasLogs,
+          permissions: civitasPerms,
+          points: 100,
+          isGuru: true,
+        });
       } else {
-        if (raporCategoryTag)
-          raporCategoryTag.textContent = "Rapor Kehadiran & Prestasi";
         if (raporTitle)
           raporTitle.textContent = "Indikator Portofolio Siswa Berprestasi";
         if (raporSubtitle)
           raporSubtitle.textContent =
             "Catatan kedisiplinan semester berjalan di SMK Ma'arif 1 Padang Ratu.";
-        if (raporActionText)
-          raporActionText.textContent = "Cetak Rapor & Kartu";
-
-        const totalLogs = civitasLogs.length;
-        const onTimeCount = civitasLogs.filter(
-          (l: any) => l.status === "Hadir",
-        ).length;
-        const lateCount = civitasLogs.filter(
-          (l: any) => l.status === "Terlambat",
-        ).length;
-        const ratio =
-          totalLogs > 0 ? Math.round((onTimeCount / totalLogs) * 100) : 100;
-
-        if (raporStatsContainer) {
-          raporStatsContainer.innerHTML = `
-            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-3">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-              <div>
-                <p class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Rasio Kehadiran</p>
-                <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${ratio}% (${ratio === 100 ? "Sangat Baik" : "Perlu Evaluasi"})</p>
-              </div>
-            </div>
-            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-3">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-              <div>
-                <p class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Hadir Tepat Waktu</p>
-                <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${onTimeCount} Hari</p>
-              </div>
-            </div>
-            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-3">
-              <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-              <div>
-                <p class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Keterlambatan</p>
-                <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${lateCount} Hari</p>
-              </div>
-            </div>
-            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-3">
-              <span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span>
-              <div>
-                <p class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Izin Sah / Dispensasi</p>
-                <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${civitasPerms.length} Berkas</p>
-              </div>
-            </div>
-          `;
-        }
       }
 
       // 8. Section 6: Pengajuan Permohonan Izin & Riwayat Permohonan Izin Saya
       renderIzinSection(isGuru, civitasPerms);
     }
 
-    async function updatePointsDisplay() {
+    async function updatePointsDisplay(studentLogs: any[] = []) {
+      if (cachedProfileSettings) {
+        [
+          ["rule-lbl-telat-1", cachedProfileSettings.poinTelat1 ?? "2"],
+          ["rule-lbl-telat-2", cachedProfileSettings.poinTelat2 ?? "3"],
+          ["rule-lbl-telat-3", cachedProfileSettings.poinTelat3 ?? "5"],
+          ["rule-lbl-telat-4", cachedProfileSettings.poinTelat4 ?? "30"],
+          ["rule-lbl-telat-5", cachedProfileSettings.poinTelat5 ?? "40"],
+        ].forEach(([elId, val]) => {
+          const el = document.getElementById(elId);
+          if (el) el.textContent = `-${val} Poin`;
+        });
+        const alpaBolosEl = document.getElementById("rule-lbl-alpa-bolos");
+        if (alpaBolosEl) {
+          alpaBolosEl.textContent = `Tanpa keterangan (Alpa): -${cachedProfileSettings.poinAlpa ?? "10"} Poin • Bolos pulang: -${cachedProfileSettings.poinBolos ?? "10"} Poin`;
+        }
+      }
       if (!currentCivitas) return;
       const isGuru = currentCivitas.role === "guru";
       const isAdmin = currentCivitas.role === "admin";
@@ -3576,7 +4254,7 @@ import Layout from "../layouts/Layout.astro";
         if (sbPointBox) sbPointBox.classList.add("hidden");
         if (studentView) studentView.classList.add("hidden");
         if (guruView) guruView.classList.remove("hidden");
-        return;
+        return 100;
       }
 
       if (sbPointBox) sbPointBox.classList.remove("hidden");
@@ -3590,6 +4268,7 @@ import Layout from "../layouts/Layout.astro";
         const summary = await res.json();
         const points = Number(summary.totalPoints ?? 100);
         const deductions = summary.deductions || [];
+        lastStudentDeductionsCount = deductions.length;
 
         // 1. Update Sidebar Badge
         if (sbPointBadge) {
@@ -3602,7 +4281,7 @@ import Layout from "../layouts/Layout.astro";
               "px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 font-mono font-bold text-[11px]";
           } else {
             sbPointBadge.className =
-              "px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-mono font-bold text-[11px] animate-pulse";
+              "px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-mono font-bold text-[11px]";
           }
         }
 
@@ -3620,38 +4299,40 @@ import Layout from "../layouts/Layout.astro";
               "w-28 h-28 rounded-full border-4 border-amber-500/20 flex flex-col items-center justify-center bg-amber-50/40 relative transition-all mx-auto my-2";
             if (poinDisplayVal)
               poinDisplayVal.className =
-                "text-3xl font-bold text-amber-600 font-mono";
+                "text-3xl font-bold text-amber-700 font-mono";
           } else {
             circleContainer.className =
               "w-28 h-28 rounded-full border-4 border-rose-500/20 flex flex-col items-center justify-center bg-rose-50/40 relative transition-all mx-auto my-2";
             if (poinDisplayVal)
               poinDisplayVal.className =
-                "text-3xl font-bold text-rose-600 font-mono animate-pulse";
+                "text-3xl font-bold text-rose-700 font-mono";
           }
         }
 
-        // 3. Update Status Pill
+        // 3. Update Status Pill (plus evaluasi nyata SP Wali / SP BK)
         if (poinStatusPill) {
-          if (points === 100) {
+          const spInfo = evaluateStudentSP(studentLogs, cachedProfileSettings);
+          const spSuffix = spInfo.spBadge ? ` • ${spInfo.spBadge}` : "";
+          if (points <= 0) {
+            poinStatusPill.className =
+              "px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-rose-600 text-white inline-block";
+            poinStatusPill.textContent = `Akses Terkunci${spSuffix}`;
+          } else if (spInfo.spBk || points < 10) {
+            poinStatusPill.className =
+              "px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold bg-rose-50 text-rose-700 border border-rose-200 inline-block";
+            poinStatusPill.textContent = `${points < 10 ? "Kritis" : "Pembinaan"} (${points} Poin)${spSuffix}`;
+          } else if (spInfo.spWali || points < 50) {
+            poinStatusPill.className =
+              "px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold bg-amber-50 text-amber-700 border border-amber-200 inline-block";
+            poinStatusPill.textContent = `Peringatan (${points} Poin)${spSuffix}`;
+          } else if (points === 100) {
             poinStatusPill.className =
               "px-2.5 py-0.5 rounded text-[11px] font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 inline-block";
             poinStatusPill.textContent = "Status: Disiplin (100 Poin)";
-          } else if (points >= 50) {
+          } else {
             poinStatusPill.className =
               "px-2.5 py-0.5 rounded text-[11px] font-mono font-medium bg-blue-50 text-blue-700 border border-blue-200 inline-block";
             poinStatusPill.textContent = `Status: Aktif (${points} Poin)`;
-          } else if (points >= 10) {
-            poinStatusPill.className =
-              "px-2.5 py-0.5 rounded text-[11px] font-mono font-medium bg-amber-50 text-amber-700 border border-amber-200 inline-block";
-            poinStatusPill.textContent = `Peringatan (${points} Poin)`;
-          } else if (points > 0) {
-            poinStatusPill.className =
-              "px-2.5 py-0.5 rounded text-[11px] font-mono font-medium bg-rose-50 text-rose-700 border border-rose-200 inline-block animate-pulse";
-            poinStatusPill.textContent = `Kritis (${points} Poin)`;
-          } else {
-            poinStatusPill.className =
-              "px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-rose-600 text-white inline-block";
-            poinStatusPill.textContent = "Akses Terkunci";
           }
         }
 
@@ -3680,6 +4361,18 @@ import Layout from "../layouts/Layout.astro";
           } else {
             poinHistoryContainer.innerHTML = deductions
               .map((d: any, idx: number) => {
+                const dedId = String(d.id || "");
+                const dedReason = String(d.reason || "").toLowerCase();
+                const isAlpaDed = dedId.startsWith("DED-ALPA-") || dedReason.includes("alpa");
+                const isBolosDed = dedId.startsWith("DED-BOLOS-") || dedReason.includes("bolos");
+                const dedBadgeLabel =
+                  d.minutesLate > 0
+                    ? `Telat ${d.minutesLate} Mnt`
+                    : isAlpaDed
+                      ? "Alpa"
+                      : isBolosDed
+                        ? "Bolos"
+                        : "Pelanggaran";
                 let formattedDate = d.date;
                 try {
                   const parts = d.date.split("-");
@@ -3710,7 +4403,7 @@ import Layout from "../layouts/Layout.astro";
                     </div>
                     <div class="flex items-center gap-1.5">
                       <span class="px-2 py-0.5 rounded text-[10px] font-mono font-medium ${d.minutesLate > 0 ? "bg-amber-50 text-amber-700 border border-amber-200" : "bg-rose-50 text-rose-700 border border-rose-200"}">
-                        ${d.minutesLate > 0 ? `Telat ${d.minutesLate} Mnt` : "Bolos"}
+                        ${dedBadgeLabel}
                       </span>
                       <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-50 text-rose-700 border border-rose-200">
                         -${d.pointsDeducted} Poin
@@ -3725,7 +4418,7 @@ import Layout from "../layouts/Layout.astro";
                   <div class="p-2 rounded-md bg-slate-50 border border-slate-200/60 text-xs text-slate-600 flex items-start gap-2">
                     <span class="material-symbols-outlined text-rose-500 text-sm shrink-0 mt-0.5">report_problem</span>
                     <div class="min-w-0">
-                      <p class="text-[11px] text-slate-600">${d.reason}</p>
+                      <p class="text-[11px] text-slate-600">${escapeHtml(d.reason)}</p>
                     </div>
                   </div>
                 </div>
@@ -3810,8 +4503,8 @@ import Layout from "../layouts/Layout.astro";
                 `;
               } else if (points < 10) {
                 statusAlert = `
-                  <div class="p-2.5 rounded-xl bg-amber-500 text-white text-xs font-bold flex items-center gap-2 shadow-xs animate-pulse">
-                    <span class="material-symbols-outlined text-sm">warning</span>
+                  <div class="p-2.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-300 text-xs font-bold flex items-center gap-2 shadow-xs">
+                    <span class="material-symbols-outlined text-sm text-amber-700">warning</span>
                     <span>Peringatan LCD: Anda berhasil absen namun poin Anda kurang dari 10. Silahkan temui guru terlebih dahulu!</span>
                   </div>
                 `;
@@ -3865,7 +4558,7 @@ import Layout from "../layouts/Layout.astro";
                           <span class="material-symbols-outlined text-rose-500 text-base shrink-0 mt-0.5">report_problem</span>
                           <div class="min-w-0">
                             <span class="font-bold text-slate-900 block text-[11px] uppercase tracking-wide">Keterangan Sebab Pengurangan:</span>
-                            <p class="text-xs text-slate-800 leading-relaxed font-medium">${d.reason}</p>
+                            <p class="text-xs text-slate-800 leading-relaxed font-medium">${escapeHtml(d.reason)}</p>
                           </div>
                         </div>
                       </div>
@@ -3877,8 +4570,10 @@ import Layout from "../layouts/Layout.astro";
             }
           }
         }
+        return points;
       } catch (err) {
         console.error("Gagal memuat rangkuman poin:", err);
+        return 100;
       }
     }
 
@@ -3999,12 +4694,15 @@ import Layout from "../layouts/Layout.astro";
             .map((p: any) => {
               const isMenunggu = (p.status || "Menunggu") === "Menunggu";
               const isDisetujui = p.status === "Disetujui";
+              const isSelesai = p.status === "Selesai";
 
               const statusBadge = isMenunggu
                 ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Menunggu Persetujuan</span>'
                 : isDisetujui
                   ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Disetujui Sah</span>'
-                  : '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-800 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Ditolak</span>';
+                  : isSelesai
+                    ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Selesai</span>'
+                    : '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-800 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Ditolak</span>';
 
               const isSakit = p.category === "sakit";
               const isDisp = p.category === "dispensasi";
@@ -4033,14 +4731,14 @@ import Layout from "../layouts/Layout.astro";
                     </div>
                     <div class="space-y-1 min-w-0">
                       <div class="flex items-center gap-2 flex-wrap">
-                        <span class="font-mono text-[10px] font-semibold text-slate-400">${p.id}</span>
+                        <span class="font-mono text-[10px] font-semibold text-slate-400">${escapeHtml(p.id)}</span>
                         <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${catBadgeBg}">${catLabel}</span>
                         ${statusBadge}
-                        ${p.jurusan ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/60 uppercase">${p.jurusan}</span>` : ""}
+                        ${p.jurusan ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/60 uppercase">${escapeHtml(p.jurusan)}</span>` : ""}
                       </div>
-                      <h4 class="text-xs sm:text-sm font-bold text-slate-900">${p.title || "Alasan Permohonan Izin"}</h4>
+                      <h4 class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(p.title || "Alasan Permohonan Izin")}</h4>
                       <p class="text-[11px] text-slate-500 font-mono">
-                        Rentang: <strong class="text-slate-700">${p.startDate}</strong> s/d <strong class="text-slate-700">${p.endDate || p.startDate}</strong> (${p.daysCount || 1} Hari)
+                        Rentang: <strong class="text-slate-700">${escapeHtml(p.startDate)}</strong> s/d <strong class="text-slate-700">${escapeHtml(p.endDate || p.startDate)}</strong> (${p.daysCount || 1} Hari)
                       </p>
                     </div>
                   </div>
@@ -4083,7 +4781,7 @@ import Layout from "../layouts/Layout.astro";
                   <div class="p-2.5 rounded-lg ${isDisetujui ? "bg-emerald-50/70 border border-emerald-200/80 text-emerald-900" : "bg-rose-50/70 border border-rose-200/80 text-rose-900"} text-xs font-semibold flex items-center justify-between gap-2 flex-wrap">
                     <div class="flex items-center gap-1.5">
                       <span class="material-symbols-outlined text-sm ${isDisetujui ? "text-emerald-600" : "text-rose-600"}">${isDisetujui ? "verified" : "cancel"}</span>
-                      <span>${isDisetujui ? "Disetujui oleh:" : "Ditolak oleh:"} <strong>${p.approvedBy}</strong></span>
+                      <span>${isDisetujui ? "Disetujui oleh:" : "Ditolak oleh:"} <strong>${escapeHtml(p.approvedBy)}</strong></span>
                     </div>
                     ${p.approvedAt ? `<span class="text-[10px] font-normal text-slate-500">${new Date(p.approvedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })} WIB</span>` : ""}
                   </div>
@@ -4145,10 +4843,20 @@ import Layout from "../layouts/Layout.astro";
                     method: "DELETE",
                   });
                   if (res.ok) {
+                    suppressNextLcdDiff = true;
                     await loadData();
                     alert("Permohonan izin berhasil dibatalkan / dihapus.");
+                    emitStudentLcdReact({
+                      badgeLabel: "Izin Dibatalkan",
+                      text: "Permohonan izin telah dibatalkan dan dihapus.",
+                      inlineText: "Izin dibatalkan",
+                      tone: "normal",
+                      openPopover: true,
+                      autoCloseMs: 4000,
+                    });
                   } else {
-                    alert("Gagal membatalkan permohonan izin.");
+                    const errData = await res.json().catch(() => ({}));
+                    alert(errData.message || "Gagal membatalkan permohonan izin.");
                   }
                 } catch (err) {
                   console.error("Gagal hapus izin:", err);
@@ -4339,29 +5047,29 @@ import Layout from "../layouts/Layout.astro";
               </div>
               <div class="min-w-0 space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <h4 class="text-xs sm:text-sm font-bold text-slate-900">${item.name}</h4>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/70">${item.className}</span>
+                  <h4 class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(item.name)}</h4>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/70">${escapeHtml(item.className)}</span>
                   <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${catBadgeBg}">${catLabel}</span>
                   ${statusBadge}
                   ${
                     item.approvedBy
                       ? `
                     <span class="text-[10px] text-slate-400 font-mono">
-                      oleh <strong>${item.approvedBy}</strong>
+                      oleh <strong>${escapeHtml(item.approvedBy)}</strong>
                     </span>
                   `
                       : ""
                   }
                 </div>
                 <p class="text-xs text-slate-700 flex items-center gap-2 flex-wrap">
-                  <span class="font-medium text-slate-800">"${item.title}"</span>
+                  <span class="font-medium text-slate-800">"${escapeHtml(item.title)}"</span>
                   <span class="text-slate-300">•</span>
-                  <span class="text-slate-500 font-mono text-[11px]">${item.startDate} s/d ${item.endDate || item.startDate} (${item.daysCount || 1} Hari)</span>
+                  <span class="text-slate-500 font-mono text-[11px]">${escapeHtml(item.startDate)} s/d ${escapeHtml(item.endDate || item.startDate)} (${item.daysCount || 1} Hari)</span>
                 </p>
                 <div class="flex flex-wrap items-center gap-3 pt-0.5 text-[11px] text-slate-500">
                   <span class="flex items-center gap-1 text-slate-400 font-mono">
                     <span class="material-symbols-outlined text-xs text-emerald-600">task</span>
-                    <span>${item.attachmentNote || "Surat Permohonan"}</span>
+                    <span>${escapeHtml(item.attachmentNote || "Surat Permohonan")}</span>
                   </span>
                   ${
                     item.photoProof
@@ -4525,13 +5233,16 @@ import Layout from "../layouts/Layout.astro";
 
       const isMenunggu = item.status === "Menunggu";
       const isDisetujui = item.status === "Disetujui";
+      const isSelesai = item.status === "Selesai";
 
       if (statusBadge) {
         statusBadge.innerHTML = isMenunggu
           ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Menunggu</span>'
           : isDisetujui
             ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Disetujui</span>'
-            : '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-800 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Ditolak</span>';
+            : isSelesai
+              ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Selesai</span>'
+              : '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-800 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Ditolak</span>';
       }
 
       if (permCategory) {
@@ -4542,7 +5253,7 @@ import Layout from "../layouts/Layout.astro";
             : item.category === "dispensasi"
               ? "Dispensasi"
               : "Keluarga");
-        permCategory.innerHTML = `<span class="material-symbols-outlined text-sm text-blue-600">badge</span><span>${catLabel}</span>`;
+        permCategory.innerHTML = `<span class="material-symbols-outlined text-sm text-blue-600">badge</span><span>${escapeHtml(catLabel)}</span>`;
       }
 
       if (permDates) {
@@ -4573,11 +5284,11 @@ import Layout from "../layouts/Layout.astro";
       // Approver info box
       if (approverBox) {
         if (item.approvedBy) {
-          approverBox.className = `p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 flex-wrap ${isDisetujui ? "bg-emerald-50/80 border-emerald-200 text-emerald-900" : "bg-rose-50/80 border-rose-200 text-rose-900"}`;
+          approverBox.className = `p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 flex-wrap ${isDisetujui ? "bg-emerald-50/80 border-emerald-200 text-emerald-900" : isSelesai ? "bg-slate-50 border-slate-200 text-slate-800" : "bg-rose-50/80 border-rose-200 text-rose-900"}`;
           approverBox.innerHTML = `
             <div class="flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-base ${isDisetujui ? "text-emerald-600" : "text-rose-600"}">${isDisetujui ? "verified" : "cancel"}</span>
-              <span>${isDisetujui ? "Disetujui oleh:" : "Ditolak oleh:"} <strong class="text-slate-900">${item.approvedBy}</strong></span>
+              <span class="material-symbols-outlined text-base ${isDisetujui ? "text-emerald-600" : isSelesai ? "text-slate-500" : "text-rose-600"}">${isDisetujui || isSelesai ? "verified" : "cancel"}</span>
+              <span>${isDisetujui ? "Disetujui oleh:" : isSelesai ? "Disahkan oleh:" : "Ditolak oleh:"} <strong class="text-slate-900">${escapeHtml(item.approvedBy)}</strong></span>
             </div>
             ${item.approvedAt ? `<span class="text-[10px] font-normal text-slate-500">${new Date(item.approvedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} WIB</span>` : ""}
           `;
@@ -4669,9 +5380,13 @@ import Layout from "../layouts/Layout.astro";
         "search-guru-perm-input",
       ) as HTMLInputElement | null;
       if (searchInput) {
+        let guruSearchTimer: ReturnType<typeof setTimeout> | null = null;
         searchInput.addEventListener("input", () => {
           searchQueryGuru = searchInput.value;
-          renderGuruPermissionsList();
+          if (guruSearchTimer) clearTimeout(guruSearchTimer);
+          guruSearchTimer = setTimeout(() => {
+            renderGuruPermissionsList();
+          }, 150);
         });
       }
 
@@ -5310,10 +6025,19 @@ import Layout from "../layouts/Layout.astro";
               });
               if (res.ok) {
                 cancelEditPerm();
+                suppressNextLcdDiff = true;
                 await loadData();
                 alert(
                   "Permohonan izin berhasil diperbarui! Status tetap Menunggu Persetujuan.",
                 );
+                emitStudentLcdReact({
+                  badgeLabel: "Izin Diperbarui",
+                  text: `Perubahan izin ${categoryLabel} tersimpan. Status tetap menunggu persetujuan guru.`,
+                  inlineText: `Izin ${categoryLabel} diperbarui`,
+                  tone: "happy",
+                  openPopover: true,
+                  autoCloseMs: 4500,
+                });
               } else {
                 const errData = await res.json().catch(() => ({}));
                 alert(errData.message || "Gagal memperbarui permohonan izin.");
@@ -5346,12 +6070,22 @@ import Layout from "../layouts/Layout.astro";
               });
               if (res.ok) {
                 cancelEditPerm();
+                suppressNextLcdDiff = true;
                 await loadData();
                 alert(
                   `Permohonan izin untuk ${currentCivitas.name} berhasil diajukan!\nStatus: Menunggu Persetujuan.`,
                 );
+                emitStudentLcdReact({
+                  badgeLabel: "Izin Terkirim",
+                  text: `Permohonan izin ${categoryLabel} berhasil dikirim. Menunggu persetujuan guru.`,
+                  inlineText: `Izin ${categoryLabel} terkirim`,
+                  tone: "happy",
+                  openPopover: true,
+                  autoCloseMs: 4500,
+                });
               } else {
-                alert("Gagal mengirimkan pengajuan izin.");
+                const errData = await res.json().catch(() => ({}));
+                alert(errData.message || "Gagal mengirimkan pengajuan izin.");
               }
             }
           } catch (err) {
@@ -5370,7 +6104,7 @@ import Layout from "../layouts/Layout.astro";
       );
       const sections = document.querySelectorAll(".profile-section");
 
-      function switchTab(targetId: string) {
+      function switchTab(targetId: string, fromUser = false) {
         navBtns.forEach((btn) => {
           const b = btn as HTMLElement;
           const isTarget = b.dataset.target === targetId;
@@ -5442,12 +6176,14 @@ import Layout from "../layouts/Layout.astro";
             }
           }
         });
+
+        if (fromUser) reactToTabSwitch(targetId);
       }
 
       navBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
           const targetId = (btn as HTMLElement).dataset.target;
-          if (targetId) switchTab(targetId);
+          if (targetId) switchTab(targetId, true);
         });
       });
 
@@ -5458,6 +6194,7 @@ import Layout from "../layouts/Layout.astro";
         "sec-timeline",
         "sec-poin",
         "sec-izin",
+        "sec-rapor",
       ];
       let profIsSwiping = false;
 
@@ -5468,7 +6205,7 @@ import Layout from "../layouts/Layout.astro";
             return;
           }
           const targetId = (btn as HTMLElement).dataset.target;
-          if (targetId) switchTab(targetId);
+          if (targetId) switchTab(targetId, true);
         });
       });
 
@@ -5516,9 +6253,9 @@ import Layout from "../layouts/Layout.astro";
             const currentId = activeSec ? activeSec.id : "sec-biodata";
             const curIdx = profileTabOrder.indexOf(currentId);
             if (diffX > 0 && curIdx < profileTabOrder.length - 1) {
-              switchTab(profileTabOrder[curIdx + 1]);
+              switchTab(profileTabOrder[curIdx + 1], true);
             } else if (diffX < 0 && curIdx > 0) {
-              switchTab(profileTabOrder[curIdx - 1]);
+              switchTab(profileTabOrder[curIdx - 1], true);
             }
           }
           setTimeout(() => {
@@ -5552,45 +6289,33 @@ import Layout from "../layouts/Layout.astro";
       const mobileBackLink = document.getElementById(
         "profile-mobile-back-link",
       );
-      const mobileLogoutBtn = document.getElementById(
-        "profile-mobile-logout-btn",
+      const mobileRaporBtn = document.getElementById(
+        "profile-mobile-rapor-btn",
       );
       if (canAccessDashboard) {
         if (mobileBackLink) {
           mobileBackLink.classList.remove("hidden");
           mobileBackLink.style.display = "";
         }
-        if (mobileLogoutBtn) {
-          mobileLogoutBtn.classList.add("hidden");
-          mobileLogoutBtn.classList.remove("flex");
-          mobileLogoutBtn.style.display = "none";
+        if (mobileRaporBtn) {
+          mobileRaporBtn.classList.add("hidden");
+          mobileRaporBtn.classList.remove("flex");
+          mobileRaporBtn.style.display = "none";
         }
       } else {
         if (mobileBackLink) {
           mobileBackLink.classList.add("hidden");
           mobileBackLink.style.display = "none";
         }
-        if (mobileLogoutBtn) {
-          mobileLogoutBtn.classList.remove("hidden");
-          mobileLogoutBtn.classList.add("flex");
-          mobileLogoutBtn.style.display = "";
+        if (mobileRaporBtn) {
+          mobileRaporBtn.classList.remove("hidden");
+          mobileRaporBtn.classList.add("flex");
+          mobileRaporBtn.style.display = "";
         }
       }
-      if (mobileLogoutBtn) {
-        mobileLogoutBtn.onclick = () => {
-          if (typeof (window as any).performLogout === "function") {
-            (window as any).performLogout();
-          } else {
-            localStorage.removeItem("auth_civitas");
-            localStorage.removeItem("auth_role");
-            sessionStorage.removeItem("auth_active");
-            sessionStorage.removeItem("bypass_login");
-            document.cookie =
-              "auth_session=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
-            window.location.replace("/login");
-          }
-        };
-      }
+      document
+        .getElementById("btn-mobile-open-rapor")
+        ?.addEventListener("click", () => switchTab("sec-rapor", true));
 
       // Buka tab berdasarkan hash atau query jika ada
       const urlParams = new URLSearchParams(window.location.search);
@@ -5635,7 +6360,7 @@ import Layout from "../layouts/Layout.astro";
             if (!currentCivitas && authCivitas) currentCivitas = authCivitas;
             if (!currentCivitas && allCivitas.length > 0)
               currentCivitas = allCivitas[0];
-            if (currentCivitas) renderProfile();
+            if (currentCivitas) renderProfile(false);
           }
         }
       } catch (e) {}
@@ -5643,10 +6368,41 @@ import Layout from "../layouts/Layout.astro";
 
     // Dengarkan event push realtime
     window.addEventListener("attendance-updated", loadData);
+    window.addEventListener("holidays-updated", loadData);
+    initCard3DOrbitController();
     setupSubnav();
     setupIzinSectionListeners();
     setupGuruFilterTabs();
     loadCachedProfile();
     loadData();
   </script>
+
+  <style is:global>
+    .perspective-1000 {
+      perspective: 1000px;
+      -webkit-perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden !important;
+      -webkit-backface-visibility: hidden !important;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .writing-vertical-lr {
+      writing-mode: vertical-lr;
+      -webkit-writing-mode: vertical-lr;
+    }
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
 </Layout>

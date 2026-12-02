@@ -5,12 +5,13 @@
  * Dilengkapi ring-focus adaptif pada input waktu, select box, dan textarea.
  */
 export const prerender = false;
+import { getVerifiedSession } from "../utils/authSession";
 
-const authSession = Astro.cookies.get("auth_session")?.value;
-if (!authSession) {
+const session = getVerifiedSession(Astro.request, Astro.cookies);
+if (!session) {
   return Astro.redirect("/login");
 }
-if (authSession === "siswa" || authSession === "guru") {
+if (!session.isAdmin) {
   return Astro.redirect("/profil-siswa");
 }
 
@@ -252,7 +253,7 @@ import Layout from "../layouts/Layout.astro";
           </div>
 
           <!-- Select Inputs -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
               <label
                 for="sp-wali-select"
@@ -283,6 +284,24 @@ import Layout from "../layouts/Layout.astro";
                 <option value="Akumulasi 5 Hari Alpa dalam 1 Semester">5 Hari Alpa / Semester</option>
               </select>
             </div>
+            <div>
+              <label
+                for="poin-alpa-input"
+                class="block text-[11px] font-medium text-slate-600 mb-1"
+              >
+                Potongan Poin Alpa
+              </label>
+              <div class="flex items-center gap-1.5">
+                <input
+                  id="poin-alpa-input"
+                  type="number"
+                  min="0"
+                  value="10"
+                  class="w-full text-xs font-mono font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                />
+                <span class="text-[11px] font-mono text-slate-500 shrink-0">Poin</span>
+              </div>
+            </div>
           </div>
 
           <!-- Information Tiles to Balance Card Height -->
@@ -310,7 +329,7 @@ import Layout from "../layouts/Layout.astro";
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                   <span class="font-medium text-slate-700">Evaluasi Bolos Siang</span>
                 </div>
-                <span class="text-[11px] font-mono text-slate-400 font-bold text-rose-600">-10 Poin</span>
+                <span class="text-[11px] font-mono font-bold text-rose-600">Sesuai Aturan</span>
               </div>
             </div>
           </div>
@@ -326,61 +345,7 @@ import Layout from "../layouts/Layout.astro";
       </section>
     </div>
 
-    <!-- Card 3: WhatsApp Gateway Integration with Accessible Textarea -->
-    <section
-      class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4"
-    >
-      <div
-        class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3"
-      >
-        <div class="flex items-center gap-2.5">
-          <div
-            class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold"
-          >
-            <span class="material-symbols-outlined text-lg">chat</span>
-          </div>
-          <div>
-            <h2 class="text-sm font-bold text-slate-900">
-              Notifikasi WhatsApp
-            </h2>
-            <p class="text-xs text-slate-400">
-              Kirim presensi otomatis ke nomor wali.
-            </p>
-          </div>
-        </div>
-        <div
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 border border-emerald-200/80 rounded-full text-xs font-semibold text-emerald-800"
-        >
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span>Gateway Aktif</span>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <label
-            for="wa-template-area"
-            class="text-[11px] font-medium text-slate-600 uppercase font-mono tracking-wider block"
-          >
-            Template Pesan
-          </label>
-          <div class="flex items-center gap-1 text-[10px] font-mono text-slate-400">
-            <span>Variabel:</span>
-            <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">&#123;nama_siswa&#125;</code>
-            <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">&#123;kelas&#125;</code>
-            <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">&#123;jam_masuk&#125;</code>
-            <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">&#123;status&#125;</code>
-          </div>
-        </div>
-        <textarea
-          id="wa-template-area"
-          rows={3}
-          class="w-full text-xs font-mono p-3 bg-slate-50 border border-slate-200 rounded-lg leading-relaxed focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
-        >Yth. Bapak/Ibu Wali Murid dari &#123;nama_siswa&#125; (&#123;kelas&#125;). Ananda telah hadir di SMK pada pukul &#123;jam_masuk&#125; WIB dengan status: [&#123;status&#125;].</textarea>
-      </div>
-    </section>
-
-    <!-- Card 4: Backup Data & Keamanan -->
+    <!-- Card 3: Backup Data & Keamanan -->
     <section
       class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5 sm:p-6"
     >
@@ -457,9 +422,9 @@ import Layout from "../layouts/Layout.astro";
     const spBkSelect = document.getElementById(
       "sp-bk-select",
     ) as HTMLSelectElement | null;
-    const waTemplateArea = document.getElementById(
-      "wa-template-area",
-    ) as HTMLTextAreaElement | null;
+    const poinAlpaInput = document.getElementById(
+      "poin-alpa-input",
+    ) as HTMLInputElement | null;
     const btnSave = document.getElementById(
       "btn-save-settings",
     ) as HTMLButtonElement | null;
@@ -469,21 +434,22 @@ import Layout from "../layouts/Layout.astro";
 
     async function loadSettings() {
       try {
-        const res = await fetch("/api/settings");
+        const res = await fetch("/api/settings?t=" + Date.now());
         if (!res.ok) return;
         const data = await res.json();
-        if (jamBukaInput && data.jamBuka) jamBukaInput.value = data.jamBuka;
-        if (jamMasukInput && data.jamMasuk) jamMasukInput.value = data.jamMasuk;
-        if (jamToleransiInput && data.jamToleransi)
-          jamToleransiInput.value = data.jamToleransi;
-        if (jamPulangInput && data.jamPulang)
-          jamPulangInput.value = data.jamPulang;
-        if (jamTutupPulangInput && data.jamTutupPulang)
-          jamTutupPulangInput.value = data.jamTutupPulang;
-        if (spWaliSelect && data.spWali) spWaliSelect.value = data.spWali;
-        if (spBkSelect && data.spBk) spBkSelect.value = data.spBk;
-        if (waTemplateArea && data.waTemplate)
-          waTemplateArea.value = data.waTemplate;
+        const setIfIdle = (el: HTMLInputElement | HTMLSelectElement | null, val: any) => {
+          if (el && val !== undefined && document.activeElement !== el) {
+            el.value = String(val);
+          }
+        };
+        setIfIdle(jamBukaInput, data.jamBuka);
+        setIfIdle(jamMasukInput, data.jamMasuk);
+        setIfIdle(jamToleransiInput, data.jamToleransi);
+        setIfIdle(jamPulangInput, data.jamPulang);
+        setIfIdle(jamTutupPulangInput, data.jamTutupPulang);
+        setIfIdle(spWaliSelect, data.spWali);
+        setIfIdle(spBkSelect, data.spBk);
+        setIfIdle(poinAlpaInput, data.poinAlpa ?? "10");
       } catch (e) {
         console.error("Gagal memuat pengaturan:", e);
       }
@@ -529,6 +495,7 @@ import Layout from "../layouts/Layout.astro";
           Menyimpan...
         </span>`;
 
+      const parsedAlpa = Number(poinAlpaInput?.value);
       const payload = {
         jamBuka: jamBukaInput?.value || "06:15",
         jamMasuk: jamMasukInput?.value || "07:30",
@@ -537,7 +504,7 @@ import Layout from "../layouts/Layout.astro";
         jamTutupPulang: jamTutupPulangInput?.value || "15:00",
         spWali: spWaliSelect?.value || "",
         spBk: spBkSelect?.value || "",
-        waTemplate: waTemplateArea?.value || "",
+        poinAlpa: Number.isFinite(parsedAlpa) && parsedAlpa >= 0 ? String(Math.floor(parsedAlpa)) : "10",
       };
 
       try {
@@ -642,10 +609,16 @@ import Layout from "../layouts/Layout.astro";
         btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">sync</span><span>Mencadangkan...</span>';
       }
       try {
+        const ts = Date.now();
+        const fetchJsonArr = (url: string) =>
+          fetch(url)
+            .then((r) => (r.ok ? r.json() : []))
+            .then((d) => (Array.isArray(d) ? d : []))
+            .catch(() => []);
         const [stdRes, attRes, prmRes] = await Promise.all([
-          fetch('/api/students').then(r => r.json()).catch(() => []),
-          fetch('/api/attendance').then(r => r.json()).catch(() => []),
-          fetch('/api/permissions').then(r => r.json()).catch(() => [])
+          fetchJsonArr(`/api/students?t=${ts}`),
+          fetchJsonArr(`/api/attendance/archive?filter=all&t=${ts}`),
+          fetchJsonArr(`/api/permissions?t=${ts}`),
         ]);
         const backupData = {
           settings: {
@@ -656,7 +629,7 @@ import Layout from "../layouts/Layout.astro";
             jamTutupPulang: jamTutupPulangInput?.value,
             spWali: spWaliSelect?.value,
             spBk: spBkSelect?.value,
-            waTemplate: waTemplateArea?.value,
+            poinAlpa: poinAlpaInput?.value,
           },
           students: stdRes,
           attendance: attRes,
@@ -693,6 +666,10 @@ import Layout from "../layouts/Layout.astro";
 
     btnSave?.addEventListener("click", saveSettings);
     btnReset?.addEventListener("click", resetSettings);
+    window.addEventListener("attendance-updated", (ev: any) => {
+      const t = ev?.detail?.type;
+      if (!t || t === "settings_updated" || t === "focus") loadSettings();
+    });
     loadSettings();
   </script>
 </Layout>

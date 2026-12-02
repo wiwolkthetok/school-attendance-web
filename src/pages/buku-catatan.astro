@@ -1,0 +1,841 @@
+---
+/**
+ * @file src/pages/buku-catatan.astro
+ * @description Halaman Mandiri Lembar Buku Catatan & Rapor Presensi dengan Animasi 3D Buku Terbuka
+ */
+export const prerender = false;
+import { getVerifiedSession } from "../utils/authSession";
+
+const session = getVerifiedSession(Astro.request, Astro.cookies);
+if (!session) {
+  return Astro.redirect("/login");
+}
+
+const url = new URL(Astro.request.url);
+const paramId = url.searchParams.get("id") || "";
+
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Lembar Buku Catatan Siswa" fullscreen={true}>
+  <div class="w-full min-h-screen px-3 sm:px-6 lg:px-8 py-3 sm:py-6 flex flex-col justify-start items-center bg-gradient-to-b from-[#f6f1e9] via-[#ece4d6] to-[#e2d8c7]">
+    <div class="w-full max-w-4xl space-y-3 sm:space-y-4 flex flex-col">
+      <!-- TOP BAR NAVIGASI DUA ARAH -->
+      <div class="flex items-center justify-between gap-2 pb-2 sm:pb-2.5 border-b border-amber-900/15 print:hidden">
+        <div class="flex items-center gap-2 text-xs text-slate-600 font-medium">
+          <a
+            id="btn-back-shelf"
+            href={paramId ? `/profil-siswa?id=${paramId}&tab=rapor` : "/profil-siswa?tab=rapor"}
+            class="inline-flex items-center gap-1 min-h-[38px] px-2.5 py-1.5 rounded-lg bg-white border border-amber-900/15 hover:bg-amber-50/40 text-slate-800 font-semibold text-xs shadow-2xs transition active:scale-95 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-base text-slate-600">
+              arrow_back
+            </span>
+            <span class="hidden sm:inline">Kembali ke Rak</span>
+            <span class="sm:hidden">Kembali</span>
+          </a>
+          <span class="text-amber-900/30 hidden sm:inline">/</span>
+          <span
+            class="text-slate-900 font-bold text-xs sm:text-sm truncate max-w-[160px] sm:max-w-none"
+            id="breadcrumb-category"
+          >
+            Lembar Buku Catatan
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="window.print()"
+            class="inline-flex items-center gap-1 min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-sm transition active:scale-95 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-base text-slate-300">
+              print
+            </span>
+            <span class="hidden sm:inline">Cetak Lembar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PEMBATAS BUKU CEPAT (PINDAH KATEGORI INSTAN 0MS) -->
+      <div
+        id="book-category-tabs"
+        class="grid grid-cols-4 gap-1.5 sm:gap-2 print:hidden"
+        role="tablist"
+        aria-label="Kategori Buku Catatan"
+      >
+        <button
+          type="button"
+          data-book-cat="hadir"
+          class="book-cat-tab min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl bg-white/80 border border-amber-900/15 text-slate-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span class="truncate">Hadir</span>
+          <span id="tab-count-hadir" class="text-[10px] font-mono opacity-75">0</span>
+        </button>
+        <button
+          type="button"
+          data-book-cat="terlambat"
+          class="book-cat-tab min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl bg-white/80 border border-amber-900/15 text-slate-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95"
+        >
+          <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+          <span class="truncate">Telat</span>
+          <span id="tab-count-terlambat" class="text-[10px] font-mono opacity-75">0</span>
+        </button>
+        <button
+          type="button"
+          data-book-cat="izin"
+          class="book-cat-tab min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl bg-white/80 border border-amber-900/15 text-slate-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95"
+        >
+          <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
+          <span class="truncate">Izin</span>
+          <span id="tab-count-izin" class="text-[10px] font-mono opacity-75">0</span>
+        </button>
+        <button
+          type="button"
+          data-book-cat="alpa"
+          class="book-cat-tab min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl bg-white/80 border border-amber-900/15 text-slate-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95"
+        >
+          <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
+          <span class="truncate">Alpa</span>
+          <span id="tab-count-alpa" class="text-[10px] font-mono opacity-75">0</span>
+        </button>
+      </div>
+
+      <!-- MOBILE SHEET SWITCHER (< md) -->
+      <div class="flex md:hidden items-center justify-between p-1.5 rounded-xl bg-amber-900/10 border border-amber-900/15 select-none print:hidden">
+        <button
+          type="button"
+          id="btn-mobile-prev"
+          disabled
+          class="min-w-[40px] min-h-[40px] rounded-lg bg-white border border-amber-900/10 text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 transition cursor-pointer flex items-center justify-center disabled:opacity-40"
+          title="Lembar Sebelumnya"
+        >
+          <span class="material-symbols-outlined text-base">chevron_left</span>
+        </button>
+
+        <div class="flex items-center gap-1 p-0.5 rounded-lg bg-white/90 border border-amber-900/10">
+          <button
+            type="button"
+            id="btn-tab-sheet-1"
+            class="min-h-[38px] px-3 py-1 rounded-md text-xs font-bold transition cursor-pointer bg-slate-900 text-white shadow-2xs whitespace-nowrap"
+          >
+            1. Ringkasan
+          </button>
+          <button
+            type="button"
+            id="btn-tab-sheet-2"
+            class="min-h-[38px] px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer text-slate-600 hover:text-slate-900 whitespace-nowrap"
+          >
+            2. Riwayat
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="btn-mobile-next"
+          class="min-w-[40px] min-h-[40px] rounded-lg bg-white border border-amber-900/10 text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 transition cursor-pointer flex items-center justify-center disabled:opacity-40"
+          title="Lembar Berikutnya"
+        >
+          <span class="material-symbols-outlined text-base">chevron_right</span>
+        </button>
+      </div>
+
+      <!-- ERROR FALLBACK STATE -->
+      <div
+        id="book-error-box"
+        class="hidden rounded-2xl bg-white border border-rose-200 p-6 text-center space-y-3 shadow-sm"
+      >
+        <span class="material-symbols-outlined text-3xl text-rose-500">wifi_off</span>
+        <p id="book-error-msg" class="text-xs sm:text-sm font-semibold text-slate-800">
+          Gagal memuat isi lembar buku. Periksa koneksi lalu coba lagi.
+        </p>
+        <div class="flex items-center justify-center gap-2">
+          <button
+            type="button"
+            id="btn-retry-book"
+            class="min-h-[42px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition cursor-pointer active:scale-95"
+          >
+            Coba Lagi
+          </button>
+          <a
+            href={paramId ? `/profil-siswa?id=${paramId}&tab=rapor` : "/profil-siswa?tab=rapor"}
+            class="min-h-[42px] inline-flex items-center px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition"
+          >
+            Kembali ke Rapor
+          </a>
+        </div>
+      </div>
+
+      <!-- MAIN STAGE: BUKU FISIK TERBUKA (FULL PAGE 3D SPREAD) -->
+      <div class="relative w-full perspective-1400 py-1 sm:py-2">
+        <!-- BUKU DUA HALAMAN TERBUKA -->
+        <div
+          id="book-main-spread"
+          class="relative w-full bg-[#fdfbf7] rounded-2xl sm:rounded-3xl shadow-[0_22px_60px_-15px_rgba(45,26,10,0.24),0_8px_20px_-6px_rgba(45,26,10,0.12)] border-2 border-amber-900/25 overflow-hidden transform-gpu transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] opacity-0 scale-95 translate-y-6"
+        >
+          <!-- Efek Lipatan Spine Tengah Buku Fisik (Center Crease Shadow) -->
+          <div class="hidden md:block absolute inset-y-0 left-1/2 w-6 -translate-x-1/2 bg-gradient-to-r from-black/10 via-black/25 to-black/10 pointer-events-none z-20 shadow-inner"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 md:divide-x divide-amber-900/15 min-h-[420px] sm:min-h-[500px]">
+            <!-- HALAMAN KIRI: IDENTITAS, STATISTIK BAB, & STEMPEL RESMI -->
+            <div
+              id="book-page-left"
+              class="flex flex-col justify-between space-y-3.5 sm:space-y-6 p-4 sm:p-7 md:p-8 bg-gradient-to-br from-[#faf6ee] to-[#f4ede0] relative md:flex"
+            >
+              <div class="space-y-3 sm:space-y-4">
+                <!-- Kop Dokumen Resmi Buku -->
+                <div class="flex items-center justify-between border-b border-amber-900/15 pb-2 sm:pb-3">
+                  <div class="flex items-center gap-2 sm:gap-2.5">
+                    <div
+                      id="book-badge-icon"
+                      class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-xs shrink-0"
+                    >
+                      <span
+                        class="material-symbols-outlined text-base sm:text-xl"
+                        id="book-icon-symbol"
+                      >
+                        verified
+                      </span>
+                    </div>
+                    <div class="min-w-0">
+                      <h2
+                        id="book-header-title"
+                        class="font-black text-xs sm:text-sm md:text-base text-slate-900 tracking-tight truncate"
+                      >
+                        BUKU KEHADIRAN TEPAT
+                      </h2>
+                      <p class="text-[9px] sm:text-[10px] font-mono text-slate-500 uppercase tracking-wider">
+                        SMK MA'ARIF 1 PADANG RATU
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    id="book-category-pill"
+                    class="text-[9px] sm:text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-white border border-amber-900/20 text-slate-700 shadow-2xs whitespace-nowrap"
+                  >
+                    REGULER
+                  </span>
+                </div>
+
+                <!-- Identitas Pemilik Dokumen (Elegan & Terpadu) -->
+                <div class="flex items-center justify-between pb-2.5 border-b border-amber-900/10">
+                  <div class="min-w-0">
+                    <h3
+                      id="book-student-name"
+                      class="font-black text-xs sm:text-base text-slate-900 tracking-tight truncate"
+                    >
+                      Memuat data siswa...
+                    </h3>
+                    <p
+                      id="book-student-meta"
+                      class="text-[10.5px] sm:text-xs text-slate-600 font-medium mt-0.5 truncate"
+                    >
+                      -
+                    </p>
+                  </div>
+                  <span class="text-[8.5px] sm:text-[9.5px] font-mono font-bold text-blue-800 bg-blue-100/60 px-2 py-0.5 rounded border border-blue-200 shrink-0">
+                    Semester Berjalan
+                  </span>
+                </div>
+
+                <!-- Nilai Akumulasi & Catatan Evaluasi -->
+                <div class="p-3.5 sm:p-5 rounded-xl bg-white/90 border border-amber-900/15 shadow-xs space-y-1">
+                  <span class="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase tracking-widest block font-bold">
+                    Akumulasi Catatan
+                  </span>
+                  <div class="flex items-baseline gap-2">
+                    <span
+                      id="book-metric-number"
+                      class="font-mono text-3xl sm:text-4xl md:text-5xl font-black text-slate-900"
+                    >
+                      0
+                    </span>
+                    <span
+                      id="book-metric-unit"
+                      class="text-xs sm:text-sm font-bold text-slate-600"
+                    >
+                      Hari
+                    </span>
+                  </div>
+                  <p
+                    id="book-evaluation-text"
+                    class="text-[11px] sm:text-xs text-slate-600 leading-relaxed pt-1.5 border-t border-slate-100"
+                  >
+                    Memuat data evaluasi kedisiplinan...
+                  </p>
+                </div>
+              </div>
+
+              <!-- Stempel Fisik Dokumen & Halaman -->
+              <div class="pt-2.5 border-t border-amber-900/15 flex items-center justify-between">
+                <div class="inline-block border border-emerald-600/70 rounded px-2 py-0.5 text-emerald-800 rotate-[-1.5deg] select-none shadow-2xs bg-emerald-50/50">
+                  <span class="text-[8px] sm:text-[9px] font-mono font-black tracking-widest block uppercase">
+                    TERVERIFIKASI SISTEM RFID
+                  </span>
+                  <span class="text-[7px] sm:text-[8px] font-mono block text-emerald-700">
+                    SMK MA'ARIF 1 PADANG RATU
+                  </span>
+                </div>
+                <span class="text-xs font-mono font-bold text-amber-900/40">
+                  Hal. 01
+                </span>
+              </div>
+            </div>
+
+            <!-- HALAMAN KANAN: TABEL RINCIAN TANGGAL & PENGESAHAN DOKUMEN -->
+            <div
+              id="book-page-right"
+              class="hidden md:flex flex-col justify-between space-y-4 sm:space-y-6 p-4 sm:p-7 md:p-8 bg-[#fefcf8]"
+            >
+              <div class="space-y-3 sm:space-y-4">
+                <!-- Header Lembar Tanggal -->
+                <div class="flex items-center justify-between border-b border-slate-200/80 pb-2 sm:pb-3">
+                  <h3 class="font-bold text-xs sm:text-sm text-slate-900 flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-base text-slate-500">
+                      menu_book
+                    </span>
+                    <span>Daftar Catatan Jejak Waktu & Tanggal</span>
+                  </h3>
+                  <span
+                    id="book-logs-count-badge"
+                    class="text-[9.5px] sm:text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200"
+                  >
+                    0 Catatan
+                  </span>
+                </div>
+
+                <!-- Daftar Log Rekam Fisik (Scrollable) -->
+                <div
+                  id="book-records-container"
+                  class="space-y-2 max-h-[290px] sm:max-h-[360px] overflow-y-auto pr-1 text-xs select-text"
+                >
+                  <!-- Render dinamis via script -->
+                </div>
+              </div>
+
+              <!-- Footer Pengesahan Wali Kelas & Halaman 02 -->
+              <div class="pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-3 flex-wrap">
+                <div class="space-y-0.5">
+                  <p class="text-[8px] sm:text-[9px] font-mono text-slate-400 uppercase tracking-wider">
+                    Pengesahan Dokumen:
+                  </p>
+                  <p class="text-xs font-bold text-slate-700">
+                    Wali Kelas & Guru Piket
+                  </p>
+                  <p class="text-[9px] sm:text-[10px] font-mono text-slate-500">
+                    Tercatat Otomatis di Cloud Database
+                  </p>
+                </div>
+                <span class="text-xs font-mono font-bold text-amber-900/40">
+                  Hal. 02
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { partitionRaporLogs, buildHadirEvaluationNote } from "../scripts/raporBookshelf";
+
+    let activeCivitas: any = null;
+    let allCivitasLogs: any[] = [];
+    let allCivitasPerms: any[] = [];
+    let studentDisciplinePoints = 100;
+    let currentCategory = "hadir";
+    let isBookLoading = false;
+
+    function escapeBookHtml(str: any): string {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showBookError(msg: string) {
+      const errBox = document.getElementById("book-error-box");
+      const errMsg = document.getElementById("book-error-msg");
+      const spreadEl = document.getElementById("book-main-spread");
+      if (errMsg) errMsg.textContent = msg;
+      errBox?.classList.remove("hidden");
+      spreadEl?.classList.add("hidden");
+    }
+
+    async function loadBookData() {
+      if (isBookLoading) return;
+      isBookLoading = true;
+      const errBox = document.getElementById("book-error-box");
+      const spreadEl = document.getElementById("book-main-spread");
+      errBox?.classList.add("hidden");
+      spreadEl?.classList.remove("hidden");
+
+      const urlParams = new URLSearchParams(window.location.search);
+      let studentId = urlParams.get("id") || "";
+      currentCategory = (urlParams.get("kategori") || "hadir").toLowerCase();
+
+      let authCivitas: any = null;
+      try {
+        const rawAuth = localStorage.getItem("auth_civitas");
+        if (rawAuth) authCivitas = JSON.parse(rawAuth);
+      } catch {}
+      const authRole = localStorage.getItem("auth_role") || "";
+      if (authRole === "siswa" && authCivitas?.id) {
+        studentId = authCivitas.id;
+      }
+
+      try {
+        const [civRes, logsRes, permRes] = await Promise.all([
+          fetch("/api/students?t=" + Date.now()),
+          fetch("/api/attendance/archive?filter=all&t=" + Date.now()),
+          fetch("/api/permissions?t=" + Date.now()),
+        ]);
+
+        const civJson = civRes.ok ? await civRes.json() : [];
+        const logsJson = logsRes.ok ? await logsRes.json() : [];
+        const permJson = permRes.ok ? await permRes.json() : [];
+
+        const allCivitas = Array.isArray(civJson) ? civJson : [];
+        const allLogs = Array.isArray(logsJson) ? logsJson : [];
+        const allPermissions = Array.isArray(permJson) ? permJson : [];
+
+        if (!civRes.ok && allCivitas.length === 0 && authCivitas) {
+          allCivitas.push(authCivitas);
+        }
+        if (!civRes.ok && allCivitas.length === 0) {
+          throw new Error(`Server merespons status ${civRes.status}`);
+        }
+
+        // Cari data civitas
+        let currentCivitas = null;
+        if (studentId) {
+          currentCivitas = allCivitas.find(
+            (c: any) =>
+              c.id === studentId ||
+              c.identifier === studentId ||
+              (c.rfidUid &&
+                c.rfidUid.toUpperCase() === studentId.toUpperCase()),
+          );
+        }
+        if (!currentCivitas && authCivitas) {
+          currentCivitas = authCivitas;
+        }
+        if (!currentCivitas && allCivitas.length > 0) {
+          currentCivitas = allCivitas[0];
+        }
+
+        if (!currentCivitas) {
+          showBookError("Data siswa tidak ditemukan.");
+          return;
+        }
+        activeCivitas = currentCivitas;
+
+        // Perbarui tautan kembali agar selalu mengarah ke tab Rapor siswa aktif
+        const backUrl = `/profil-siswa?id=${encodeURIComponent(currentCivitas.id)}&tab=rapor`;
+        const backLink = document.getElementById(
+          "btn-back-shelf",
+        ) as HTMLAnchorElement | null;
+        if (backLink && currentCivitas?.id) {
+          backLink.href = backUrl;
+        }
+        const profileLink = document.getElementById(
+          "link-profile",
+        ) as HTMLAnchorElement | null;
+        if (profileLink && currentCivitas?.id) {
+          profileLink.href = backUrl;
+        }
+
+        // Ambil riwayat presensi & izin spesifik siswa
+        allCivitasLogs = allLogs.filter(
+          (l: any) =>
+            (l.rfidUid &&
+              currentCivitas.rfidUid &&
+              l.rfidUid.trim().toUpperCase() ===
+                currentCivitas.rfidUid.trim().toUpperCase()) ||
+            (l.name &&
+              currentCivitas.name &&
+              l.name.trim().toLowerCase() ===
+                currentCivitas.name.trim().toLowerCase()),
+        );
+        // Urutkan riwayat presensi descending (terbaru ke terlama)
+        allCivitasLogs.sort(
+          (a: any, b: any) =>
+            (b.date || "").localeCompare(a.date || "") ||
+            (b.time || "").localeCompare(a.time || ""),
+        );
+
+        allCivitasPerms = allPermissions.filter(
+          (p: any) =>
+            p.studentId === currentCivitas.id ||
+            (p.name &&
+              currentCivitas.name &&
+              p.name.trim().toLowerCase() ===
+                currentCivitas.name.trim().toLowerCase()) ||
+            (p.rfidUid &&
+              currentCivitas.rfidUid &&
+              p.rfidUid.trim().toUpperCase() ===
+                currentCivitas.rfidUid.trim().toUpperCase()),
+        );
+
+        // Ambil poin disiplin siswa
+        try {
+          const ptRes = await fetch(
+            `/api/points?studentId=${encodeURIComponent(currentCivitas.id)}&rfid=${encodeURIComponent(currentCivitas.rfidUid || "")}`,
+          );
+          if (ptRes.ok) {
+            const ptData = await ptRes.json();
+            studentDisciplinePoints = Number(ptData.totalPoints ?? 100);
+          }
+        } catch {}
+
+        // Render Halaman Buku
+        renderSelectedBook(currentCategory);
+
+        // Jalankan animasi buku terbuka (Entrance 3D)
+        if (spreadEl) {
+          requestAnimationFrame(() => {
+            spreadEl.classList.remove("opacity-0", "scale-95", "translate-y-6");
+            spreadEl.classList.add("opacity-100", "scale-100", "translate-y-0");
+          });
+        }
+      } catch (err) {
+        console.error("Gagal memuat isi lembar buku:", err);
+        showBookError("Gagal memuat isi lembar buku. Periksa koneksi Anda lalu klik Coba Lagi.");
+      } finally {
+        isBookLoading = false;
+      }
+    }
+
+    function formatIndoShortDate(dateStr: string): string {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || "-";
+      try {
+        return new Date(`${dateStr}T12:00:00+07:00`).toLocaleDateString("id-ID", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          timeZone: "Asia/Jakarta",
+        });
+      } catch {
+        return dateStr;
+      }
+    }
+
+    function updateCategoryTabsUI(activeCat: string) {
+      const { hadirLogs, terlambatLogs, izinLogs, alpaLogs } = partitionRaporLogs(allCivitasLogs, allCivitasPerms);
+
+      const countMap: Record<string, number> = {
+        hadir: hadirLogs.length,
+        terlambat: terlambatLogs.length,
+        izin: izinLogs.length,
+        alpa: alpaLogs.length,
+      };
+      const activeStyles: Record<string, string> = {
+        hadir: "bg-emerald-700 text-white border-emerald-800 shadow-xs",
+        terlambat: "bg-amber-600 text-white border-amber-700 shadow-xs",
+        izin: "bg-indigo-700 text-white border-indigo-800 shadow-xs",
+        alpa: "bg-rose-700 text-white border-rose-800 shadow-xs",
+      };
+
+      Object.entries(countMap).forEach(([k, v]) => {
+        const el = document.getElementById(`tab-count-${k}`);
+        if (el) el.textContent = String(v);
+      });
+
+      document.querySelectorAll<HTMLButtonElement>(".book-cat-tab").forEach((btn) => {
+        const catKey = btn.dataset.bookCat || "hadir";
+        const isActive = catKey === activeCat;
+        btn.className = `book-cat-tab min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl border text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 ${
+          isActive
+            ? activeStyles[catKey] || activeStyles.hadir
+            : "bg-white/85 border-amber-900/15 text-slate-700 hover:bg-white"
+        }`;
+      });
+    }
+
+    function renderSelectedBook(cat: string) {
+      currentCategory = cat;
+      updateCategoryTabsUI(cat);
+      const breadcrumbEl = document.getElementById("breadcrumb-category");
+      const breadNames: Record<string, string> = {
+        hadir: "Buku Kehadiran Tepat",
+        terlambat: "Buku Keterlambatan",
+        izin: "Buku Izin & Dispensasi",
+        alpa: "Buku Alpa & Bolos",
+      };
+      if (breadcrumbEl) breadcrumbEl.textContent = breadNames[cat] || "Lembar Buku Catatan";
+
+      // Elemen-elemen DOM
+      const headerTitle = document.getElementById("book-header-title");
+      const iconSymbol = document.getElementById("book-icon-symbol");
+      const badgeIcon = document.getElementById("book-badge-icon");
+      const categoryPill = document.getElementById("book-category-pill");
+      const studentName = document.getElementById("book-student-name");
+      const studentMeta = document.getElementById("book-student-meta");
+      const metricNum = document.getElementById("book-metric-number");
+      const metricUnit = document.getElementById("book-metric-unit");
+      const evalText = document.getElementById("book-evaluation-text");
+      const logsCountBadge = document.getElementById("book-logs-count-badge");
+      const recordsContainer = document.getElementById(
+        "book-records-container",
+      );
+
+      if (studentName) studentName.textContent = activeCivitas?.name || "-";
+      if (studentMeta) {
+        const roleLabel = activeCivitas?.role === "admin" ? "NIP Admin" : activeCivitas?.role === "guru" ? "NUPTK" : "NISN";
+        studentMeta.textContent = `${activeCivitas?.className || "Siswa"} • ${roleLabel}: ${activeCivitas?.identifier || activeCivitas?.id || "-"}`;
+      }
+
+      const { hadirLogs: hadirList, terlambatLogs: terlambatList, izinLogs: izinList, alpaLogs: alpaList, ratio } =
+        partitionRaporLogs(allCivitasLogs, allCivitasPerms);
+
+      if (cat === "hadir") {
+        if (headerTitle) headerTitle.textContent = "BUKU KEHADIRAN TEPAT";
+        if (iconSymbol) iconSymbol.textContent = "verified";
+        if (badgeIcon)
+          badgeIcon.className =
+            "w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-xs";
+        if (categoryPill) categoryPill.textContent = "TEPAT WAKTU";
+        if (metricNum) metricNum.textContent = String(hadirList.length);
+        if (metricUnit) metricUnit.textContent = "Hari";
+        if (evalText) evalText.textContent = buildHadirEvaluationNote(hadirList.length, ratio);
+        renderLogRows(
+          hadirList,
+          "Hadir Tepat Waktu",
+          recordsContainer,
+          logsCountBadge,
+          "hadir",
+        );
+      } else if (cat === "terlambat") {
+        if (headerTitle) headerTitle.textContent = "BUKU KETERLAMBATAN";
+        if (iconSymbol) iconSymbol.textContent = "schedule";
+        if (badgeIcon)
+          badgeIcon.className =
+            "w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center font-bold shadow-xs";
+        if (categoryPill) categoryPill.textContent = "TERLAMBAT";
+        if (metricNum) metricNum.textContent = String(terlambatList.length);
+        if (metricUnit) metricUnit.textContent = "Kali";
+        if (evalText) {
+          evalText.textContent =
+            terlambatList.length === 0
+              ? "Disiplin luar biasa! Tidak ada catatan keterlambatan masuk gerbang pada semester ini."
+              : `Tercatat ${terlambatList.length} kali tiba melewati batas waktu toleransi gerbang. Perlu pembiasaan pagi.`;
+        }
+        renderLogRows(
+          terlambatList,
+          "Terlambat Hadir",
+          recordsContainer,
+          logsCountBadge,
+          "terlambat",
+        );
+      } else if (cat === "izin") {
+        if (headerTitle) headerTitle.textContent = "BUKU IZIN & DISPENSASI";
+        if (iconSymbol) iconSymbol.textContent = "description";
+        if (badgeIcon)
+          badgeIcon.className =
+            "w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-xs";
+        if (categoryPill) categoryPill.textContent = "SURAT RESMI";
+        if (metricNum) metricNum.textContent = String(izinList.length);
+        if (metricUnit) metricUnit.textContent = "Berkas";
+        if (evalText) {
+          evalText.textContent =
+            izinList.length === 0
+              ? "Nihil berkas izin. Siswa mengikuti seluruh kegiatan belajar reguler."
+              : `Tercatat ${izinList.length} berkas surat izin/dispensasi sah yang telah diverifikasi sekolah.`;
+        }
+        renderLogRows(
+          izinList,
+          "Izin Sah / Dispensasi",
+          recordsContainer,
+          logsCountBadge,
+          "izin",
+        );
+      } else {
+        // Alpa / Poin Pelanggaran
+        if (headerTitle) headerTitle.textContent = "BUKU ALPA & BOLOS";
+        if (iconSymbol) iconSymbol.textContent = "gavel";
+        if (badgeIcon)
+          badgeIcon.className =
+            "w-9 h-9 rounded-xl bg-rose-700 text-white flex items-center justify-center font-bold shadow-xs";
+        if (categoryPill) categoryPill.textContent = "POIN DISIPLIN";
+        if (metricNum) metricNum.textContent = String(alpaList.length);
+        if (metricUnit) metricUnit.textContent = "Alpa";
+        if (evalText) {
+          evalText.textContent =
+            alpaList.length === 0
+              ? `Nihil Alpa/Bolos. Sisa poin disiplin siswa tetap terjaga pada skor ${studentDisciplinePoints}/100 poin.`
+              : studentDisciplinePoints === 100
+                ? `Tercatat ${alpaList.length} kali ketidakhadiran tanpa keterangan. Sisa poin saat ini 100/100 (poin utuh / telah direset).`
+                : `Tercatat ${alpaList.length} kali ketidakhadiran tanpa keterangan resmi. Sisa poin disiplin saat ini: ${studentDisciplinePoints}/100.`;
+        }
+        renderLogRows(
+          alpaList,
+          "Alpa / Tanpa Keterangan",
+          recordsContainer,
+          logsCountBadge,
+          "alpa",
+        );
+      }
+    }
+
+    function renderLogRows(
+      list: any[],
+      defaultBadge: string,
+      container: HTMLElement | null,
+      countBadge: HTMLElement | null,
+      category: "hadir" | "terlambat" | "izin" | "alpa" = "hadir",
+    ) {
+      if (countBadge) countBadge.textContent = `${list.length} Catatan`;
+      if (!container) return;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 px-4 rounded-xl bg-amber-50/50 border border-amber-900/10 text-center text-slate-400 space-y-2">
+            <span class="material-symbols-outlined text-3xl text-emerald-600">check_circle</span>
+            <p class="text-xs font-bold text-slate-700">Tidak Ada Catatan Rekam Masalah</p>
+            <p class="text-[11px] text-slate-500 max-w-xs mx-auto">
+              Siswa memiliki catatan bersih untuk kategori ini pada semester berjalan di SMK Ma'arif 1 Padang Ratu.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const defaultNoteMap: Record<string, string> = {
+        hadir: "Tercatat di scanner gerbang RFID",
+        terlambat: "Tercatat terlambat di scanner gerbang RFID",
+        izin: "Berkas izin / dispensasi resmi",
+        alpa: "Dicatat otomatis sistem harian (tanpa tap RFID)",
+      };
+      const badgeStyleMap: Record<string, string> = {
+        hadir: "bg-emerald-50 text-emerald-800 border-emerald-200",
+        terlambat: "bg-amber-50 text-amber-800 border-amber-200",
+        izin: "bg-indigo-50 text-indigo-800 border-indigo-200",
+        alpa: "bg-rose-50 text-rose-800 border-rose-200",
+      };
+      const defaultNote = defaultNoteMap[category] || defaultNoteMap.hadir;
+      const badgeStyle = badgeStyleMap[category] || badgeStyleMap.hadir;
+
+      container.innerHTML = list
+        .map(
+          (item) => `
+        <div class="p-3 rounded-xl bg-white border border-amber-900/10 flex items-center justify-between gap-3 hover:bg-amber-50/40 transition shadow-2xs">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-slate-900 text-xs">${escapeBookHtml(formatIndoShortDate(item.date || "-"))}</span>
+              ${item.time && item.time !== "-" ? `<span class="text-[10px] font-mono text-slate-500">${escapeBookHtml(item.time)}${/^\d{2}:\d{2}/.test(String(item.time)) ? " WIB" : ""}</span>` : ""}
+            </div>
+            <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeBookHtml(item.note || defaultNote)}</p>
+          </div>
+          <span class="text-[10px] font-mono font-bold px-2.5 py-1 rounded-md border shrink-0 ${badgeStyle}">
+            ${escapeBookHtml(item.status || defaultBadge)}
+          </span>
+        </div>
+      `,
+        )
+        .join("");
+    }
+
+    function setMobileSheet(sheet: 1 | 2) {
+      const leftPage = document.getElementById("book-page-left");
+      const rightPage = document.getElementById("book-page-right");
+      const btnTab1 = document.getElementById("btn-tab-sheet-1");
+      const btnTab2 = document.getElementById("btn-tab-sheet-2");
+      const btnPrev = document.getElementById(
+        "btn-mobile-prev",
+      ) as HTMLButtonElement | null;
+      const btnNext = document.getElementById(
+        "btn-mobile-next",
+      ) as HTMLButtonElement | null;
+
+      if (sheet === 1) {
+        if (leftPage) {
+          leftPage.classList.remove("hidden");
+          leftPage.classList.add("flex");
+        }
+        if (rightPage) {
+          rightPage.classList.add("hidden");
+          rightPage.classList.remove("flex");
+        }
+        if (btnTab1) {
+          btnTab1.className =
+            "min-h-[38px] px-3 py-1 rounded-md text-xs font-bold transition cursor-pointer bg-slate-900 text-white shadow-2xs whitespace-nowrap";
+        }
+        if (btnTab2) {
+          btnTab2.className =
+            "min-h-[38px] px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer text-slate-600 hover:text-slate-900 whitespace-nowrap";
+        }
+        if (btnPrev) btnPrev.disabled = true;
+        if (btnNext) btnNext.disabled = false;
+      } else {
+        if (leftPage) {
+          leftPage.classList.add("hidden");
+          leftPage.classList.remove("flex");
+        }
+        if (rightPage) {
+          rightPage.classList.remove("hidden");
+          rightPage.classList.add("flex");
+        }
+        if (btnTab1) {
+          btnTab1.className =
+            "min-h-[38px] px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer text-slate-600 hover:text-slate-900 whitespace-nowrap";
+        }
+        if (btnTab2) {
+          btnTab2.className =
+            "min-h-[38px] px-3 py-1 rounded-md text-xs font-bold transition cursor-pointer bg-slate-900 text-white shadow-2xs whitespace-nowrap";
+        }
+        if (btnPrev) btnPrev.disabled = false;
+        if (btnNext) btnNext.disabled = true;
+      }
+    }
+
+    function setupMobileSwitcher() {
+      document
+        .getElementById("btn-tab-sheet-1")
+        ?.addEventListener("click", () => setMobileSheet(1));
+      document
+        .getElementById("btn-tab-sheet-2")
+        ?.addEventListener("click", () => setMobileSheet(2));
+      document
+        .getElementById("btn-mobile-prev")
+        ?.addEventListener("click", () => setMobileSheet(1));
+      document
+        .getElementById("btn-mobile-next")
+        ?.addEventListener("click", () => setMobileSheet(2));
+      document
+        .getElementById("btn-goto-sheet-2-bottom")
+        ?.addEventListener("click", () => setMobileSheet(2));
+      document
+        .getElementById("btn-goto-sheet-1-bottom")
+        ?.addEventListener("click", () => setMobileSheet(1));
+    }
+
+    setupMobileSwitcher();
+    document.querySelectorAll<HTMLButtonElement>(".book-cat-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cat = btn.dataset.bookCat || "hadir";
+        if (!activeCivitas) return;
+        renderSelectedBook(cat);
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("kategori", cat);
+          window.history.replaceState({}, "", url.toString());
+        } catch {}
+      });
+    });
+    document.getElementById("btn-retry-book")?.addEventListener("click", loadBookData);
+    loadBookData();
+    window.addEventListener("attendance-updated", loadBookData);
+  </script>
+
+  <style is:global>
+    .perspective-1400 {
+      perspective: 1400px;
+      -webkit-perspective: 1400px;
+    }
+  </style>
+</Layout>

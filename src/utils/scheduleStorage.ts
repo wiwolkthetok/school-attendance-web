@@ -125,20 +125,18 @@ export async function saveSchedule(item: Partial<ScheduleItem>): Promise<Schedul
     notifyLeadDays,
   };
 
-  try {
-    await turso.execute({
-      sql: `INSERT OR REPLACE INTO schedules (id, title, category, day, date, time_start, time_end, room, class_target, instructor, color, visibility, start_date, end_date, notify_lead_days)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
-      args: [id, title, category, day, date, timeStart, timeEnd, room, classTarget, instructor, color, visibility, startDate, endDate, notifyLeadDays],
-    });
+  await turso.execute({
+    sql: `INSERT OR REPLACE INTO schedules (id, title, category, day, date, time_start, time_end, room, class_target, instructor, color, visibility, start_date, end_date, notify_lead_days)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+    args: [id, title, category, day, date, timeStart, timeEnd, room, classTarget, instructor, color, visibility, startDate, endDate, notifyLeadDays],
+  });
 
-    // Perbarui file acuan schedules.json: ganti item jika sudah ada, tambahkan jika baru
+  // Perbarui file acuan schedules.json lokal (opsional, diabaikan di filesystem read-only)
+  try {
     let list: ScheduleItem[] = [];
-    try {
-      if (fs.existsSync(schedulesPath)) {
-        list = JSON.parse(fs.readFileSync(schedulesPath, 'utf-8'));
-      }
-    } catch {}
+    if (fs.existsSync(schedulesPath)) {
+      list = JSON.parse(fs.readFileSync(schedulesPath, 'utf-8'));
+    }
     const existIdx = list.findIndex((s) => s.id === id);
     if (existIdx >= 0) {
       list[existIdx] = fullItem;
@@ -146,30 +144,24 @@ export async function saveSchedule(item: Partial<ScheduleItem>): Promise<Schedul
       list.push(fullItem);
     }
     fs.writeFileSync(schedulesPath, JSON.stringify(list, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('Turso saveSchedule error:', err);
-  }
+  } catch {}
 
   return fullItem;
 }
 
 export async function deleteSchedule(id: string): Promise<boolean> {
   await initDatabase();
-  try {
-    await turso.execute({
-      sql: 'DELETE FROM schedules WHERE id = ?;',
-      args: [id],
-    });
+  await turso.execute({
+    sql: 'DELETE FROM schedules WHERE id = ?;',
+    args: [id],
+  });
 
-    if (fs.existsSync(schedulesPath)) {
-      try {
-        const list: ScheduleItem[] = JSON.parse(fs.readFileSync(schedulesPath, 'utf-8'));
-        const filtered = list.filter((s) => s.id !== id);
-        fs.writeFileSync(schedulesPath, JSON.stringify(filtered, null, 2), 'utf-8');
-      } catch {}
-    }
-  } catch (err) {
-    console.error('Turso deleteSchedule error:', err);
+  if (fs.existsSync(schedulesPath)) {
+    try {
+      const list: ScheduleItem[] = JSON.parse(fs.readFileSync(schedulesPath, 'utf-8'));
+      const filtered = list.filter((s) => s.id !== id);
+      fs.writeFileSync(schedulesPath, JSON.stringify(filtered, null, 2), 'utf-8');
+    } catch {}
   }
 
   return true;
@@ -177,12 +169,10 @@ export async function deleteSchedule(id: string): Promise<boolean> {
 
 export async function clearAllSchedules(): Promise<boolean> {
   await initDatabase();
+  await turso.execute('DELETE FROM schedules;');
   try {
-    await turso.execute('DELETE FROM schedules;');
     fs.writeFileSync(schedulesPath, JSON.stringify([], null, 2), 'utf-8');
-  } catch (err) {
-    console.error('Turso clearAllSchedules error:', err);
-  }
+  } catch {}
 
   return true;
 }

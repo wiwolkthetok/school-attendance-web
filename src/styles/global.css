@@ -38,7 +38,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
+  [data-reveal],
+  .animate-pulse,
+  .animate-toast {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;

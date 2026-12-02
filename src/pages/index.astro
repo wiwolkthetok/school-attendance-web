@@ -4,12 +4,13 @@
  * @description Halaman Utama: Dashboard Presensi & Analisis Kehadiran Siswa & Guru
  */
 export const prerender = false;
+import { getVerifiedSession } from "../utils/authSession";
 
-const authSession = Astro.cookies.get("auth_session")?.value;
-if (!authSession) {
+const session = getVerifiedSession(Astro.request, Astro.cookies);
+if (!session) {
   return Astro.redirect("/login");
 }
-if (authSession === "siswa" || authSession === "guru") {
+if (!session.isAdmin) {
   return Astro.redirect("/profil-siswa");
 }
 
@@ -515,16 +516,41 @@ import Layout from "../layouts/Layout.astro";
             .map((p: any) => p.studentId),
         );
 
-        // Deteksi siswa yang terkena sanksi Bolos kepulangan hari ini
+        // Deteksi siswa yang terkena sanksi Bolos kepulangan & Alpa eksplisit hari ini
         const bolosSet = new Set<string>();
+        const alpaLogSet = new Set<string>();
         logs.forEach((l: any) => {
+          const u = cleanUid(l.rfidUid);
           if (l.type === "pulang" && l.status === "Bolos") {
-            const u = cleanUid(l.rfidUid);
             if (u) bolosSet.add(u);
             const std = studentList.find((s: any) => cleanUid(s.rfidUid) === u || s.name === l.name);
             if (std?.id) bolosSet.add(std.id.toUpperCase());
+          } else if (l.status === "Alpa" && u) {
+            alpaLogSet.add(u);
           }
         });
+
+        const wibParts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).formatToParts(new Date());
+        const getWib = (t: string) =>
+          parseInt(wibParts.find((p) => p.type === t)?.value || "0", 10);
+        const curMinutes = (getWib("hour") % 24) * 60 + getWib("minute");
+        const [tHour, tMin] = (cachedIndexSettings?.jamToleransi || "07:40")
+          .split(":")
+          .map(Number);
+        const isMorningClosed = curMinutes > tHour * 60 + tMin;
+        const isHol =
+          typeof (window as any).isSchoolHoliday === "function"
+            ? (window as any).isSchoolHoliday()
+            : new Date().getDay() === 0;
+        const holLabel =
+          isHol && typeof (window as any).getSchoolHolidayLabel === "function"
+            ? (window as any).getSchoolHolidayLabel()
+            : null;
 
         // Kategorisasi presensi siswa hari ini
         const hadirSet = new Set<string>();
@@ -534,8 +560,7 @@ import Layout from "../layouts/Layout.astro";
 
         siswaMasukLogs.forEach((l: any) => {
           const u = cleanUid(l.rfidUid);
-          if (bolosSet.has(u)) {
-            // Siswa terdeteksi bolos pulang, jangan dihitung sebagai hadir penuh
+          if (!u || bolosSet.has(u)) {
             return;
           }
           if (l.status === "Hadir") hadirSet.add(u);
@@ -588,7 +613,7 @@ import Layout from "../layouts/Layout.astro";
             totalIzinDisp++;
           } else if (sakitPermStudentIds.has(s.id) || sakitLogSet.has(u)) {
             totalSakit++;
-          } else {
+          } else if (!isHol && (isMorningClosed || alpaLogSet.has(u))) {
             alpaCount++;
           }
         });
@@ -605,11 +630,9 @@ import Layout from "../layouts/Layout.astro";
             ? ((terlambatCount / totalStudents) * 100).toFixed(0)
             : "0";
 
-        const now = new Date();
-        const curMinutes = now.getHours() * 60 + now.getMinutes();
-        const [pHour, pMin] = (cachedIndexSettings?.jamPulang || '13:30').split(':').map(Number);
-        const isAfternoonReached = curMinutes >= (pHour * 60 + pMin);
-        const unexcusedCount = isAfternoonReached ? (alpaCount + bolosCount) : belumCount;
+        const unexcusedCount = isMorningClosed
+          ? alpaCount + bolosCount
+          : belumCount;
         const topBelumPct =
           totalStudents > 0
             ? ((unexcusedCount / totalStudents) * 100).toFixed(0)
@@ -625,14 +648,15 @@ import Layout from "../layouts/Layout.astro";
         const elBelumPct = document.getElementById("metric-belum-pct");
         const elBelumCount = document.getElementById("metric-belum-count");
 
-        const isHol = typeof (window as any).isSchoolHoliday === 'function' ? (window as any).isSchoolHoliday() : (new Date().getDay() === 0);
         const card3Title = document.getElementById("metric-card3-title");
         if (card3Title) {
           card3Title.textContent = isHol
             ? "Libur Sekolah"
-            : (isAfternoonReached
-              ? (bolosCount > 0 ? "Alpa & Bolos" : "Alpa (Tanpa Ket.)")
-              : "Belum Hadir");
+            : isMorningClosed
+              ? bolosCount > 0
+                ? "Alpa & Bolos"
+                : "Alpa (Tanpa Ket.)"
+              : "Belum Hadir";
         }
 
         if (elHadirPct) elHadirPct.textContent = `${topHadirPct}%`;
@@ -641,13 +665,16 @@ import Layout from "../layouts/Layout.astro";
         if (elTerlambatPct) elTerlambatPct.textContent = `${topTerlambatPct}%`;
         if (elTerlambatCount)
           elTerlambatCount.textContent = `${terlambatCount} / ${totalStudents} Siswa`;
-        if (elBelumPct) elBelumPct.textContent = isHol && totalHadir === 0 ? "100%" : `${topBelumPct}%`;
+        if (elBelumPct)
+          elBelumPct.textContent =
+            isHol && totalHadir === 0 ? "100%" : `${topBelumPct}%`;
         if (elBelumCount)
-          elBelumCount.textContent = isHol && totalHadir === 0
-            ? `${totalStudents} / ${totalStudents} Siswa (Minggu)`
-            : (isAfternoonReached
-              ? `${unexcusedCount} / ${totalStudents} Siswa (${bolosCount > 0 ? "Alpa/Bolos" : "Alpa"})`
-              : `${belumCount} / ${totalStudents} Siswa`);
+          elBelumCount.textContent =
+            isHol && totalHadir === 0
+              ? `${totalStudents} / ${totalStudents} Siswa (Libur)`
+              : isMorningClosed
+                ? `${unexcusedCount} / ${totalStudents} Siswa (${bolosCount > 0 ? "Alpa/Bolos" : "Alpa"})`
+                : `${belumCount} / ${totalStudents} Siswa`;
 
         // Update Live Feed List
         const feedContainer = document.getElementById("live-feed-container");
@@ -655,7 +682,7 @@ import Layout from "../layouts/Layout.astro";
           if (!logs.length) {
             feedContainer.innerHTML = `
               <div id="live-feed-empty" class="text-center py-4 text-xs text-slate-400 font-medium">
-                ${isHol ? "Hari ini adalah hari Minggu (Libur Sekolah). KBM ditiadakan." : "Belum ada aktivitas presensi hari ini."}
+                ${isHol ? `Hari ini libur: ${holLabel || "Hari Libur Sekolah"}. KBM ditiadakan.` : "Belum ada aktivitas presensi hari ini."}
               </div>
             `;
           } else {
@@ -1044,24 +1071,28 @@ import Layout from "../layouts/Layout.astro";
     // 2. Background Sync: Ambil data terbaru & simpan ke cache lokal
     async function updateDashboardMetrics() {
       try {
+        const ts = Date.now();
         const [studentsRes, logsRes, permsRes, setRes] = await Promise.all([
-          fetch("/api/students"),
-          fetch("/api/attendance?t=" + Date.now()),
-          fetch("/api/permissions"),
-          fetch("/api/settings"),
+          fetch("/api/students?t=" + ts),
+          fetch("/api/attendance?t=" + ts),
+          fetch("/api/permissions?t=" + ts),
+          fetch("/api/settings?t=" + ts),
         ]);
-        const students = await studentsRes.json();
-        const logs = await logsRes.json();
-        const permissions = await permsRes.json();
-        cachedIndexSettings = await setRes.json().catch(() => null);
-        
+        const students = studentsRes.ok ? await studentsRes.json().catch(() => null) : null;
+        const logs = logsRes.ok ? await logsRes.json().catch(() => null) : null;
+        const permissions = permsRes.ok ? await permsRes.json().catch(() => []) : [];
+        if (setRes.ok) {
+          cachedIndexSettings = await setRes.json().catch(() => cachedIndexSettings);
+        }
+
         if (Array.isArray(students) && Array.isArray(logs)) {
+          const safePerms = Array.isArray(permissions) ? permissions : [];
           try {
-            localStorage.setItem("dashboard_metrics_cache", JSON.stringify({ students, logs, permissions: permissions || [] }));
-            localStorage.setItem("civitas_data_cache", JSON.stringify({ students, logs, permissions: permissions || [] }));
+            localStorage.setItem("dashboard_metrics_cache", JSON.stringify({ students, logs, permissions: safePerms }));
+            localStorage.setItem("civitas_data_cache", JSON.stringify({ students, logs, permissions: safePerms }));
           } catch (e) {}
 
-          renderDashboardData(students, logs, permissions || []);
+          renderDashboardData(students, logs, safePerms);
         }
       } catch (err) {
         console.error("Error updating dashboard metrics:", err);
@@ -1071,8 +1102,9 @@ import Layout from "../layouts/Layout.astro";
     // Eksekusi data cache instan segera saat script berjalan
     loadCachedMetrics();
 
-    // Dengarkan event push SSE realtime
+    // Dengarkan event push SSE realtime & pembaruan kalender libur
     window.addEventListener("attendance-updated", updateDashboardMetrics);
+    window.addEventListener("holidays-updated", updateDashboardMetrics);
 
     // Sinkronisasi data terkini di background
     updateDashboardMetrics();

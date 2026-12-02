@@ -1,11 +1,10 @@
 ---
 /**
  * @file src/pages/login.astro
- * @description Portal Login Mandiri Civitas (Siswa & Guru) Berbasis Data Unik Kartu (RFID UID & Nama Lengkap)
- * Pemfilteran peran (Siswa vs Guru) sepenuhnya ditangani oleh backend berdasarkan tag 'role' di database Turso.
+ * @description Portal Masuk Mandiri Civitas (Siswa, Guru, & Pimpinan) Berbasis Nama Lengkap & ID Kartu RFID
  */
-import '../styles/global.css';
-import PwaMeta from '../components/PwaMeta.astro';
+import "../styles/global.css";
+import PwaMeta from "../components/PwaMeta.astro";
 ---
 
 <!doctype html>
@@ -13,14 +12,17 @@ import PwaMeta from '../components/PwaMeta.astro';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Portal Civitas | SMK Ma'arif 1 Padang Ratu</title>
-    <meta name="description" content="Portal login mandiri civitas akademik (siswa, guru, dan pimpinan) berbasis Nama Lengkap dan ID Kartu RFID SMK Ma'arif 1 Padang Ratu." />
+    <title>Masuk Portal | SMK Ma'arif 1 Padang Ratu</title>
+    <meta
+      name="description"
+      content="Portal masuk siswa, guru, dan pimpinan SMK Ma'arif 1 Padang Ratu menggunakan Nama Lengkap dan ID Kartu RFID."
+    />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <PwaMeta />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
       rel="stylesheet"
     />
     <link
@@ -31,512 +33,2306 @@ import PwaMeta from '../components/PwaMeta.astro';
       html {
         overflow-x: hidden;
         scroll-behavior: smooth;
-        -webkit-overflow-scrolling: touch;
       }
       body {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        background-color: #0a38b8;
-        background-image: 
-          radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
-          radial-gradient(circle at 85% 85%, rgba(14, 165, 233, 0.22) 0%, transparent 45%),
-          linear-gradient(135deg, #0a38b8 0%, #1d4ed8 50%, #0284c7 100%);
-        background-attachment: fixed;
-        background-size: cover;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #0b36a8;
+        background-image: linear-gradient(145deg, #092c8a 0%, #1648c7 55%, #0e6cc4 100%);
       }
       .font-mono {
-        font-family: 'JetBrains Mono', monospace;
+        font-family: "JetBrains Mono", monospace;
       }
 
-      #reg-birth-input::-webkit-calendar-picker-indicator {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 0;
+      /* Hardware LCD Robot (60fps GPU-only transform & opacity + containment) */
+      #lcd-robot-stage {
+        contain: layout style;
+      }
+      #lcd-robot-screen {
+        contain: layout style paint;
+      }
+      .lcd-eyes-rig {
+        transform-box: fill-box;
+        transform-origin: center;
+        will-change: transform;
+        transition: transform 480ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .lcd-eyes-look,
+      .lcd-eyes-blink {
+        transform-box: fill-box;
+        transform-origin: center;
+        will-change: transform;
+        transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .lcd-eyes-blink {
+        transform-origin: 50% 58%;
+      }
+      .lcd-eye-box {
+        fill: currentColor;
+        transform-box: fill-box;
+        transform-origin: center;
+        transition:
+          opacity 300ms cubic-bezier(0.32, 0.72, 0, 1),
+          transform 360ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .lcd-eye-happy,
+      .lcd-eye-sleep,
+      .lcd-eye-error,
+      .lcd-mouth-smile,
+      .lcd-mouth-worry {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 6.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
         opacity: 0;
-        cursor: pointer;
+        transform-box: fill-box;
+        transform-origin: center;
+        transition:
+          opacity 280ms cubic-bezier(0.32, 0.72, 0, 1),
+          transform 360ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .lcd-mouth-smile,
+      .lcd-mouth-worry {
+        stroke-width: 4.5;
+        transform: scaleX(0.6);
+      }
+      .lcd-mouth-sip,
+      .lcd-mouth-yawn {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3.5;
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+        transition: opacity 240ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .lcd-mouth-yawn {
+        fill: currentColor;
+        stroke: none;
+      }
+      .lcd-prop {
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+        transition:
+          opacity 280ms cubic-bezier(0.32, 0.72, 0, 1),
+          transform 480ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .lcd-zzz-badge,
+      .lcd-music-badge,
+      .lcd-heart-badge,
+      .lcd-idea-badge {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0) scale(0.75);
+        transition:
+          opacity 280ms cubic-bezier(0.32, 0.72, 0, 1),
+          transform 380ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .lcd-cheek {
+        fill: #fda4af;
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+        transform: scale(0.75);
+        transition:
+          opacity 260ms cubic-bezier(0.32, 0.72, 0, 1),
+          transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .lcd-eye-sparkle {
+        fill: #ffffff;
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+        transition: opacity 220ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .lcd-input-tray {
+        display: grid;
+        grid-template-rows: 0fr;
+        width: 100%;
+        opacity: 0;
+        transform: translate3d(0, 8px, 0) scale(0.95);
+        pointer-events: none;
+        will-change: transform, opacity;
+        transition:
+          grid-template-rows 340ms cubic-bezier(0.32, 0.72, 0, 1),
+          opacity 260ms cubic-bezier(0.32, 0.72, 0, 1),
+          transform 340ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .lcd-input-tray-inner {
+        overflow: hidden;
+        min-height: 0;
+        display: flex;
+        justify-content: center;
+      }
+      #lcd-robot-stage[data-lcd-mode="input-name"] .lcd-input-tray,
+      #lcd-robot-stage[data-lcd-mode="input-rfid"] .lcd-input-tray {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        pointer-events: auto;
+      }
+      .lcd-mouth-talk {
+        fill: currentColor;
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: 50% 15%;
+        transform: scaleY(0.2);
+        transition: opacity 200ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .lcd-eye-spin-group {
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+        transform: scale(0.82);
+        transition:
+          opacity 260ms cubic-bezier(0.32, 0.72, 0, 1),
+          transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .lcd-eye-spin-track,
+      .lcd-eye-spin-arc {
+        fill: none;
+        stroke: currentColor;
+      }
+      .lcd-eye-spin-track {
+        stroke-width: 4;
+        opacity: 0.22;
+      }
+      .lcd-eye-spin-arc {
+        stroke-width: 5.5;
+        stroke-linecap: round;
+        stroke-dasharray: 46 36;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .lcd-question-badge {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0) scale(0.7) rotate(2deg);
+        transition:
+          opacity 320ms cubic-bezier(0.32, 0.72, 0, 1),
+          transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .lcd-eyes-svg {
+        color: #7dd3fc;
+        contain: layout style;
+        transition: color 80ms linear;
+      }
+      #lcd-speech-text {
+        contain: layout style;
+      }
+      .lcd-caret {
+        display: inline-block;
+        width: 2px;
+        height: 0.95em;
+        margin-left: 2px;
+        vertical-align: -0.1em;
+        border-radius: 1px;
+        background-color: #7dd3fc;
+      }
+
+      /* Idle Phase 2: Tanda Tanya Pop-up Lebih Jelas di Samping Kanan */
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="question"] .lcd-eyes-look {
+        transform: translate3d(6px, -2px, 0) scaleY(1.04);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="question"] .lcd-eye-box-right {
+        transform: scaleY(1.08);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="question"] .lcd-question-badge {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1) rotate(8deg);
+      }
+
+      /* Idle Sapaan (Senyum Dulu -> Bicara) & Success States */
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="greet-smile"] .lcd-eye-box,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="greet-talk"] .lcd-eye-box,
+      #lcd-robot-stage[data-lcd-mode="success-smile"] .lcd-eye-box,
+      #lcd-robot-stage[data-lcd-mode="success-talk"] .lcd-eye-box,
+      #lcd-robot-stage[data-lcd-mode="redirecting"] .lcd-eye-box,
+      #lcd-robot-stage[data-lcd-mode="shake-after"] .lcd-eye-box,
+      #lcd-robot-stage[data-lcd-mode="pet-after"] .lcd-eye-box {
+        opacity: 0;
+        transform: scaleY(0.15);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="greet-smile"] .lcd-eye-happy,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="greet-talk"] .lcd-eye-happy,
+      #lcd-robot-stage[data-lcd-mode="success-smile"] .lcd-eye-happy,
+      #lcd-robot-stage[data-lcd-mode="success-talk"] .lcd-eye-happy,
+      #lcd-robot-stage[data-lcd-mode="pet-after"] .lcd-eye-happy,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="greet-smile"] .lcd-mouth-smile,
+      #lcd-robot-stage[data-lcd-mode="success-smile"] .lcd-mouth-smile,
+      #lcd-robot-stage[data-lcd-mode="redirecting"] .lcd-mouth-smile {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="greet-talk"] .lcd-mouth-talk,
+      #lcd-robot-stage[data-lcd-mode="success-talk"] .lcd-mouth-talk,
+      #lcd-robot-stage[data-lcd-mode="pet-after"] .lcd-mouth-talk {
+        opacity: 1;
+      }
+      #lcd-robot-stage[data-lcd-mode="redirecting"] .lcd-eye-spin-group,
+      #lcd-robot-stage[data-lcd-mode="shake-after"] .lcd-eye-spin-group {
+        opacity: 1;
+        transform: scale(1);
+      }
+      #lcd-robot-stage[data-lcd-mode="success-smile"] .lcd-eyes-svg,
+      #lcd-robot-stage[data-lcd-mode="success-talk"] .lcd-eyes-svg,
+      #lcd-robot-stage[data-lcd-mode="redirecting"] .lcd-eyes-svg,
+      #lcd-robot-stage[data-lcd-mode="pet-after"] .lcd-eyes-svg {
+        color: #6ee7b7;
+      }
+      #lcd-robot-stage[data-lcd-mode="pet-after"][data-lcd-variant="2"] .lcd-eyes-svg {
+        color: #7dd3fc;
+      }
+
+      /* Variasi Ekspresi Kocok & Elus */
+      #lcd-robot-stage[data-lcd-mode="shake-after"][data-lcd-variant="1"] .lcd-eye-spin-group {
+        opacity: 0;
+      }
+      #lcd-robot-stage[data-lcd-mode="shake-after"][data-lcd-variant="1"] .lcd-eye-error {
+        opacity: 1;
+      }
+      #lcd-robot-stage[data-lcd-mode="shake-after"][data-lcd-variant="2"] .lcd-eye-spin-group {
+        opacity: 0;
+      }
+      #lcd-robot-stage[data-lcd-mode="shake-after"][data-lcd-variant="2"] .lcd-eye-box {
+        opacity: 1;
+      }
+      #lcd-robot-stage[data-lcd-mode="shake-after"][data-lcd-variant="2"] .lcd-eye-box-left {
+        transform: scale(1.14);
+      }
+      #lcd-robot-stage[data-lcd-mode="shake-after"][data-lcd-variant="2"] .lcd-eye-box-right {
+        transform: scale(0.66);
+      }
+      #lcd-robot-stage[data-lcd-mode="pet-after"][data-lcd-variant="1"] .lcd-eye-happy-right,
+      #lcd-robot-stage[data-lcd-mode="pet-after"][data-lcd-variant="1"] .lcd-mouth-talk {
+        opacity: 0;
+      }
+      #lcd-robot-stage[data-lcd-mode="pet-after"][data-lcd-variant="1"] .lcd-eye-box-right {
+        opacity: 1;
+        transform: scaleY(0.92);
+      }
+      #lcd-robot-stage[data-lcd-mode="pet-after"][data-lcd-variant="1"] .lcd-mouth-smile {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+      #lcd-robot-stage[data-lcd-mode="pet-after"][data-lcd-variant="2"] .lcd-eye-happy,
+      #lcd-robot-stage[data-lcd-mode="pet-after"][data-lcd-variant="2"] .lcd-mouth-talk {
+        opacity: 0;
+      }
+      #lcd-robot-stage[data-lcd-mode="pet-after"][data-lcd-variant="2"] .lcd-eye-box,
+      #lcd-robot-stage[data-lcd-mode="pet-after"][data-lcd-variant="2"] .lcd-eye-sparkle,
+      #lcd-robot-stage[data-lcd-mode="pet-after"][data-lcd-variant="2"] .lcd-mouth-smile {
+        opacity: 1;
+        transform: scale(1);
+      }
+      #lcd-robot-stage[data-lcd-mode="pet-after"] .lcd-cheek {
+        opacity: 0.9;
+        transform: scale(1);
+      }
+      #lcd-robot-stage[data-lcd-mode="pet-after"][data-lcd-variant="0"] .lcd-heart-badge,
+      #lcd-robot-stage[data-lcd-mode="pet-after"][data-lcd-variant="2"] .lcd-heart-badge {
+        opacity: 1;
+      }
+
+      /* Idle Random: Tidur, Ngopi, Makan, Menguap, Musik, Ide, Kacamata, Malu */
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="sleep"] .lcd-eye-box {
+        opacity: 0;
+        transform: scaleY(0.15);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="sleep"] .lcd-eye-sleep,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="sleep"] .lcd-mouth-sip,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="sleep"] .lcd-zzz-badge {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="sleep"] .lcd-eyes-svg {
+        color: #93c5fd;
+      }
+
+      /* Ngopi 3 Tahap: Cangkir Berasap -> Angkat Seruput -> Mata Berbinar Segar */
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"] .lcd-prop-coffee {
+        opacity: 1;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"] .lcd-eyes-rig {
+        transform: translate3d(-4px, 1px, 0);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"] .lcd-eyes-svg {
+        color: #fde68a;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"][data-idle-step="1"] .lcd-eye-box,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"][data-idle-step="2"] .lcd-eye-box {
+        opacity: 0;
+        transform: scaleY(0.2);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"][data-idle-step="1"] .lcd-eye-happy,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"][data-idle-step="1"] .lcd-mouth-sip {
+        opacity: 1;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"][data-idle-step="2"] .lcd-eye-sleep,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"][data-idle-step="2"] .lcd-mouth-sip {
+        opacity: 1;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"][data-idle-step="2"] .lcd-prop-coffee {
+        transform: translate3d(-9px, -5px, 0) rotate(-8deg);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"][data-idle-step="3"] .lcd-eye-box,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"][data-idle-step="3"] .lcd-eye-sparkle,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"][data-idle-step="3"] .lcd-mouth-smile {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      /* Ngemil 3 Tahap: Berbinar -> Mengunyah Snack Mengecil -> Kenyang Senyum */
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"] .lcd-eyes-rig {
+        transform: translate3d(-4px, 0, 0);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"] .lcd-prop-snack {
+        opacity: 1;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"] .lcd-eyes-svg {
+        color: #a7f3d0;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"][data-idle-step="1"] .lcd-eye-sparkle,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"][data-idle-step="1"] .lcd-cheek,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"][data-idle-step="1"] .lcd-mouth-smile {
+        opacity: 1;
+        transform: scale(1);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"][data-idle-step="2"] .lcd-mouth-talk {
+        opacity: 1;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"][data-idle-step="2"] .lcd-prop-snack {
+        transform: scale(0.68);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"][data-idle-step="3"] .lcd-eye-box {
+        opacity: 0;
+        transform: scaleY(0.15);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"][data-idle-step="3"] .lcd-prop-snack {
+        opacity: 0;
+        transform: scale(0.15);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"][data-idle-step="3"] .lcd-eye-happy,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"][data-idle-step="3"] .lcd-cheek,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"][data-idle-step="3"] .lcd-mouth-smile {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      /* Menguap 2 Tahap: Menguap Lebar -> Kelopak Berat Ngantuk */
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="yawn"] .lcd-eyes-svg {
+        color: #bfdbfe;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="yawn"][data-idle-step="1"] .lcd-eyes-look {
+        transform: scaleY(0.32);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="yawn"][data-idle-step="1"] .lcd-mouth-yawn {
+        opacity: 1;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="yawn"][data-idle-step="2"] .lcd-eye-box {
+        opacity: 0;
+        transform: scaleY(0.15);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="yawn"][data-idle-step="2"] .lcd-eye-sleep,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="yawn"][data-idle-step="2"] .lcd-mouth-sip {
+        opacity: 1;
+      }
+
+      /* Musik 2 Tahap: Nikmati Irama -> Kedip Sebelah Ramah */
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="music"] .lcd-prop-headphones,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="music"] .lcd-music-badge,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="music"] .lcd-mouth-smile {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="music"] .lcd-eyes-svg {
+        color: #67e8f9;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="music"][data-idle-step="1"] .lcd-eye-box {
+        opacity: 0;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="music"][data-idle-step="1"] .lcd-eye-happy {
+        opacity: 1;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="music"][data-idle-step="2"] .lcd-eye-box-left {
+        opacity: 0;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="music"][data-idle-step="2"] .lcd-eye-happy-left,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="music"][data-idle-step="2"] .lcd-eye-box-right {
+        opacity: 1;
+        transform: scaleY(0.9);
+      }
+
+      /* Aktivitas Baru 1: Dapat Ide (!) */
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="idea"][data-idle-step="1"] .lcd-eyes-look {
+        transform: translate3d(8px, -5px, 0) scaleY(0.92);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="idea"][data-idle-step="2"] .lcd-eyes-look {
+        transform: translate3d(0, -1px, 0) scale(1.08);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="idea"][data-idle-step="2"] .lcd-eye-sparkle,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="idea"][data-idle-step="2"] .lcd-mouth-smile,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="idea"][data-idle-step="2"] .lcd-idea-badge {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1) rotate(5deg);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="idea"][data-idle-step="2"] .lcd-eyes-svg {
+        color: #fde047;
+      }
+
+      /* Aktivitas Baru 2: Kacamata Keren (Cool Shades) */
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="cool"] .lcd-eye-box {
+        opacity: 0.25;
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="cool"] .lcd-prop-shades,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="cool"] .lcd-mouth-smile {
+        opacity: 1;
+        transform: scaleX(1.05);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="cool"] .lcd-eyes-svg {
+        color: #38bdf8;
+      }
+
+      /* Aktivitas Baru 3: Malu-Malu Senyum (Shy) */
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="shy"] .lcd-eye-box {
+        opacity: 0;
+        transform: scaleY(0.15);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="shy"] .lcd-eye-happy,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="shy"] .lcd-cheek,
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="shy"] .lcd-mouth-smile {
+        opacity: 1;
+        transform: scale(0.95);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="shy"][data-idle-step="1"] .lcd-eyes-look {
+        transform: translate3d(-7px, 2px, 0);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="shy"][data-idle-step="2"] .lcd-eyes-look {
+        transform: translate3d(5px, 1px, 0);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="shy"][data-idle-step="2"] .lcd-heart-badge {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="shy"] .lcd-eyes-svg {
+        color: #f9a8d4;
+      }
+
+      /* Hemat Baterai saat Tab Tersembunyi */
+      #lcd-robot-stage[data-lcd-paused="true"] * {
+        animation-play-state: paused !important;
+      }
+
+      /* Bangun Kaget Saat Layar Disentuh Ketika Tertidur */
+      #lcd-robot-stage[data-lcd-mode="awake"] .lcd-eye-box {
+        opacity: 1;
+        transform: scale(1.12, 1.16);
+      }
+      #lcd-robot-stage[data-lcd-mode="awake"] .lcd-mouth-sip {
+        opacity: 0.9;
+      }
+      #lcd-robot-stage[data-lcd-mode="awake"] .lcd-eyes-svg {
+        color: #7dd3fc;
+      }
+
+      /* Gestur Sentuh: Kocok (Kiri-Kanan) & Elus (Atas-Bawah) */
+      #lcd-robot-stage[data-lcd-dragging="true"] .lcd-eyes-rig,
+      #lcd-robot-stage[data-lcd-dragging="true"] .lcd-eyes-look {
+        transition: none;
+      }
+      #lcd-robot-stage[data-lcd-mode="shaking"] .lcd-eyes-rig,
+      #lcd-robot-stage[data-lcd-mode="petting"] .lcd-eyes-rig {
+        transform: translate3d(var(--lcd-drag-x, 0px), var(--lcd-drag-y, 0px), 0)
+          rotate(var(--lcd-drag-rot, 0deg));
+      }
+      #lcd-robot-stage[data-lcd-mode="shaking"] .lcd-eyes-look {
+        transform: scaleY(0.76);
+      }
+      #lcd-robot-stage[data-lcd-mode="shaking"] .lcd-eyes-svg {
+        color: #bae6fd;
+      }
+      #lcd-robot-stage[data-lcd-mode="shake-after"] .lcd-eyes-svg {
+        color: #fcd34d;
+      }
+      #lcd-robot-stage[data-lcd-mode="shake-after"] .lcd-mouth-worry {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+      #lcd-robot-stage[data-lcd-mode="petting"] .lcd-eye-box {
+        opacity: 0;
+        transform: scaleY(0.15);
+      }
+      #lcd-robot-stage[data-lcd-mode="petting"] .lcd-eye-happy,
+      #lcd-robot-stage[data-lcd-mode="petting"] .lcd-cheek,
+      #lcd-robot-stage[data-lcd-mode="petting"] .lcd-heart-badge {
+        opacity: 0.92;
+        transform: scale(1);
+      }
+      #lcd-robot-stage[data-lcd-mode="petting"] .lcd-eyes-svg {
+        color: #a7f3d0;
+      }
+      #lcd-robot-stage[data-lcd-mode="petting"] .lcd-mouth-smile {
+        opacity: 1;
+        transform: scaleX(1.08);
+      }
+
+      /* Input Fokus: Mata Tetap Ada dan Menunduk Menatap Frame Ketikan */
+      #lcd-robot-stage[data-lcd-mode="input-name"] .lcd-eyes-look,
+      #lcd-robot-stage[data-lcd-mode="input-rfid"] .lcd-eyes-look {
+        transform: translate3d(var(--lcd-eye-x, 0px), 7px, 0) scaleY(0.8);
+      }
+
+      /* Error State Styling */
+      #lcd-robot-stage[data-lcd-mode="error"] .lcd-eyes-svg {
+        color: #fda4af;
+      }
+      #lcd-robot-stage[data-lcd-mode="error"] .lcd-eye-box {
+        opacity: 0;
+        transform: scaleY(0.2);
+      }
+      #lcd-robot-stage[data-lcd-mode="error"] .lcd-eye-error,
+      #lcd-robot-stage[data-lcd-mode="error"] .lcd-mouth-worry {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        @keyframes lcdBlink {
+          0%, 92%, 100% {
+            transform: scaleY(1);
+          }
+          95%, 97% {
+            transform: scaleY(0.08);
+          }
+        }
+        @keyframes lcdLookAround {
+          0%, 16% {
+            transform: translate3d(0, 0, 0);
+          }
+          28%, 46% {
+            transform: translate3d(-11px, -1px, 0);
+          }
+          58%, 76% {
+            transform: translate3d(11px, -1px, 0);
+          }
+          88%, 100% {
+            transform: translate3d(0, 0, 0);
+          }
+        }
+        @keyframes lcdLookUpDown {
+          0%, 16% {
+            transform: translate3d(0, 0, 0);
+          }
+          28%, 45% {
+            transform: translate3d(2px, -6px, 0) scaleY(1.04);
+          }
+          58%, 75% {
+            transform: translate3d(-2px, 5px, 0) scaleY(0.86);
+          }
+          88%, 100% {
+            transform: translate3d(0, 0, 0);
+          }
+        }
+        @keyframes lcdLookPeek {
+          0%, 24%, 76%, 100% {
+            transform: translate3d(0, 0, 0) scale(1);
+          }
+          38%, 62% {
+            transform: translate3d(0, -2px, 0) scale(1.07);
+          }
+        }
+        @keyframes lcdMouthTalk {
+          0%, 100% {
+            transform: scale(0.85, 0.25);
+          }
+          16% {
+            transform: scale(1.04, 1);
+          }
+          32% {
+            transform: scale(0.92, 0.42);
+          }
+          48% {
+            transform: scale(1.0, 0.88);
+          }
+          66% {
+            transform: scale(0.88, 0.3);
+          }
+          82% {
+            transform: scale(1.04, 0.94);
+          }
+        }
+        @keyframes lcdLoadingScan {
+          0%, 100% {
+            transform: translate3d(-9px, -1px, 0) scaleY(0.86);
+          }
+          50% {
+            transform: translate3d(9px, -1px, 0) scaleY(0.86);
+          }
+        }
+        @keyframes lcdWinkCheckLeft {
+          0%, 40%, 100% {
+            transform: scaleY(1);
+          }
+          20% {
+            transform: scaleY(0.55);
+          }
+        }
+        @keyframes lcdWinkCheckRight {
+          0%, 60%, 100% {
+            transform: scaleY(1);
+          }
+          80% {
+            transform: scaleY(0.55);
+          }
+        }
+        @keyframes lcdSpinEye {
+          from {
+            transform: rotate(0deg);
+          }
+          to {
+            transform: rotate(360deg);
+          }
+        }
+        @keyframes lcdErrorShake {
+          0%, 100% {
+            transform: translate3d(0, 0, 0);
+          }
+          22% {
+            transform: translate3d(-6px, 0, 0);
+          }
+          45% {
+            transform: translate3d(6px, 0, 0);
+          }
+          68% {
+            transform: translate3d(-4px, 0, 0);
+          }
+          85% {
+            transform: translate3d(3px, 0, 0);
+          }
+        }
+        @keyframes lcdDizzyWobble {
+          0%, 100% {
+            transform: translate3d(0, 0, 0) rotate(0deg);
+          }
+          25% {
+            transform: translate3d(-4px, 0, 0) rotate(-3deg);
+          }
+          75% {
+            transform: translate3d(4px, 0, 0) rotate(3deg);
+          }
+        }
+        @keyframes lcdSleepBreath {
+          0%, 100% {
+            transform: translate3d(0, 0, 0);
+          }
+          50% {
+            transform: translate3d(0, 2px, 0);
+          }
+        }
+        @keyframes lcdZzzFloat {
+          0%, 100% {
+            transform: translate3d(0, 2px, 0) scale(0.92);
+            opacity: 0.72;
+          }
+          50% {
+            transform: translate3d(2px, -4px, 0) scale(1.06);
+            opacity: 1;
+          }
+        }
+        @keyframes lcdMusicBob {
+          0%, 100% {
+            transform: translate3d(0, 0, 0) rotate(-4deg);
+          }
+          50% {
+            transform: translate3d(0, -4px, 0) rotate(5deg);
+          }
+        }
+        @keyframes lcdSteamRise {
+          0%, 100% {
+            transform: translate3d(0, 1px, 0);
+            opacity: 0.45;
+          }
+          50% {
+            transform: translate3d(0, -3px, 0);
+            opacity: 0.95;
+          }
+        }
+        @keyframes lcdEatChew {
+          0%, 100% {
+            transform: scale(0.88, 0.35);
+          }
+          50% {
+            transform: scale(1.02, 0.85);
+          }
+        }
+        @keyframes lcdYawnMouth {
+          0%, 100% {
+            transform: scale(0.45);
+          }
+          45%, 65% {
+            transform: scale(1.1);
+          }
+        }
+        @keyframes lcdPetHappyBounce {
+          0%, 100% {
+            transform: translate3d(0, 0, 0);
+          }
+          50% {
+            transform: translate3d(0, -3.5px, 0);
+          }
+        }
+        @keyframes lcdHeartFloat {
+          0%, 100% {
+            transform: translate3d(0, 1px, 0) scale(0.94);
+          }
+          50% {
+            transform: translate3d(0, -4px, 0) scale(1.08);
+          }
+        }
+
+        .lcd-eyes-blink {
+          transform-origin: 50% 58%;
+          animation: lcdBlink 5.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="greet-smile"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="greet-talk"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="sleep"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="yawn"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="music"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="cool"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="shy"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="loading"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="success-smile"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="success-talk"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="redirecting"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="shaking"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="shake-after"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="petting"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="pet-after"] .lcd-eyes-blink,
+        #lcd-robot-stage[data-lcd-mode="error"] .lcd-eyes-blink {
+          animation: none;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="look"] .lcd-eyes-look {
+          animation: lcdLookAround 6.8s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="look"][data-lcd-variant="1"] .lcd-eyes-look {
+          animation: lcdLookUpDown 6.4s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="look"][data-lcd-variant="2"] .lcd-eyes-look {
+          animation: lcdLookPeek 5.2s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="sleep"] .lcd-eyes-rig {
+          animation: lcdSleepBreath 3.2s ease-in-out infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="sleep"] .lcd-zzz-1 {
+          animation: lcdZzzFloat 2.4s ease-in-out infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="sleep"] .lcd-zzz-2 {
+          animation: lcdZzzFloat 2.4s ease-in-out 0.45s infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="sleep"] .lcd-zzz-3 {
+          animation: lcdZzzFloat 2.4s ease-in-out 0.9s infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="coffee"] .lcd-coffee-steam {
+          animation: lcdSteamRise 2s ease-in-out infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"][data-idle-step="2"] .lcd-mouth-talk {
+          animation: lcdEatChew 0.65s ease-in-out infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="eat"] .lcd-eyes-rig {
+          animation: lcdMusicBob 1.35s ease-in-out infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="yawn"][data-idle-step="1"] .lcd-mouth-yawn {
+          animation: lcdYawnMouth 2.8s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="music"] .lcd-eyes-rig,
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="music"] .lcd-music-badge,
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="cool"] .lcd-eyes-rig {
+          animation: lcdMusicBob 1.25s ease-in-out infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="shy"] .lcd-heart-badge {
+          animation: lcdHeartFloat 1.5s ease-in-out infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="idle"][data-idle-phase="greet-talk"] .lcd-mouth-talk,
+        #lcd-robot-stage[data-lcd-mode="success-talk"] .lcd-mouth-talk,
+        #lcd-robot-stage[data-lcd-mode="pet-after"] .lcd-mouth-talk {
+          animation: lcdMouthTalk 1.85s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="loading"] .lcd-eyes-look {
+          animation: lcdLoadingScan 1.1s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="loading"] .lcd-eye-box-left {
+          animation: lcdWinkCheckLeft 1.1s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="loading"] .lcd-eye-box-right {
+          animation: lcdWinkCheckRight 1.1s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="redirecting"] .lcd-eye-spin-arc-left,
+        #lcd-robot-stage[data-lcd-mode="redirecting"] .lcd-eye-spin-arc-right,
+        #lcd-robot-stage[data-lcd-mode="shake-after"] .lcd-eye-spin-arc-left,
+        #lcd-robot-stage[data-lcd-mode="shake-after"] .lcd-eye-spin-arc-right {
+          animation: lcdSpinEye 1.05s linear infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="shake-after"] .lcd-eyes-rig {
+          animation: lcdDizzyWobble 0.9s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="pet-after"] .lcd-eyes-rig {
+          animation: lcdPetHappyBounce 1.35s ease-in-out infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="petting"] .lcd-heart-badge,
+        #lcd-robot-stage[data-lcd-mode="pet-after"] .lcd-heart-badge {
+          animation: lcdHeartFloat 1.5s ease-in-out infinite;
+        }
+        #lcd-robot-stage[data-lcd-mode="error"] .lcd-eyes-rig {
+          animation: lcdErrorShake 460ms cubic-bezier(0.32, 0.72, 0, 1) 1;
+        }
+        @keyframes lcdCaretBlink {
+          0%, 49% {
+            opacity: 1;
+          }
+          50%, 100% {
+            opacity: 0.15;
+          }
+        }
+        .lcd-caret {
+          animation: lcdCaretBlink 700ms steps(1, end) infinite;
+        }
       }
     </style>
   </head>
-  <body class="min-h-screen min-h-dvh flex flex-col justify-between items-center py-2.5 sm:py-4 px-3 sm:px-6 select-none text-slate-800">
-    
+  <body class="min-h-screen min-h-dvh flex flex-col justify-between items-center py-3 sm:py-5 px-3 sm:px-6 text-slate-900">
     <!-- Top Header -->
-    <header class="w-full max-w-4xl flex items-center text-white py-2 z-10 shrink-0">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center shadow-xs">
+    <header class="w-full max-w-4xl flex items-center justify-between gap-3 text-white py-1.5 z-10 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-white text-lg">school</span>
         </div>
-        <div>
-          <span class="text-xs sm:text-sm font-black tracking-tight text-white block leading-none">SMK Ma'arif 1</span>
-          <span class="text-[10px] text-blue-200/80 font-medium">Padang Ratu</span>
+        <div class="min-w-0">
+          <span class="text-sm font-extrabold tracking-tight text-white block leading-tight truncate">
+            SMK Ma'arif 1 Padang Ratu
+          </span>
+          <span class="text-[11px] text-blue-100 font-medium block truncate">
+            Presensi Digital Civitas
+          </span>
         </div>
+      </div>
+
+      <!-- Status Sesi Sekolah Real-Time (WIB) -->
+      <div
+        id="school-live-status"
+        class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#072373]/80 border border-white/20 text-xs font-semibold text-white shrink-0"
+      >
+        <span id="school-live-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="school-live-text">Memeriksa jadwal...</span>
       </div>
     </header>
 
     <!-- Main Center Card Container -->
-    <main class="w-full max-w-4xl my-auto py-4 z-10 flex items-center justify-center" data-reveal>
-      <div class="w-full bg-linear-to-br from-[#0a38b8] via-[#124adb] to-[#1e58e8] rounded-[2rem] p-1.5 shadow-2xl flex flex-col lg:flex-row relative border border-white/20" style="transform: translateZ(0);">
-        
+    <main class="w-full max-w-4xl my-auto py-3 sm:py-4 z-10 flex items-center justify-center">
+      <div class="w-full bg-[#0c37ad] rounded-[1.75rem] sm:rounded-[2rem] p-1.5 shadow-2xl flex flex-col lg:flex-row border border-white/20">
         <!-- ====================================================
-             LEFT SIDEBAR (WELCOME PANEL)
+             LEFT / TOP PANEL: PORTAL CIVITAS + LCD ROBOT INTERAKTIF
              ==================================================== -->
-        <div class="lg:w-[42%] p-6 sm:p-8 lg:p-9 flex flex-col justify-between items-center text-center text-white relative overflow-hidden">
-          <!-- Background subtle glow inside card -->
-          <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.12)_0%,transparent_60%)] pointer-events-none"></div>
-
-          <!-- Top Section: School Icon & Welcome Text -->
-          <div class="relative z-10 flex flex-col items-center my-auto py-4">
-            <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shadow-md mb-3.5 group hover:scale-105 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]">
-              <span class="material-symbols-outlined text-3xl text-white">school</span>
+        <div class="lg:w-[44%] px-4 py-3.5 sm:p-6 lg:p-8 flex flex-col justify-between text-white relative">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span
+                id="greeting-badge"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/15 border border-white/20 text-[11px] font-semibold text-blue-50"
+              >
+                <span class="material-symbols-outlined text-sm">wb_sunny</span>
+                <span id="greeting-text">Selamat Datang</span>
+              </span>
+              <span
+                id="mobile-live-status"
+                class="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#072373]/90 border border-white/20 text-[11px] font-semibold text-white"
+              >
+                <span id="mobile-live-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="mobile-live-text">Aktif</span>
+              </span>
             </div>
 
-            <h1 class="text-2xl font-black tracking-tight text-white mb-1.5">Portal Civitas</h1>
-            <p class="text-xs text-blue-100/85 leading-relaxed max-w-56">
-              Presensi digital dan portal akademik terpadu SMK Ma'arif 1 Padang Ratu.
-            </p>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white">
+              Portal Civitas
+            </h1>
+          </div>
 
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-blue-100 mt-3">
-              <span>Siswa</span>
-              <span class="text-white/40">•</span>
-              <span>Guru</span>
-              <span class="text-white/40">•</span>
-              <span>Pimpinan</span>
+          <!-- Layar LCD Mesin Presensi + Karakter Robot Interaktif -->
+          <div
+            id="lcd-robot-stage"
+            data-lcd-mode="idle"
+            data-idle-phase="look"
+            class="my-3 lg:my-4 w-full max-w-[320px] lg:max-w-full mx-auto select-none"
+          >
+            <!-- Outer Bezel Konsentris -->
+            <div class="rounded-[1.25rem] bg-[#081734] border border-white/15 p-1.5 shadow-lg">
+              <!-- Inner OLED/TFT LCD Screen -->
+              <div
+                id="lcd-robot-screen"
+                class="relative rounded-[calc(1.25rem-0.375rem)] bg-[#071224] border border-sky-300/40 px-3.5 py-3 sm:px-4 sm:py-3.5 flex flex-col justify-between min-h-[162px] sm:min-h-[178px] lg:min-h-[204px] touch-none select-none cursor-grab active:cursor-grabbing"
+              >
+                <!-- Area Mata Robot + Tanda Tanya / Zzz / Not Musik -->
+                <div class="relative flex flex-col items-center justify-center my-auto pt-2 pb-1">
+                  <span
+                    id="lcd-question-mark"
+                    aria-hidden="true"
+                    class="lcd-question-badge absolute left-1/2 ml-[64px] sm:ml-[74px] -top-1 font-mono font-extrabold text-2xl sm:text-3xl text-amber-300 leading-none pointer-events-none"
+                  >
+                    ?
+                  </span>
+
+                  <!-- Simbol Zzz saat Tidur (Posisi Sama di Atas Mata Kanan) -->
+                  <span
+                    id="lcd-sleep-zzz"
+                    aria-hidden="true"
+                    class="lcd-zzz-badge absolute left-1/2 ml-[58px] sm:ml-[68px] -top-2 inline-flex items-end gap-0.5 font-mono font-extrabold text-sky-200 leading-none pointer-events-none"
+                  >
+                    <span class="lcd-zzz-1 text-xs sm:text-sm">z</span>
+                    <span class="lcd-zzz-2 text-sm sm:text-base -translate-y-1">z</span>
+                    <span class="lcd-zzz-3 text-base sm:text-lg -translate-y-2">Z</span>
+                  </span>
+
+                  <!-- Simbol Not Musik saat Santai -->
+                  <span
+                    id="lcd-music-note"
+                    aria-hidden="true"
+                    class="lcd-music-badge absolute left-1/2 ml-[64px] sm:ml-[74px] -top-1 font-mono font-extrabold text-xl sm:text-2xl text-cyan-300 leading-none pointer-events-none"
+                  >
+                    ♪
+                  </span>
+
+                  <!-- Simbol Hati saat Di-elus / Malu -->
+                  <span
+                    id="lcd-heart-badge"
+                    aria-hidden="true"
+                    class="lcd-heart-badge absolute left-1/2 ml-[64px] sm:ml-[74px] -top-1 font-sans font-extrabold text-xl sm:text-2xl text-rose-300 leading-none pointer-events-none"
+                  >
+                    ♥
+                  </span>
+
+                  <!-- Simbol Ide (!) -->
+                  <span
+                    id="lcd-idea-badge"
+                    aria-hidden="true"
+                    class="lcd-idea-badge absolute left-1/2 ml-[64px] sm:ml-[74px] -top-1 font-mono font-extrabold text-2xl sm:text-3xl text-yellow-300 leading-none pointer-events-none"
+                  >
+                    !
+                  </span>
+
+                  <svg
+                    id="lcd-eyes-svg"
+                    viewBox="0 0 132 58"
+                    class="lcd-eyes-svg w-[144px] h-[62px] sm:w-[164px] sm:h-[72px] overflow-visible"
+                    aria-hidden="true"
+                  >
+                    <g class="lcd-eyes-rig">
+                      <!-- Aksesori Headphone Pixel (Mode Musik) -->
+                      <g class="lcd-prop lcd-prop-headphones" stroke="currentColor" fill="none">
+                        <path d="M 10 24 C 10 1, 122 1, 122 24" stroke-width="3.5" stroke-linecap="round" />
+                        <rect x="3" y="16" width="7" height="16" rx="3.5" fill="currentColor" stroke="none" />
+                        <rect x="122" y="16" width="7" height="16" rx="3.5" fill="currentColor" stroke="none" />
+                      </g>
+
+                      <g class="lcd-eyes-look">
+                        <g class="lcd-eyes-blink">
+                          <!-- Mata Kotak Normal (Idle, Input Focus ke Bawah, Loading) -->
+                          <rect class="lcd-eye-box lcd-eye-box-left" x="18" y="8" width="32" height="33" rx="9" />
+                          <rect class="lcd-eye-box lcd-eye-box-right" x="82" y="8" width="32" height="33" rx="9" />
+
+                          <!-- Kilau Berbinar di Sudut Mata -->
+                          <rect class="lcd-eye-sparkle" x="23" y="12" width="7" height="7" rx="2" />
+                          <rect class="lcd-eye-sparkle" x="87" y="12" width="7" height="7" rx="2" />
+
+                          <!-- Mata Melengkung Tersenyum (Idle Sapaan, Elus & Sukses) -->
+                          <path class="lcd-eye-happy lcd-eye-happy-left" d="M 18 30 Q 34 11 50 30" />
+                          <path class="lcd-eye-happy lcd-eye-happy-right" d="M 82 30 Q 98 11 114 30" />
+
+                          <!-- Mata Tertutup Tidur -->
+                          <path class="lcd-eye-sleep" d="M 18 22 Q 34 36 50 22" />
+                          <path class="lcd-eye-sleep" d="M 82 22 Q 98 36 114 22" />
+
+                          <!-- Mata Loading Bundar Berputar Lucu (Memindahkan & Pusing) -->
+                          <g class="lcd-eye-spin-group">
+                            <circle class="lcd-eye-spin-track" cx="34" cy="24" r="13" />
+                            <circle class="lcd-eye-spin-arc lcd-eye-spin-arc-left" cx="34" cy="24" r="13" />
+                            <circle class="lcd-eye-spin-track" cx="98" cy="24" r="13" />
+                            <circle class="lcd-eye-spin-arc lcd-eye-spin-arc-right" cx="98" cy="24" r="13" />
+                          </g>
+
+                          <!-- Mata Kaget / Salah (Error & Pusing Silang) -->
+                          <path class="lcd-eye-error" d="M 22 14 L 46 25 L 22 36" />
+                          <path class="lcd-eye-error" d="M 110 14 L 86 25 L 110 36" />
+                        </g>
+
+                        <!-- Kacamata Hitam Pixel (Mode Cool) -->
+                        <g class="lcd-prop lcd-prop-shades">
+                          <rect x="14" y="10" width="39" height="24" rx="5" fill="#091a38" stroke="currentColor" stroke-width="3.5" />
+                          <rect x="79" y="10" width="39" height="24" rx="5" fill="#091a38" stroke="currentColor" stroke-width="3.5" />
+                          <rect x="53" y="16" width="26" height="4" rx="1.5" fill="currentColor" />
+                          <line x1="20" y1="15" x2="29" y2="27" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+                          <line x1="85" y1="15" x2="94" y2="27" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+                        </g>
+                      </g>
+
+                      <!-- Rona Pipi Hangat saat Di-elus -->
+                      <ellipse class="lcd-cheek" cx="22" cy="40" rx="7" ry="3" />
+                      <ellipse class="lcd-cheek" cx="110" cy="40" rx="7" ry="3" />
+
+                      <!-- Mulut: Senyum, Cemas, Bicara, Seruput/Napas, Menguap -->
+                      <path class="lcd-mouth-smile" d="M 55 44 Q 66 51 77 44" />
+                      <path class="lcd-mouth-worry" d="M 56 49 Q 66 43 76 49" />
+                      <circle class="lcd-mouth-sip" cx="66" cy="46" r="3.2" />
+                      <ellipse class="lcd-mouth-yawn" cx="66" cy="47" rx="5.5" ry="6.5" />
+                      <path
+                        class="lcd-mouth-talk"
+                        d="M 55 43 Q 66 45 77 43 C 77 52 72 54 66 54 C 60 54 55 52 55 43 Z"
+                      />
+
+                      <!-- Prop Kopi Hangat -->
+                      <g class="lcd-prop lcd-prop-coffee">
+                        <path class="lcd-coffee-steam" d="M 83 38 Q 81 34 84 31" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+                        <path class="lcd-coffee-steam" d="M 90 38 Q 88 34 91 31" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+                        <rect x="80" y="41" width="14" height="12" rx="3" fill="currentColor" />
+                        <path d="M 94 44 C 99 44, 99 50, 94 50" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" />
+                      </g>
+
+                      <!-- Prop Camilan / Onigiri Mini -->
+                      <g class="lcd-prop lcd-prop-snack">
+                        <path d="M 87 40 L 96 53 Q 87 55 78 53 Z" fill="currentColor" />
+                        <rect x="84" y="48" width="6" height="5" rx="1" fill="#071224" />
+                      </g>
+                    </g>
+                  </svg>
+                </div>
+
+                <!-- Area Bawah: Petunjuk & Frame Kotak Adaptif Input User (Smooth 0fr <-> 1fr) -->
+                <div class="flex flex-col items-center justify-end min-h-[54px] sm:min-h-[60px]">
+                  <p
+                    id="lcd-speech-text"
+                    class="min-h-[2.125rem] text-xs sm:text-[13px] font-bold text-slate-50 text-center leading-tight"
+                  >
+                    <span id="lcd-speech-typed">Siap memandu masuk</span><span
+                      id="lcd-speech-caret"
+                      class="lcd-caret hidden"
+                      aria-hidden="true"
+                    ></span>
+                  </p>
+                  <span id="lcd-speech-sr" class="sr-only" aria-live="polite">
+                    Siap memandu masuk
+                  </span>
+
+                  <div id="lcd-input-tray" class="lcd-input-tray">
+                    <div class="lcd-input-tray-inner">
+                      <div
+                        id="lcd-input-frame"
+                        class="mt-1.5 max-w-full min-w-[140px] px-3 py-1 rounded-lg bg-[#0d203d] border border-sky-300/50 text-center transition-colors duration-150 ease-[cubic-bezier(0.32,0.72,0,1)]"
+                      >
+                        <span
+                          id="lcd-input-preview"
+                          class="block min-w-0 text-xs font-semibold text-white [overflow-wrap:anywhere] line-clamp-2 leading-snug"
+                        >
+                          Menunggu ketikan...
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- Bottom Pill Buttons: Dev Bypass -->
-          <div class="relative z-10 w-full pt-4">
-            <button
-              id="btn-dev-bypass"
-              type="button"
-              class="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 transition-all duration-200 active:scale-95 cursor-pointer ease-[cubic-bezier(0.32,0.72,0,1)]"
-              title="Akses Administrator"
-            >
-              <span class="material-symbols-outlined text-sm">admin_panel_settings</span>
-              <span>Akses Admin</span>
-            </button>
-          </div>
+          <p class="hidden lg:block text-[11px] font-medium text-blue-100/85 text-center">
+            Created by Fahri Ramadan &amp; Mesi (RPL)
+          </p>
         </div>
 
         <!-- ====================================================
-             RIGHT PANEL (FORM 2 FIELD: NAMA LENGKAP & ID KARTU RFID)
+             RIGHT PANEL: FORM LOGIN RAMAH HP ANDROID
              ==================================================== -->
-        <div class="flex-1 bg-white rounded-[calc(2rem-0.375rem)] p-6 sm:p-9 lg:p-10 flex flex-col justify-between shadow-xl relative border border-slate-100">
-          
-          <!-- Center Form Title -->
-          <div class="mb-5">
-            <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              Masuk Portal
+        <div class="flex-1 bg-white rounded-[calc(1.75rem-0.375rem)] sm:rounded-[calc(2rem-0.375rem)] p-5 sm:p-7 lg:p-9 flex flex-col justify-between border border-slate-100">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Masuk
             </h2>
-            <p class="text-xs text-slate-500 mt-1">Presensi & profil civitas akademik</p>
+
+            <form id="civitas-login-form" novalidate class="space-y-4">
+              <!-- Field 1: Nama Lengkap -->
+              <div class="space-y-1.5">
+                <label
+                  for="input-name"
+                  class="block text-xs font-bold text-slate-700"
+                >
+                  Nama Lengkap
+                </label>
+                <div class="relative flex items-center group">
+                  <span class="material-symbols-outlined text-slate-500 text-lg absolute left-3.5 pointer-events-none group-focus-within:text-blue-700 transition-colors">
+                    person
+                  </span>
+                  <input
+                    type="text"
+                    id="input-name"
+                    name="name"
+                    required
+                    placeholder="Contoh: Ahmad Fauzi"
+                    class="w-full text-[15px] sm:text-sm font-semibold pl-10 pr-11 min-h-[46px] py-2.5 rounded-xl border border-slate-300 bg-slate-50/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/35 focus:border-blue-600 transition text-slate-900 placeholder:text-slate-400"
+                    autocomplete="name"
+                  />
+                  <button
+                    type="button"
+                    id="btn-clear-name"
+                    aria-label="Hapus nama"
+                    class="hidden absolute right-1 w-10 h-10 rounded-lg items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer transition-colors"
+                  >
+                    <span class="material-symbols-outlined text-lg">close</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Field 2: ID Kartu RFID -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label
+                    for="input-rfid"
+                    class="block text-xs font-bold text-slate-700"
+                  >
+                    ID Kartu RFID
+                  </label>
+                  <button
+                    type="button"
+                    id="btn-help-rfid"
+                    class="text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline py-1 px-1 cursor-pointer"
+                  >
+                    Lupa ID Kartu?
+                  </button>
+                </div>
+                <div class="relative flex items-center group">
+                  <span class="material-symbols-outlined text-slate-500 text-lg absolute left-3.5 pointer-events-none group-focus-within:text-blue-700 transition-colors">
+                    contactless
+                  </span>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]{9,10}"
+                    maxlength="10"
+                    id="input-rfid"
+                    name="rfidUid"
+                    required
+                    placeholder="Contoh: 0123456789 (9–10 digit)"
+                    class="w-full text-[15px] sm:text-sm font-mono font-bold tracking-wider pl-10 pr-11 min-h-[46px] py-2.5 rounded-xl border border-slate-300 bg-slate-50/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/35 focus:border-blue-600 transition text-slate-900 placeholder:text-slate-400 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal"
+                    autocomplete="off"
+                  />
+                  <button
+                    type="button"
+                    id="btn-clear-rfid"
+                    aria-label="Hapus ID kartu"
+                    class="hidden absolute right-1 w-10 h-10 rounded-lg items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer transition-colors"
+                  >
+                    <span class="material-symbols-outlined text-lg">close</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Alert / Status Error Message -->
+              <div
+                id="login-alert-box"
+                role="alert"
+                class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold items-start gap-2"
+              >
+                <span class="material-symbols-outlined text-rose-600 text-base shrink-0 mt-0.5">
+                  error
+                </span>
+                <span id="login-alert-msg">
+                  Terjadi kesalahan verifikasi identitas.
+                </span>
+              </div>
+
+              <!-- Submit Button -->
+              <div class="pt-1">
+                <button
+                  id="btn-submit-login"
+                  type="submit"
+                  class="w-full min-h-[48px] py-3 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.98] text-white font-bold text-sm shadow-md shadow-blue-700/20 transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                >
+                  <span>Masuk</span>
+                  <span class="material-symbols-outlined text-base">arrow_forward</span>
+                </button>
+              </div>
+            </form>
           </div>
 
-          <!-- Login Form: HANYA 2 INPUT FIELD -->
-          <form id="civitas-login-form" novalidate class="space-y-4">
-            
-            <!-- Field 1: Nama Lengkap -->
-            <div class="space-y-1">
-              <label for="input-name" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600">Nama Lengkap</label>
-              <div class="relative flex items-center">
-                <span class="material-symbols-outlined text-slate-400 text-lg absolute left-3.5 pointer-events-none">person</span>
-                <input
-                  type="text"
-                  id="input-name"
-                  name="name"
-                  placeholder="Ketik nama lengkap..."
-                  class="w-full text-xs font-semibold pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition text-slate-800 placeholder:text-slate-400 ease-[cubic-bezier(0.32,0.72,0,1)]"
-                  autocomplete="name"
-                />
-              </div>
-            </div>
-
-            <!-- Field 2: ID Kartu RFID -->
-            <div class="space-y-1">
-              <label for="input-rfid" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600">ID Kartu RFID</label>
-              <div class="relative flex items-center">
-                <span class="material-symbols-outlined text-slate-400 text-lg absolute left-3.5 pointer-events-none">contactless</span>
-                <input
-                  type="text"
-                  id="input-rfid"
-                  name="rfidUid"
-                  placeholder="Scan kartu atau ketik nomor RFID..."
-                  class="w-full text-xs font-mono font-bold uppercase tracking-wider pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition text-slate-800 placeholder:text-slate-400 ease-[cubic-bezier(0.32,0.72,0,1)]"
-                  autocomplete="off"
-                  autocapitalize="characters"
-                />
-              </div>
-            </div>
-
-            <!-- Alert / Status Error Message -->
-            <div id="login-alert-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold items-center gap-2">
-              <span class="material-symbols-outlined text-rose-600 text-sm shrink-0">error</span>
-              <span id="login-alert-msg">Terjadi kesalahan verifikasi identitas.</span>
-            </div>
-
-            <!-- Bottom Action Section: Big Submit Button -->
-            <div class="pt-2">
-              <button
-                id="btn-submit-login"
-                type="submit"
-                class="w-full py-3 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-600/20 transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 cursor-pointer ease-[cubic-bezier(0.32,0.72,0,1)]"
-              >
-                <span id="btn-submit-text">Masuk</span>
-                <span class="material-symbols-outlined text-sm">arrow_forward</span>
-              </button>
-            </div>
-          </form>
-
-          <!-- Divider & Tombol Daftar Siswa Mandiri -->
-          <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3 text-xs mt-3">
-            <span class="text-[11px] text-slate-400">Belum terdaftar?</span>
-            <button
-              type="button"
-              id="btn-open-register-modal"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-blue-600 hover:text-blue-700 hover:bg-blue-50 font-bold text-[11px] transition-colors cursor-pointer ease-[cubic-bezier(0.32,0.72,0,1)]"
+          <!-- Footer Action: Daftar Mandiri -->
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-between gap-2 text-xs mt-5">
+            <span class="text-slate-600 font-medium">Belum terdaftar?</span>
+            <a
+              href="/daftar"
+              class="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs border border-blue-200/70 transition-colors"
             >
               <span>Daftar Mandiri</span>
-              <span class="material-symbols-outlined text-xs">arrow_forward</span>
-            </button>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
           </div>
-
         </div>
       </div>
     </main>
 
     <!-- Bottom Footer -->
-    <footer class="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between text-white/60 text-[11px] font-medium py-2 gap-1.5 z-10 shrink-0">
+    <footer class="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between text-blue-100 text-xs font-medium py-1.5 gap-1 z-10 shrink-0">
       <span>© 2026 SMK Ma'arif 1 Padang Ratu</span>
-      <div class="flex items-center gap-2.5">
-        <span>Sistem Presensi RFID</span>
-        <span class="text-white/30">•</span>
-        <span>v2.4</span>
-      </div>
+      <span class="text-blue-200">Sistem Presensi RFID</span>
     </footer>
 
-    <!-- Modal Dialog: Pendaftaran Siswa Mandiri -->
-    <div id="register-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4 relative overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-6">
-        <!-- Header Modal -->
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+    <!-- Modal Bantuan: Lupa ID Kartu RFID -->
+    <div
+      id="rfid-help-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rfid-help-title"
+      class="fixed inset-0 z-50 bg-slate-900/65 hidden items-center justify-center p-4"
+    >
+      <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+        <div class="flex items-start justify-between gap-3">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <span class="material-symbols-outlined text-xl">school</span>
+            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg">help</span>
             </div>
             <div>
-              <h2 class="text-base font-bold text-slate-900 tracking-tight">Pendaftaran Siswa</h2>
-              <p class="text-[11px] text-slate-400">SMK Ma'arif 1 Padang Ratu</p>
+              <h3 id="rfid-help-title" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Cara Cek ID Kartu RFID
+              </h3>
+              <p class="text-xs text-slate-600">Panduan singkat jika lupa nomor kartu</p>
             </div>
           </div>
-          <button id="btn-close-register-modal" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
-            <span class="material-symbols-outlined text-sm">close</span>
+          <button
+            type="button"
+            id="btn-close-help-modal"
+            aria-label="Tutup panduan"
+            class="w-9 h-9 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-lg">close</span>
           </button>
         </div>
 
-        <!-- Stepper Progress Bar -->
-        <div class="px-2">
-          <div class="flex items-center justify-between relative">
-            <div class="absolute top-3.5 left-6 right-6 h-0.5 bg-slate-200 -z-10">
-              <div id="reg-stepper-progress-line" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
-            </div>
+        <ol class="space-y-2.5 text-xs sm:text-[13px] text-slate-700 leading-relaxed list-decimal pl-4">
+          <li>
+            Periksa deretan angka (biasanya 9–10 digit) yang tercetak pada kartu RFID fisik atau catatan pendaftaran Anda.
+          </li>
+          <li>
+            Pastikan memasukkan angka saja tanpa spasi atau tanda strip.
+          </li>
+          <li>
+            Jika kartu hilang atau nomor UID belum pernah dicatat, silakan tanyakan ke <strong>petugas piket</strong> atau <strong>wali kelas</strong> untuk melihat UID terdaftar Anda.
+          </li>
+          <li>
+            Jika Anda siswa baru yang belum pernah mendaftar sama sekali, klik tombol <strong>Daftar Mandiri</strong> di bawah form login.
+          </li>
+        </ol>
 
-            <!-- Step 1: Jurusan -->
-            <div class="reg-step-indicator flex flex-col items-center gap-1 cursor-pointer" data-step="1">
-              <div id="reg-step-badge-1" class="w-7 h-7 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-md shadow-blue-500/20 transition-all">
-                1
-              </div>
-              <span id="reg-step-label-1" class="text-[10px] font-bold text-blue-700 whitespace-nowrap">Jurusan</span>
-            </div>
-
-            <!-- Step 2: Data Pokok -->
-            <div class="reg-step-indicator flex flex-col items-center gap-1 cursor-pointer" data-step="2">
-              <div id="reg-step-badge-2" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 font-bold text-xs flex items-center justify-center transition-all">
-                2
-              </div>
-              <span id="reg-step-label-2" class="text-[10px] font-semibold text-slate-400 whitespace-nowrap">Identitas</span>
-            </div>
-
-            <!-- Step 3: Kelas & Rombel -->
-            <div class="reg-step-indicator flex flex-col items-center gap-1 cursor-pointer" data-step="3">
-              <div id="reg-step-badge-3" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 font-bold text-xs flex items-center justify-center transition-all">
-                3
-              </div>
-              <span id="reg-step-label-3" class="text-[10px] font-semibold text-slate-400 whitespace-nowrap">Rombel</span>
-            </div>
-
-            <!-- Step 4: Pairing RFID -->
-            <div class="reg-step-indicator flex flex-col items-center gap-1 cursor-pointer" data-step="4">
-              <div id="reg-step-badge-4" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 font-bold text-xs flex items-center justify-center transition-all">
-                4
-              </div>
-              <span id="reg-step-label-4" class="text-[10px] font-semibold text-slate-400 whitespace-nowrap">Kartu RFID</span>
-            </div>
-          </div>
+        <div class="flex justify-end pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            id="btn-ok-help-modal"
+            class="px-4 min-h-[42px] rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold cursor-pointer"
+          >
+            Mengerti
+          </button>
         </div>
-
-        <!-- Form Registration Container -->
-        <form id="register-student-form" novalidate class="space-y-4">
-          
-          <!-- Tahap 1: Pilih Jurusan -->
-          <div id="reg-panel-1" class="reg-step-panel space-y-3">
-            <div class="border-b border-slate-100 pb-2">
-              <h3 class="text-xs sm:text-sm font-bold text-slate-900">Pilih Jurusan</h3>
-              <p class="text-[11px] text-slate-400">Pilih program keahlian siswa.</p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <!-- Jurusan RPL Card -->
-              <div id="card-jurusan-rpl" class="jurusan-card cursor-pointer p-3.5 rounded-2xl border-2 border-blue-600 bg-blue-50/50 hover:bg-blue-50 transition duration-200 relative group flex flex-col justify-between" data-jurusan="rpl">
-                <div class="flex items-start justify-between">
-                  <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
-                    <span class="material-symbols-outlined text-xl">terminal</span>
-                  </div>
-                  <div id="radio-jurusan-rpl" class="w-5 h-5 rounded-full border-2 border-blue-600 bg-blue-600 text-white flex items-center justify-center text-[10px] font-black">
-                    ✓
-                  </div>
-                </div>
-                <div class="mt-2.5">
-                  <div class="flex items-center gap-1.5 mb-0.5">
-                    <h4 class="text-xs font-bold text-slate-900">Rekayasa Perangkat Lunak</h4>
-                    <span class="text-[9px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded font-mono">RPL</span>
-                  </div>
-                  <p class="text-[11px] text-slate-500">Teknologi & Pemrograman</p>
-                </div>
-              </div>
-
-              <!-- Jurusan AKL Card -->
-              <div id="card-jurusan-akl" class="jurusan-card cursor-pointer p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50 transition duration-200 relative group flex flex-col justify-between" data-jurusan="akl">
-                <div class="flex items-start justify-between">
-                  <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
-                    <span class="material-symbols-outlined text-xl">account_balance</span>
-                  </div>
-                  <div id="radio-jurusan-akl" class="w-5 h-5 rounded-full border-2 border-slate-300 bg-white text-transparent flex items-center justify-center text-[10px] font-black">
-                    ✓
-                  </div>
-                </div>
-                <div class="mt-2.5">
-                  <div class="flex items-center gap-1.5 mb-0.5">
-                    <h4 class="text-xs font-bold text-slate-900">Akuntansi & Keuangan</h4>
-                    <span class="text-[9px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded font-mono">AKL</span>
-                  </div>
-                  <p class="text-[11px] text-slate-500">Akuntansi & Perbankan</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tahap 2: Data Pokok Siswa -->
-          <div id="reg-panel-2" class="reg-step-panel space-y-3 hidden">
-            <div class="border-b border-slate-100 pb-2">
-              <h3 class="text-xs sm:text-sm font-bold text-slate-900">Identitas Siswa</h3>
-              <p class="text-[11px] text-slate-400">Lengkapi data identitas resmi.</p>
-            </div>
-
-            <div>
-              <label for="reg-name-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Nama Lengkap *</label>
-              <input id="reg-name-input" required placeholder="Nama lengkap siswa" class="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition" />
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="reg-nisn-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">NISN (10 Digit) *</label>
-                <input
-                  id="reg-nisn-input"
-                  type="text"
-                  inputmode="numeric"
-                  pattern="[0-9]*"
-                  required
-                  maxlength="10"
-                  autocomplete="off"
-                  placeholder="10 digit NISN"
-                  class="w-full text-xs font-mono font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
-                />
-              </div>
-              <div>
-                <label for="reg-birth-display" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Tanggal Lahir</label>
-                <div class="relative flex items-center">
-                  <input
-                    id="reg-birth-display"
-                    type="text"
-                    readonly
-                    placeholder="Pilih tanggal"
-                    class="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 pr-16 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition cursor-pointer"
-                  />
-                  <button
-                    type="button"
-                    id="btn-pick-birth-date"
-                    class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 font-bold text-[11px] transition-all cursor-pointer z-20"
-                  >
-                    Pilih
-                  </button>
-                  <input
-                    id="reg-birth-input"
-                    type="date"
-                    tabindex="-1"
-                    aria-label="Pilih Tanggal Lahir"
-                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label for="reg-gender-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Jenis Kelamin</label>
-              <select id="reg-gender-select" class="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
-                <option value="L">Laki-laki</option>
-                <option value="P">Perempuan</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Tahap 3: Kelas & Rombel -->
-          <div id="reg-panel-3" class="reg-step-panel space-y-3 hidden">
-            <div class="border-b border-slate-100 pb-2">
-              <h3 class="text-xs sm:text-sm font-bold text-slate-900">Rombel & Kontak</h3>
-              <p class="text-[11px] text-slate-400">Pilih kelas dan kontak wali murid.</p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="reg-class-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Rombel Kelas *</label>
-                <select id="reg-class-select" class="w-full text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
-                </select>
-              </div>
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label for="reg-phone-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600">No. WhatsApp *</label>
-                  <span id="reg-phone-counter" class="text-[10px] font-mono font-medium text-slate-400">0 / 10–13 digit</span>
-                </div>
-                <input
-                  id="reg-phone-input"
-                  type="tel"
-                  inputmode="numeric"
-                  pattern="^(08|628|\+628)[0-9]{8,11}$"
-                  required
-                  minlength="10"
-                  maxlength="15"
-                  placeholder="08xx / 628xx"
-                  class="w-full text-xs font-mono font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
-                />
-                <p id="reg-phone-feedback" class="text-[10px] text-slate-400 mt-1">Diawali 08/628 (10–13 digit).</p>
-              </div>
-            </div>
-
-            <div>
-              <label for="reg-address-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Alamat Tinggal</label>
-              <input id="reg-address-input" placeholder="Alamat domisili" class="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition" value="Padang Ratu, Lampung Tengah" />
-            </div>
-
-            <div>
-              <label for="reg-email-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Email (Opsional)</label>
-              <input id="reg-email-input" type="email" placeholder="nama.siswa@smkmaarif.sch.id" class="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition" />
-            </div>
-          </div>
-
-          <!-- Tahap 4: Pairing Kartu RFID -->
-          <div id="reg-panel-4" class="reg-step-panel space-y-3 hidden">
-            <div class="border-b border-slate-100 pb-2">
-              <h3 class="text-xs sm:text-sm font-bold text-slate-900">Kartu RFID</h3>
-              <p class="text-[11px] text-slate-400">Ketik nomor UID kartu fisik siswa.</p>
-            </div>
-
-            <!-- Virtual Card Compact Preview -->
-            <div class="rounded-xl bg-linear-to-tr from-blue-700 to-indigo-700 text-white p-3.5 shadow-sm relative overflow-hidden">
-              <div class="flex items-center justify-between text-[10px] text-blue-200 font-bold mb-2">
-                <span>KARTU SISWA</span>
-                <span class="material-symbols-outlined text-sm">contactless</span>
-              </div>
-              <p id="reg-card-uid-preview" class="font-mono text-sm font-bold tracking-widest text-white mb-2">
-                ••• ••• •••
-              </p>
-              <div class="flex items-center justify-between text-xs pt-1.5 border-t border-blue-400/25">
-                <p id="reg-card-name-preview" class="font-semibold text-white truncate max-w-45">Nama Siswa</p>
-                <span id="reg-card-class-preview" class="text-[10px] font-bold text-white bg-white/20 px-2 py-0.5 rounded">
-                  X RPL
-                </span>
-              </div>
-            </div>
-
-            <!-- RFID Input -->
-            <div class="space-y-1">
-              <label for="reg-rfid-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600">UID Kartu RFID *</label>
-              <input
-                id="reg-rfid-input"
-                type="text"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                required
-                maxlength="14"
-                placeholder="Nomor kartu RFID fisik"
-                class="w-full text-xs font-mono font-bold uppercase tracking-wider text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
-              />
-              <p class="text-[10px] text-slate-400">Nomor kartu RFID fisik siswa (scan atau ketik).</p>
-            </div>
-
-            <!-- Compact Summary Info -->
-            <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200/80 text-[11px] text-slate-600 flex items-center justify-between">
-              <div>
-                <span class="text-slate-400">Jurusan & Kelas: </span>
-                <span id="reg-summary-jurusan" class="font-bold text-slate-800">Rekayasa Perangkat Lunak (RPL)</span> • <span id="reg-summary-class" class="font-bold text-slate-800">X RPL</span>
-              </div>
-              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Siswa Aktif</span>
-            </div>
-          </div>
-
-          <!-- Alert Pesan Error di Modal -->
-          <div id="reg-alert-box" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium items-center gap-2">
-            <span class="material-symbols-outlined text-rose-600 text-sm shrink-0">error</span>
-            <span id="reg-alert-msg">Silakan lengkapi data wajib.</span>
-          </div>
-
-          <!-- Footer Buttons -->
-          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            <button type="button" id="btn-reg-prev" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer hidden">
-              Kembali
-            </button>
-            <div class="flex-1"></div>
-            <button type="button" id="btn-reg-cancel" class="px-3.5 py-2 rounded-xl text-slate-500 hover:text-slate-700 font-bold text-xs transition cursor-pointer">
-              Batal
-            </button>
-            <button type="button" id="btn-reg-next" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition cursor-pointer flex items-center gap-1">
-              <span>Lanjut</span>
-              <span class="material-symbols-outlined text-sm">arrow_forward</span>
-            </button>
-            <button type="submit" id="btn-reg-submit" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition cursor-pointer items-center gap-1">
-              <span class="material-symbols-outlined text-sm">check</span>
-              <span id="btn-reg-submit-label">Daftar Siswa</span>
-            </button>
-          </div>
-        </form>
       </div>
     </div>
 
-    <!-- Client-Side Form Logic -->
+    <!-- Client-Side Logic -->
     <script>
-      const inputName = document.getElementById('input-name') as HTMLInputElement;
-      const inputRfid = document.getElementById('input-rfid') as HTMLInputElement;
-      const alertBox = document.getElementById('login-alert-box');
-      const alertMsg = document.getElementById('login-alert-msg');
-      const submitBtn = document.getElementById('btn-submit-login') as HTMLButtonElement;
+      const inputName = document.getElementById("input-name") as HTMLInputElement | null;
+      const inputRfid = document.getElementById("input-rfid") as HTMLInputElement | null;
+      const btnClearName = document.getElementById("btn-clear-name");
+      const btnClearRfid = document.getElementById("btn-clear-rfid");
+
+      const lcdStageEl = document.getElementById("lcd-robot-stage");
+      const lcdScreenEl = document.getElementById("lcd-robot-screen");
+      const lcdEyesRigEl = lcdStageEl?.querySelector(".lcd-eyes-rig") as SVGGElement | null;
+      const lcdEyesLookEl = lcdStageEl?.querySelector(".lcd-eyes-look") as SVGGElement | null;
+      const lcdSpeechTypedEl = document.getElementById("lcd-speech-typed");
+      const lcdSpeechCaretEl = document.getElementById("lcd-speech-caret");
+      const lcdSpeechSrEl = document.getElementById("lcd-speech-sr");
+      const lcdInputPreviewEl = document.getElementById("lcd-input-preview");
+      const lcdMusicNoteEl = document.getElementById("lcd-music-note");
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      const alertBox = document.getElementById("login-alert-box");
+      const alertMsg = document.getElementById("login-alert-msg");
+      const submitBtn = document.getElementById("btn-submit-login") as HTMLButtonElement | null;
+      const form = document.getElementById("civitas-login-form") as HTMLFormElement | null;
+
+      type LcdMode =
+        | "idle"
+        | "input-name"
+        | "input-rfid"
+        | "loading"
+        | "success-smile"
+        | "success-talk"
+        | "redirecting"
+        | "awake"
+        | "shaking"
+        | "shake-after"
+        | "petting"
+        | "pet-after"
+        | "error";
+      type RandomIdlePhase =
+        | "sleep"
+        | "coffee"
+        | "eat"
+        | "yawn"
+        | "music"
+        | "idea"
+        | "cool"
+        | "shy";
+      type IdlePhase =
+        | "look"
+        | "question"
+        | "greet-smile"
+        | "greet-talk"
+        | RandomIdlePhase;
+
+      let currentLcdMode: LcdMode = "idle";
+      let lastInputMode: "input-name" | "input-rfid" = "input-name";
+      let returnModeAfterGesture: "idle" | "input-name" | "input-rfid" = "idle";
+      let idleCycleRound = 0;
+      let lastRandomIdle: RandomIdlePhase | null = null;
+      let lastLookVariant = -1;
+      let lastShakeVariant = -1;
+      let lastPetVariant = -1;
+      let idleCycleTimer: ReturnType<typeof setTimeout> | null = null;
+      let idleStepTimers: ReturnType<typeof setTimeout>[] = [];
+      let blurIdleTimer: ReturnType<typeof setTimeout> | null = null;
+      let inactivityIdleTimer: ReturnType<typeof setTimeout> | null = null;
+      let trackCenterTimer: ReturnType<typeof setTimeout> | null = null;
+      let typewriterTimer: ReturnType<typeof setTimeout> | null = null;
+      let errorRecoveryTimer: ReturnType<typeof setTimeout> | null = null;
+      let sequenceTimer: ReturnType<typeof setTimeout> | null = null;
+      let gestureStopTimer: ReturnType<typeof setTimeout> | null = null;
+
+      function formatUidPreview(raw: string): string {
+        if (!raw) return "Ketik angka UID kartu...";
+        return raw.replace(/(.{4})/g, "$1 ").trim();
+      }
+
+      function clearIdleTimers() {
+        if (idleCycleTimer) {
+          clearTimeout(idleCycleTimer);
+          idleCycleTimer = null;
+        }
+        for (const t of idleStepTimers) clearTimeout(t);
+        idleStepTimers = [];
+      }
+
+      function clearLcdTimers() {
+        clearIdleTimers();
+        const timers = [
+          blurIdleTimer,
+          inactivityIdleTimer,
+          typewriterTimer,
+          errorRecoveryTimer,
+          sequenceTimer,
+          gestureStopTimer,
+        ];
+        for (const t of timers) {
+          if (t) clearTimeout(t);
+        }
+        blurIdleTimer = null;
+        inactivityIdleTimer = null;
+        typewriterTimer = null;
+        errorRecoveryTimer = null;
+        sequenceTimer = null;
+        gestureStopTimer = null;
+      }
+
+      let isLcdOffscreen = false;
+
+      function resetLcdDragOffsets() {
+        if (!lcdStageEl) return;
+        lcdStageEl.removeAttribute("data-lcd-variant");
+        lcdStageEl.removeAttribute("data-idle-step");
+        if (lcdMusicNoteEl) lcdMusicNoteEl.textContent = "♪";
+        lcdStageEl.setAttribute("data-lcd-dragging", "false");
+        lcdEyesRigEl?.style.setProperty("--lcd-drag-x", "0px");
+        lcdEyesRigEl?.style.setProperty("--lcd-drag-y", "0px");
+        lcdEyesRigEl?.style.setProperty("--lcd-drag-rot", "0deg");
+        lcdEyesLookEl?.style.setProperty("--lcd-eye-x", "0px");
+      }
+
+      function pickDifferentIndex(len: number, lastIdx: number): number {
+        if (len <= 1) return 0;
+        let next = Math.floor(Math.random() * len);
+        if (next === lastIdx) next = (next + 1) % len;
+        return next;
+      }
+
+      function getWibHour(): number {
+        try {
+          const hStr = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Jakarta",
+            hour: "2-digit",
+            hour12: false,
+          }).format(new Date());
+          return (parseInt(hStr, 10) || 12) % 24;
+        } catch {
+          return 12;
+        }
+      }
+
+      function pickRandomIdlePhase(): RandomIdlePhase {
+        const hour = getWibHour();
+        const pool: RandomIdlePhase[] =
+          hour >= 5 && hour < 11
+            ? ["coffee", "eat", "idea", "music", "cool", "coffee", "yawn"]
+            : hour >= 19 || hour < 5
+              ? ["sleep", "yawn", "sleep", "coffee", "music", "shy", "sleep"]
+              : ["coffee", "eat", "music", "idea", "cool", "shy", "yawn", "sleep"];
+
+        const filtered = pool.filter((p) => p !== lastRandomIdle);
+        const candidates = filtered.length > 0 ? filtered : pool;
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        lastRandomIdle = chosen;
+        return chosen;
+      }
+
+      function isLockedLcdMode(): boolean {
+        return (
+          isSubmitting ||
+          currentLcdMode === "loading" ||
+          currentLcdMode === "success-smile" ||
+          currentLcdMode === "success-talk" ||
+          currentLcdMode === "redirecting"
+        );
+      }
+
+      function setLcdSpeech(
+        text: string,
+        speedMs: number = 42,
+        onComplete?: () => void,
+      ) {
+        if (typewriterTimer) {
+          clearTimeout(typewriterTimer);
+          typewriterTimer = null;
+        }
+        if (lcdSpeechSrEl) lcdSpeechSrEl.textContent = text;
+        if (!lcdSpeechTypedEl) {
+          onComplete?.();
+          return;
+        }
+
+        if (reducedMotionQuery.matches || !text) {
+          lcdSpeechTypedEl.textContent = text;
+          lcdSpeechCaretEl?.classList.add("hidden");
+          onComplete?.();
+          return;
+        }
+
+        let idx = 0;
+        lcdSpeechTypedEl.textContent = "";
+        lcdSpeechCaretEl?.classList.remove("hidden");
+
+        const typeNext = () => {
+          idx += 1;
+          lcdSpeechTypedEl.textContent = text.slice(0, idx);
+          if (idx >= text.length) {
+            lcdSpeechCaretEl?.classList.add("hidden");
+            typewriterTimer = null;
+            onComplete?.();
+            return;
+          }
+          const ch = text[idx - 1];
+          const extraPause = ch === "," || ch === "." || ch === "?" ? 95 : 0;
+          typewriterTimer = setTimeout(typeNext, speedMs + extraPause);
+        };
+
+        typewriterTimer = setTimeout(typeNext, speedMs);
+      }
+
+      type IdleStepConfig = {
+        delayMs: number;
+        step?: number;
+        text: string;
+        speedMs?: number;
+        onRun?: () => void;
+      };
+
+      const LOOK_VARIANTS = [
+        "Siap memandu masuk",
+        "Memantau lobi sekolah",
+        "Silakan tempel kartu atau isi nama",
+      ];
+
+      function scheduleIdleActivity(
+        totalMs: number,
+        steps: IdleStepConfig[],
+        resolveNext: () => IdlePhase = () => "look",
+      ) {
+        idleCycleRound += 1;
+        for (const s of steps) {
+          const run = () => {
+            if (!lcdStageEl || currentLcdMode !== "idle") return;
+            if (s.step !== undefined) {
+              lcdStageEl.setAttribute("data-idle-step", String(s.step));
+            }
+            s.onRun?.();
+            setLcdSpeech(s.text, s.speedMs ?? 46);
+          };
+          if (s.delayMs === 0) {
+            run();
+          } else {
+            idleStepTimers.push(setTimeout(run, s.delayMs));
+          }
+        }
+        idleCycleTimer = setTimeout(() => applyIdlePhase(resolveNext()), totalMs);
+      }
+
+      const IDLE_ACTIVITIES: Record<
+        Exclude<RandomIdlePhase, "sleep">,
+        { totalMs: number; steps: IdleStepConfig[]; resolveNext?: () => IdlePhase }
+      > = {
+        coffee: {
+          totalMs: 15_000,
+          steps: [
+            { delayMs: 0, step: 1, text: "Menyeduh kopi hangat dulu...", speedMs: 46 },
+            { delayMs: 4500, step: 2, text: "Slurp... nikmat, hangat banget!", speedMs: 46 },
+            { delayMs: 10_500, step: 3, text: "Seger! Siap bantu kamu masuk!", speedMs: 44 },
+          ],
+        },
+        eat: {
+          totalMs: 14_000,
+          steps: [
+            { delayMs: 0, step: 1, text: "Asyik, waktunya camilan!", speedMs: 44 },
+            { delayMs: 4000, step: 2, text: "Nyam nyam... isi energi dulu ya!", speedMs: 46 },
+            { delayMs: 10_000, step: 3, text: "Kenyang! Semangat absen lagi!", speedMs: 44 },
+          ],
+        },
+        yawn: {
+          totalMs: 12_000,
+          steps: [
+            { delayMs: 0, step: 1, text: "Hoaaam... ngantuk dikit nih.", speedMs: 52 },
+            { delayMs: 6000, step: 2, text: "Mata agak berat... masih melek kok.", speedMs: 50 },
+          ],
+          resolveNext: () => {
+            const h = getWibHour();
+            return h >= 19 || h < 5 ? "sleep" : "look";
+          },
+        },
+        music: {
+          totalMs: 16_000,
+          steps: [
+            { delayMs: 0, step: 1, text: "Dengerin musik dulu biar rileks...", speedMs: 46 },
+            {
+              delayMs: 8000,
+              step: 2,
+              text: "Iramanya asyik, siap bantu masuk!",
+              speedMs: 44,
+              onRun: () => {
+                if (lcdMusicNoteEl) lcdMusicNoteEl.textContent = "♫";
+              },
+            },
+          ],
+        },
+        idea: {
+          totalMs: 12_000,
+          steps: [
+            { delayMs: 0, step: 1, text: "Hmm... bentar, ingat sesuatu...", speedMs: 48 },
+            { delayMs: 4500, step: 2, text: "Aha! Jangan lupa tap kartu RFID ya!", speedMs: 42 },
+          ],
+        },
+        cool: {
+          totalMs: 14_000,
+          steps: [
+            { delayMs: 0, text: "Mode keren aktif...", speedMs: 46 },
+            { delayMs: 7000, text: "Semua siap, silakan masuk!", speedMs: 44 },
+          ],
+        },
+        shy: {
+          totalMs: 12_000,
+          steps: [
+            { delayMs: 0, step: 1, text: "Eh, dilihatin terus jadi malu...", speedMs: 46 },
+            { delayMs: 6000, step: 2, text: "Hehe, yuk lanjut isi absennya!", speedMs: 44 },
+          ],
+        },
+      };
+
+      function applyIdlePhase(phase: IdlePhase) {
+        if (!lcdStageEl || currentLcdMode !== "idle") return;
+        clearIdleTimers();
+        lcdStageEl.removeAttribute("data-idle-step");
+        lcdStageEl.removeAttribute("data-lcd-variant");
+        if (lcdMusicNoteEl) lcdMusicNoteEl.textContent = "♪";
+        lcdStageEl.setAttribute("data-idle-phase", phase);
+        if (document.hidden || isLcdOffscreen) {
+          syncLcdPauseState();
+          return;
+        }
+
+        if (phase === "look") {
+          const lookVar = pickDifferentIndex(LOOK_VARIANTS.length, lastLookVariant);
+          lastLookVariant = lookVar;
+          lcdStageEl.setAttribute("data-lcd-variant", String(lookVar));
+          setLcdSpeech(LOOK_VARIANTS[lookVar], 46);
+          const showGreet = idleCycleRound === 0 || idleCycleRound % 3 === 0;
+          idleCycleTimer = setTimeout(
+            () => applyIdlePhase(showGreet ? "question" : pickRandomIdlePhase()),
+            10_000,
+          );
+        } else if (phase === "question") {
+          setLcdSpeech("Ada yang mau masuk?", 48);
+          idleCycleTimer = setTimeout(() => applyIdlePhase("greet-smile"), 10_000);
+        } else if (phase === "greet-smile") {
+          setLcdSpeech("Halo...", 75);
+          idleCycleTimer = setTimeout(() => applyIdlePhase("greet-talk"), 2000);
+        } else if (phase === "greet-talk") {
+          idleCycleRound += 1;
+          setLcdSpeech("Halo, selamat datang!", 55);
+          idleCycleTimer = setTimeout(() => applyIdlePhase(pickRandomIdlePhase()), 10_000);
+        } else if (phase === "sleep") {
+          idleCycleRound += 1;
+          setLcdSpeech("Zzz... lagi istirahat sebentar.", 65);
+          idleCycleTimer = setTimeout(() => applyIdlePhase("look"), 60_000);
+        } else {
+          const cfg = IDLE_ACTIVITIES[phase];
+          scheduleIdleActivity(cfg.totalMs, cfg.steps, cfg.resolveNext);
+        }
+      }
+
+      function startIdleCycle() {
+        clearLcdTimers();
+        resetLcdDragOffsets();
+        idleCycleRound = 0;
+        currentLcdMode = "idle";
+        if (!lcdStageEl) return;
+        lcdStageEl.setAttribute("data-lcd-mode", "idle");
+        applyIdlePhase("look");
+      }
+
+      function updateEyeReadTracking(textLen: number) {
+        if (!lcdEyesLookEl) return;
+        const offsetX = textLen === 0 ? 0 : Math.max(-7, Math.min(7, (textLen - 8) * 1.1));
+        lcdEyesLookEl.style.setProperty("--lcd-eye-x", `${offsetX.toFixed(1)}px`);
+        if (trackCenterTimer) clearTimeout(trackCenterTimer);
+        trackCenterTimer = setTimeout(() => {
+          lcdEyesLookEl.style.setProperty("--lcd-eye-x", "0px");
+        }, 700);
+      }
+
+      function syncInputFrame(mode: "input-name" | "input-rfid") {
+        if (!lcdInputPreviewEl) return;
+        if (mode === "input-name") {
+          const val = inputName?.value.trim() || "";
+          const hasText = val.length > 0;
+          lcdInputPreviewEl.textContent = hasText ? val : "Ketik nama lengkap Anda...";
+          lcdInputPreviewEl.className = hasText
+            ? `block min-w-0 font-sans font-bold text-white [overflow-wrap:anywhere] line-clamp-2 leading-snug ${val.length > 22 ? "text-[11px]" : "text-xs sm:text-[13px]"}`
+            : "block font-sans font-medium text-sky-200/80 text-xs";
+          updateEyeReadTracking(val.length);
+        } else {
+          const uid = inputRfid?.value.trim() || "";
+          const hasUid = uid.length > 0;
+          lcdInputPreviewEl.textContent = formatUidPreview(uid);
+          lcdInputPreviewEl.className = hasUid
+            ? "block font-mono font-bold tracking-wider text-sky-100 text-xs sm:text-[13px] break-all"
+            : "block font-sans font-medium text-sky-200/80 text-xs";
+          updateEyeReadTracking(uid.length);
+        }
+      }
+
+      function scheduleInactivityIdle(waitMs: number = 10_000) {
+        if (inactivityIdleTimer) clearTimeout(inactivityIdleTimer);
+        inactivityIdleTimer = setTimeout(() => {
+          if (currentLcdMode === "input-name" || currentLcdMode === "input-rfid") {
+            startIdleCycle();
+          }
+        }, waitMs);
+      }
+
+      function enterInputMode(
+        mode: "input-name" | "input-rfid",
+        fromErrorRecovery: boolean = false,
+      ) {
+        if (isLockedLcdMode()) return;
+        resetLcdDragOffsets();
+        const isSwitchingMode = currentLcdMode !== mode;
+        clearIdleTimers();
+        if (blurIdleTimer) {
+          clearTimeout(blurIdleTimer);
+          blurIdleTimer = null;
+        }
+        if (errorRecoveryTimer) {
+          clearTimeout(errorRecoveryTimer);
+          errorRecoveryTimer = null;
+        }
+        if (gestureStopTimer) {
+          clearTimeout(gestureStopTimer);
+          gestureStopTimer = null;
+        }
+        if (sequenceTimer) {
+          clearTimeout(sequenceTimer);
+          sequenceTimer = null;
+        }
+
+        lastInputMode = mode;
+        currentLcdMode = mode;
+        if (!lcdStageEl) return;
+        lcdStageEl.setAttribute("data-lcd-mode", mode);
+
+        if (isSwitchingMode) {
+          if (mode === "input-name") {
+            setLcdSpeech("Masukkan nama lengkap Anda", 34);
+          } else {
+            setLcdSpeech("Masukkan 9-10 digit ID RFID", 34);
+          }
+        }
+        syncInputFrame(mode);
+        const hasInputFocus =
+          document.activeElement === inputName || document.activeElement === inputRfid;
+        scheduleInactivityIdle(fromErrorRecovery && !hasInputFocus ? 4500 : 10_000);
+      }
+
+      function enterLoadingMode() {
+        clearLcdTimers();
+        resetLcdDragOffsets();
+        currentLcdMode = "loading";
+        if (!lcdStageEl) return;
+        lcdStageEl.setAttribute("data-lcd-mode", "loading");
+        setLcdSpeech("Memverifikasi data...", 38);
+      }
+
+      function enterErrorMode(robotComment: string, alertText: string, returnTo: "input-name" | "input-rfid") {
+        clearLcdTimers();
+        resetLcdDragOffsets();
+        hideAlert();
+        lastInputMode = returnTo;
+        currentLcdMode = "error";
+        showAlert(alertText);
+        if (!lcdStageEl) return;
+        lcdStageEl.setAttribute("data-lcd-mode", "error");
+
+        setLcdSpeech(robotComment, 34, () => {
+          errorRecoveryTimer = setTimeout(() => {
+            if (currentLcdMode === "error") {
+              enterInputMode(lastInputMode, true);
+            }
+          }, 2200);
+        });
+      }
+
+      function runSuccessSequence(officialName: string, targetUrl: string) {
+        clearLcdTimers();
+        resetLcdDragOffsets();
+        currentLcdMode = "success-smile";
+        lcdStageEl?.setAttribute("data-lcd-mode", "success-smile");
+        setLcdSpeech("...", 75);
+
+        sequenceTimer = setTimeout(() => {
+          currentLcdMode = "success-talk";
+          lcdStageEl?.setAttribute("data-lcd-mode", "success-talk");
+          setLcdSpeech(`Kartu terdaftar! Selamat datang, ${officialName}.`, 42, () => {
+            sequenceTimer = setTimeout(() => {
+              currentLcdMode = "redirecting";
+              lcdStageEl?.setAttribute("data-lcd-mode", "redirecting");
+              setLcdSpeech("Memindahkan...", 35);
+              sequenceTimer = setTimeout(() => {
+                window.location.href = targetUrl;
+              }, 2000);
+            }, 850);
+          });
+        }, 520);
+      }
+
+      function scheduleBlurIdleCheck() {
+        if (blurIdleTimer) clearTimeout(blurIdleTimer);
+        blurIdleTimer = setTimeout(() => {
+          const active = document.activeElement;
+          if (
+            active === inputName ||
+            active === inputRfid ||
+            active === btnClearName ||
+            active === btnClearRfid ||
+            active === submitBtn
+          ) {
+            return;
+          }
+          if (currentLcdMode === "input-name" || currentLcdMode === "input-rfid") {
+            startIdleCycle();
+          }
+        }, 100);
+      }
+
+      function toggleClearBtn(btn: HTMLElement | null, hasValue: boolean) {
+        if (!btn) return;
+        btn.classList.toggle("hidden", !hasValue);
+        btn.classList.toggle("flex", hasValue);
+      }
+
+      inputName?.addEventListener("focus", () => enterInputMode("input-name"));
+      inputName?.addEventListener("click", () => enterInputMode("input-name"));
+      inputName?.addEventListener("blur", scheduleBlurIdleCheck);
+      inputName?.addEventListener("input", () => {
+        toggleClearBtn(btnClearName, inputName.value.length > 0);
+        if (currentLcdMode !== "input-name") {
+          enterInputMode("input-name");
+        } else {
+          syncInputFrame("input-name");
+          scheduleInactivityIdle();
+        }
+      });
+
+      btnClearName?.addEventListener("click", () => {
+        if (inputName && !isLockedLcdMode()) {
+          inputName.value = "";
+          toggleClearBtn(btnClearName, false);
+          enterInputMode("input-name");
+          inputName.focus();
+        }
+      });
+
+      inputName?.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          inputName.blur();
+          if (!isLockedLcdMode()) startIdleCycle();
+          return;
+        }
+        if (e.key === "Enter" && !inputRfid?.value.trim()) {
+          e.preventDefault();
+          inputRfid?.focus();
+        }
+      });
+
+      inputRfid?.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          inputRfid.blur();
+          if (!isLockedLcdMode()) startIdleCycle();
+        }
+      });
+
+      inputRfid?.addEventListener("focus", () => enterInputMode("input-rfid"));
+      inputRfid?.addEventListener("click", () => enterInputMode("input-rfid"));
+      inputRfid?.addEventListener("blur", scheduleBlurIdleCheck);
+      inputRfid?.addEventListener("input", () => {
+        const cleaned = inputRfid.value.replace(/[^0-9]/g, "").slice(0, 10);
+        if (inputRfid.value !== cleaned) inputRfid.value = cleaned;
+        toggleClearBtn(btnClearRfid, cleaned.length > 0);
+        if (currentLcdMode !== "input-rfid") {
+          enterInputMode("input-rfid");
+        } else {
+          syncInputFrame("input-rfid");
+          scheduleInactivityIdle();
+        }
+      });
+
+      btnClearRfid?.addEventListener("click", () => {
+        if (inputRfid && !isLockedLcdMode()) {
+          inputRfid.value = "";
+          toggleClearBtn(btnClearRfid, false);
+          enterInputMode("input-rfid");
+          inputRfid.focus();
+        }
+      });
+
+      // Gestur Sentuh Interaktif LCD (Gesek Kiri-Kanan = Kekocok, Usap Atas-Bawah = Elus)
+      if (lcdScreenEl && lcdStageEl) {
+        let isPointerDown = false;
+        let startX = 0;
+        let startY = 0;
+        let lastX = 0;
+        let lastY = 0;
+        let accumDx = 0;
+        let accumDy = 0;
+        let activeGesture: "none" | "shake" | "pet" = "none";
+        let hasFinishedGesture = false;
+        let gestureRafId: number | null = null;
+        let pendingDragX = 0;
+        let pendingDragY = 0;
+        let pendingDragRot = 0;
+
+        const recoverFromGesture = () => {
+          if (isLockedLcdMode()) return;
+          if (currentLcdMode !== "shake-after" && currentLcdMode !== "pet-after") return;
+          if (returnModeAfterGesture === "input-name" || returnModeAfterGesture === "input-rfid") {
+            enterInputMode(returnModeAfterGesture, true);
+          } else {
+            startIdleCycle();
+          }
+        };
+
+        const finishActiveGesture = () => {
+          if (gestureStopTimer) {
+            clearTimeout(gestureStopTimer);
+            gestureStopTimer = null;
+          }
+          if (gestureRafId) {
+            cancelAnimationFrame(gestureRafId);
+            gestureRafId = null;
+          }
+          resetLcdDragOffsets();
+          if (hasFinishedGesture || isLockedLcdMode()) return;
+
+          if (activeGesture === "shake" && accumDx >= 18) {
+            hasFinishedGesture = true;
+            clearLcdTimers();
+            const shakePhrases = [
+              "Aduh pusing...",
+              "Aduh pusing!",
+              "Aduh pusing nih...",
+            ];
+            lastShakeVariant = pickDifferentIndex(shakePhrases.length, lastShakeVariant);
+            currentLcdMode = "shake-after";
+            lcdStageEl.setAttribute("data-lcd-mode", "shake-after");
+            lcdStageEl.setAttribute("data-lcd-variant", String(lastShakeVariant));
+            setLcdSpeech(shakePhrases[lastShakeVariant], 36, () => {
+              sequenceTimer = setTimeout(recoverFromGesture, 1600);
+            });
+          } else if (activeGesture === "pet" && accumDy >= 14) {
+            hasFinishedGesture = true;
+            clearLcdTimers();
+            const petPhrases = [
+              "Hehe nyaman, makasih udah dielus!",
+              "Asyik, makasih! Siap bantu masuk.",
+              "Wah nyaman banget, semangat ya!",
+            ];
+            lastPetVariant = pickDifferentIndex(petPhrases.length, lastPetVariant);
+            currentLcdMode = "pet-after";
+            lcdStageEl.setAttribute("data-lcd-mode", "pet-after");
+            lcdStageEl.setAttribute("data-lcd-variant", String(lastPetVariant));
+            setLcdSpeech(petPhrases[lastPetVariant], 38, () => {
+              sequenceTimer = setTimeout(recoverFromGesture, 1500);
+            });
+          } else {
+            activeGesture = "none";
+          }
+        };
+
+        const beginActiveGesture = (gesture: "shake" | "pet") => {
+          const prevGesture = activeGesture;
+          activeGesture = gesture;
+          if (prevGesture !== gesture) {
+            clearLcdTimers();
+            lcdStageEl.setAttribute("data-lcd-dragging", "true");
+            if (gesture === "shake") {
+              currentLcdMode = "shaking";
+              lcdStageEl.setAttribute("data-lcd-mode", "shaking");
+              setLcdSpeech("Waduh, goyang!", 28);
+            } else {
+              currentLcdMode = "petting";
+              lcdStageEl.setAttribute("data-lcd-mode", "petting");
+              setLcdSpeech("Mmm... nyaman...", 34);
+            }
+          }
+        };
+
+        const flushDragFrame = () => {
+          gestureRafId = null;
+          if (!isPointerDown || hasFinishedGesture || !lcdEyesRigEl) return;
+          lcdEyesRigEl.style.setProperty("--lcd-drag-x", `${pendingDragX.toFixed(1)}px`);
+          lcdEyesRigEl.style.setProperty("--lcd-drag-y", `${pendingDragY.toFixed(1)}px`);
+          lcdEyesRigEl.style.setProperty("--lcd-drag-rot", `${pendingDragRot.toFixed(1)}deg`);
+        };
+
+        lcdScreenEl.addEventListener("pointerdown", (e: PointerEvent) => {
+          if (isLockedLcdMode()) return;
+          const wasSleeping =
+            currentLcdMode === "idle" &&
+            lcdStageEl.getAttribute("data-idle-phase") === "sleep";
+
+          isPointerDown = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          accumDx = 0;
+          accumDy = 0;
+          activeGesture = "none";
+          hasFinishedGesture = false;
+
+          if (currentLcdMode === "input-name" || currentLcdMode === "input-rfid") {
+            returnModeAfterGesture = currentLcdMode;
+          } else if (
+            currentLcdMode !== "shaking" &&
+            currentLcdMode !== "shake-after" &&
+            currentLcdMode !== "petting" &&
+            currentLcdMode !== "pet-after"
+          ) {
+            returnModeAfterGesture = "idle";
+          }
+
+          if (wasSleeping) {
+            clearLcdTimers();
+            resetLcdDragOffsets();
+            currentLcdMode = "awake";
+            lcdStageEl.setAttribute("data-lcd-mode", "awake");
+            setLcdSpeech("Eh! Sudah bangun nih, siap!", 34, () => {
+              sequenceTimer = setTimeout(() => {
+                if (currentLcdMode === "awake") startIdleCycle();
+              }, 1600);
+            });
+          }
+
+          try {
+            lcdScreenEl.setPointerCapture(e.pointerId);
+          } catch {}
+        }, { passive: true });
+
+        lcdScreenEl.addEventListener("pointermove", (e: PointerEvent) => {
+          if (!isPointerDown || hasFinishedGesture || isLockedLcdMode()) return;
+          const stepDx = e.clientX - lastX;
+          const stepDy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          const absStepX = Math.abs(stepDx);
+          const absStepY = Math.abs(stepDy);
+          accumDx += absStepX;
+          accumDy += absStepY;
+
+          if (accumDx + accumDy < 10) return;
+
+          if (activeGesture === "none") {
+            beginActiveGesture(accumDx >= accumDy ? "shake" : "pet");
+          } else if (activeGesture === "shake" && absStepY > absStepX * 1.6 && absStepY > 5) {
+            beginActiveGesture("pet");
+          } else if (activeGesture === "pet" && absStepX > absStepY * 1.6 && absStepX > 5) {
+            beginActiveGesture("shake");
+          }
+
+          if (activeGesture === "shake") {
+            pendingDragX = Math.max(-15, Math.min(15, (e.clientX - startX) * 0.42));
+            pendingDragY = Math.max(-3, Math.min(3, (e.clientY - startY) * 0.12));
+            pendingDragRot = pendingDragX * 0.65;
+          } else if (activeGesture === "pet") {
+            pendingDragX = Math.max(-5, Math.min(5, (e.clientX - startX) * 0.15));
+            pendingDragY = Math.max(-8, Math.min(8, (e.clientY - startY) * 0.35));
+            pendingDragRot = 0;
+          }
+
+          if (!gestureRafId) {
+            gestureRafId = requestAnimationFrame(flushDragFrame);
+          }
+
+          if (Math.hypot(stepDx, stepDy) >= 1.5) {
+            if (gestureStopTimer) clearTimeout(gestureStopTimer);
+            gestureStopTimer = setTimeout(() => {
+              if (isPointerDown && !hasFinishedGesture && activeGesture !== "none") {
+                finishActiveGesture();
+              }
+            }, 380);
+          }
+        }, { passive: true });
+
+        const releaseLcdPointer = (e: PointerEvent) => {
+          if (!isPointerDown) return;
+          isPointerDown = false;
+          try {
+            if (lcdScreenEl.hasPointerCapture(e.pointerId)) {
+              lcdScreenEl.releasePointerCapture(e.pointerId);
+            }
+          } catch {}
+          finishActiveGesture();
+        };
+
+        lcdScreenEl.addEventListener("pointerup", releaseLcdPointer, { passive: true });
+        lcdScreenEl.addEventListener("pointercancel", releaseLcdPointer, { passive: true });
+      }
+
+      startIdleCycle();
+
+      // Status Sesi Sekolah Real-Time (WIB)
+      function toMins(t: string): number {
+        const [h, m] = (t || "00:00").split(":").map(Number);
+        return (h || 0) * 60 + (m || 0);
+      }
+
+      let cachedSettings: Record<string, any> | null = null;
+      let cachedHolidays: any[] = [];
+      let lastScheduleFetchAt = 0;
+
+      function setBannerStatusUI(text: string, dotColorClass: string) {
+        const desktopTxt = document.getElementById("school-live-text");
+        const desktopDot = document.getElementById("school-live-dot");
+        const mobileTxt = document.getElementById("mobile-live-text");
+        const mobileDot = document.getElementById("mobile-live-dot");
+        if (desktopTxt) desktopTxt.textContent = text;
+        if (desktopDot) desktopDot.className = `w-2 h-2 rounded-full ${dotColorClass} shrink-0`;
+        if (mobileTxt) mobileTxt.textContent = text;
+        if (mobileDot) mobileDot.className = `w-1.5 h-1.5 rounded-full ${dotColorClass} shrink-0`;
+      }
+
+      function renderLiveSchoolBanner() {
+        const wibParts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Jakarta",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).formatToParts(new Date());
+        const getP = (type: string) => wibParts.find((p) => p.type === type)?.value || "00";
+        const todayStr = `${getP("year")}-${getP("month")}-${getP("day")}`;
+        const hour = (parseInt(getP("hour"), 10) || 0) % 24;
+        const minute = parseInt(getP("minute"), 10) || 0;
+        const curMin = hour * 60 + minute;
+
+        const greetEl = document.getElementById("greeting-text");
+        if (greetEl) {
+          greetEl.textContent =
+            hour < 11
+              ? "Selamat Pagi"
+              : hour < 15
+                ? "Selamat Siang"
+                : hour < 18
+                  ? "Selamat Sore"
+                  : "Selamat Malam";
+        }
+
+        const matchedHol = cachedHolidays.find(
+          (h: any) => h.isActive !== false && todayStr >= h.startDate && todayStr <= h.endDate,
+        );
+        const isSunday = new Date(`${todayStr}T12:00:00+07:00`).getDay() === 0;
+
+        if (matchedHol || isSunday) {
+          setBannerStatusUI(
+            matchedHol ? `Libur: ${matchedHol.label}` : "Hari Libur (Minggu)",
+            "bg-rose-400",
+          );
+          return;
+        }
+
+        const buka = cachedSettings?.jamBuka || "06:15";
+        const toleransi = cachedSettings?.jamToleransi || "07:40";
+        const pulang = cachedSettings?.jamPulang || "13:30";
+        const tutupPulang = cachedSettings?.jamTutupPulang || "15:00";
+
+        if (curMin < toMins(buka)) {
+          setBannerStatusUI(`Gerbang Buka ${buka} WIB`, "bg-amber-400");
+        } else if (curMin <= toMins(toleransi)) {
+          setBannerStatusUI("Presensi Masuk Dibuka", "bg-emerald-400");
+        } else if (curMin < toMins(pulang)) {
+          setBannerStatusUI("Jam KBM Berlangsung", "bg-sky-400");
+        } else if (curMin <= toMins(tutupPulang)) {
+          setBannerStatusUI("Presensi Pulang Dibuka", "bg-emerald-400");
+        } else {
+          setBannerStatusUI("Di Luar Jam Sekolah", "bg-slate-300");
+        }
+      }
+
+      async function loadLiveSchoolBanner(forceFetch: boolean = false) {
+        try {
+          const isStale = Date.now() - lastScheduleFetchAt >= 60_000;
+          if (forceFetch || !cachedSettings || isStale) {
+            const [setRes, holRes] = await Promise.all([
+              fetch("/api/settings").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+              fetch("/api/holidays?active=1").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+            ]);
+            if (setRes) cachedSettings = setRes;
+            if (Array.isArray(holRes?.holidays)) cachedHolidays = holRes.holidays;
+            if (setRes || holRes) lastScheduleFetchAt = Date.now();
+          }
+          renderLiveSchoolBanner();
+        } catch {
+          setBannerStatusUI("Portal Siap", "bg-emerald-400");
+        }
+      }
+
+      loadLiveSchoolBanner(true);
+      setInterval(() => {
+        if (!document.hidden) loadLiveSchoolBanner();
+      }, 30_000);
+      function syncLcdPauseState() {
+        if (!lcdStageEl) return;
+        const shouldPause = document.hidden || isLcdOffscreen;
+        if (shouldPause) {
+          lcdStageEl.setAttribute("data-lcd-paused", "true");
+          if (currentLcdMode === "idle") {
+            clearIdleTimers();
+            if (typewriterTimer) {
+              clearTimeout(typewriterTimer);
+              typewriterTimer = null;
+            }
+          }
+          return;
+        }
+        const wasPaused = lcdStageEl.getAttribute("data-lcd-paused") === "true";
+        lcdStageEl.removeAttribute("data-lcd-paused");
+        if (wasPaused && currentLcdMode === "idle") {
+          const resumePhase =
+            (lcdStageEl.getAttribute("data-idle-phase") as IdlePhase | null) || "look";
+          applyIdlePhase(resumePhase);
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) loadLiveSchoolBanner(true);
+        syncLcdPauseState();
+      });
+
+      if ("IntersectionObserver" in window && lcdStageEl) {
+        const lcdVisibilityObserver = new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            if (!entry) return;
+            isLcdOffscreen = !entry.isIntersecting;
+            syncLcdPauseState();
+          },
+          { threshold: 0.05 },
+        );
+        lcdVisibilityObserver.observe(lcdStageEl);
+      }
+
+      // Modal Bantuan UID Kartu RFID
+      const helpModal = document.getElementById("rfid-help-modal");
+      const btnHelpRfid = document.getElementById("btn-help-rfid");
+      const btnCloseHelp = document.getElementById("btn-close-help-modal");
+      const btnOkHelp = document.getElementById("btn-ok-help-modal");
+
+      function openHelpModal() {
+        helpModal?.classList.remove("hidden");
+        helpModal?.classList.add("flex");
+        (btnOkHelp as HTMLButtonElement | null)?.focus();
+      }
+      function closeHelpModal() {
+        helpModal?.classList.add("hidden");
+        helpModal?.classList.remove("flex");
+        btnHelpRfid?.focus();
+      }
+
+      btnHelpRfid?.addEventListener("click", openHelpModal);
+      btnCloseHelp?.addEventListener("click", closeHelpModal);
+      btnOkHelp?.addEventListener("click", closeHelpModal);
+      helpModal?.addEventListener("click", (e) => {
+        if (e.target === helpModal) closeHelpModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && helpModal && !helpModal.classList.contains("hidden")) {
+          closeHelpModal();
+        }
+      });
 
       function showAlert(msg: string) {
         if (alertBox && alertMsg) {
           alertMsg.textContent = msg;
-          alertBox.classList.remove('hidden');
-          alertBox.classList.add('flex');
+          alertBox.classList.remove("hidden");
+          alertBox.classList.add("flex");
         }
       }
 
       function hideAlert() {
         if (alertBox) {
-          alertBox.classList.add('hidden');
-          alertBox.classList.remove('flex');
+          alertBox.classList.add("hidden");
+          alertBox.classList.remove("flex");
         }
       }
 
-      // Submit Form ke Backend (Backend memverifikasi dan membaca tag 'role' di Turso)
-      const form = document.getElementById('civitas-login-form') as HTMLFormElement;
+      function setSubmitIdle() {
+        if (!submitBtn) return;
+        submitBtn.disabled = false;
+        submitBtn.className =
+          "w-full min-h-[48px] py-3 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.98] text-white font-bold text-sm shadow-md shadow-blue-700/20 transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700";
+        submitBtn.innerHTML =
+          '<span>Masuk</span><span class="material-symbols-outlined text-base">arrow_forward</span>';
+      }
+
       let isSubmitting = false;
 
       async function submitLogin(e?: Event) {
@@ -545,550 +2341,93 @@ import PwaMeta from '../components/PwaMeta.astro';
 
         hideAlert();
 
-        const name = inputName?.value.trim() || '';
-        const rfidUid = inputRfid?.value.trim().toUpperCase() || '';
+        const name = inputName?.value.trim() || "";
+        const rfidUid = inputRfid?.value.trim().toUpperCase() || "";
 
-        const isAdmin = /^(admin|administrator|piket)$/i.test(name) || /^(admin|administrator|piket)$/i.test(rfidUid);
-
-        if (!isAdmin) {
-          if (!name) {
-            showAlert('Nama Lengkap wajib diisi.');
-            inputName?.focus();
-            return;
-          }
-          if (!rfidUid) {
-            showAlert('ID Kartu RFID wajib diisi.');
-            inputRfid?.focus();
-            return;
-          }
+        if (!name) {
+          enterErrorMode(
+            "Aduh, nama lengkapnya belum diisi nih.",
+            "Nama Lengkap wajib diisi.",
+            "input-name",
+          );
+          return;
+        }
+        if (!rfidUid) {
+          enterErrorMode(
+            "Aduh, ID Kartu RFID-nya belum diisi nih.",
+            "ID Kartu RFID wajib diisi.",
+            "input-rfid",
+          );
+          return;
+        }
+        if (rfidUid.length < 9 || rfidUid.length > 10) {
+          enterErrorMode(
+            "Aduh, ID Kartu RFID harus 9-10 digit ya.",
+            "ID Kartu RFID harus terdiri dari 9–10 digit angka.",
+            "input-rfid",
+          );
+          return;
         }
 
         isSubmitting = true;
+        enterLoadingMode();
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">refresh</span><span>Memverifikasi...</span>';
+          submitBtn.className =
+            "w-full min-h-[48px] py-3 px-6 rounded-xl bg-blue-700/75 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 cursor-not-allowed";
+          submitBtn.textContent = "Memproses...";
         }
 
         try {
-          const res = await fetch('/api/auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+          const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ name, rfidUid }),
           });
 
           const data = await res.json();
 
           if (!res.ok) {
-            showAlert(data.message || 'Login gagal, periksa kembali data Anda.');
-            if (submitBtn) {
-              submitBtn.disabled = false;
-              submitBtn.innerHTML = '<span id="btn-submit-text">Masuk</span><span class="material-symbols-outlined text-sm">arrow_forward</span>';
-            }
             isSubmitting = false;
+            setSubmitIdle();
+            enterErrorMode(
+              "Aduh, salah nih! Pastikan nama atau ID-nya sesuai ya.",
+              data.message || "Login gagal, periksa kembali data Anda.",
+              lastInputMode,
+            );
             return;
           }
 
-          // Simpan sesi autentikasi civitas di localStorage, sessionStorage, dan cookie
-          localStorage.setItem('auth_civitas', JSON.stringify(data.civitas));
-          localStorage.setItem('auth_role', data.canAccessDashboard ? 'admin' : data.role);
-          sessionStorage.setItem('auth_active', 'true');
-          document.cookie = `auth_session=${encodeURIComponent(data.canAccessDashboard ? 'admin' : data.role)}; path=/; max-age=86400; SameSite=Lax`;
+          localStorage.setItem("auth_civitas", JSON.stringify(data.civitas));
+          localStorage.setItem(
+            "auth_role",
+            data.canAccessDashboard ? "admin" : data.role,
+          );
+          sessionStorage.setItem("auth_active", "true");
+          document.cookie = `auth_session=${encodeURIComponent(data.canAccessDashboard ? "admin" : data.role)}; path=/; max-age=86400; SameSite=Lax`;
 
           if (submitBtn) {
-            submitBtn.className = 'w-full py-3 px-6 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 cursor-pointer';
-            submitBtn.innerHTML = `<span class="material-symbols-outlined text-sm">check_circle</span><span>Terverifikasi sebagai ${data.roleLabel}! Mengalihkan...</span>`;
+            submitBtn.className =
+              "w-full min-h-[48px] py-3 px-6 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-not-allowed";
+            submitBtn.textContent = "Terverifikasi";
           }
 
-          setTimeout(() => {
-            window.location.href = data.redirectUrl || `/profil-siswa?id=${data.civitas.id}&auth=true`;
-          }, 400);
+          const officialName = (data?.civitas?.name || name || "Civitas").trim();
+          const targetUrl =
+            data.redirectUrl || `/profil-siswa?id=${data.civitas.id}&auth=true`;
+          runSuccessSequence(officialName, targetUrl);
         } catch (err: any) {
-          showAlert('Koneksi server gagal: ' + err.message);
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = '<span id="btn-submit-text">Masuk</span><span class="material-symbols-outlined text-sm">arrow_forward</span>';
-          }
           isSubmitting = false;
+          setSubmitIdle();
+          enterErrorMode(
+            "Koneksi gagal nih, coba periksa jaringan ya.",
+            "Koneksi server gagal: " + (err?.message || "Periksa jaringan Anda."),
+            lastInputMode,
+          );
         }
       }
 
-      form?.addEventListener('submit', submitLogin);
-      submitBtn?.addEventListener('click', (e) => {
-        // Trigger submit jika browser tidak otomatis memicu form submit
-        if (!isSubmitting) submitLogin(e);
-      });
-
-      // Bypass Login (Masuk sebagai Admin Sekolah untuk Tahap Dev)
-      function bypassToAdmin() {
-        localStorage.setItem('auth_role', 'admin');
-        localStorage.setItem('auth_civitas', JSON.stringify({ id: 'ADM-001', name: 'Admin Piket (Dev)', role: 'admin' }));
-        sessionStorage.setItem('bypass_login', 'true');
-        sessionStorage.setItem('auth_active', 'true');
-        document.cookie = 'auth_session=admin; path=/; max-age=86400; SameSite=Lax';
-        window.location.href = '/';
-      }
-
-      document.getElementById('btn-dev-bypass')?.addEventListener('click', bypassToAdmin);
-      document.getElementById('btn-dev-bypass-pill')?.addEventListener('click', bypassToAdmin);
-
-      // ==========================================
-      // LOGIKA MODAL PENDAFTARAN SISWA MANDIRI
-      // ==========================================
-      const regModal = document.getElementById('register-modal');
-      const btnOpenRegModal = document.getElementById('btn-open-register-modal') as HTMLButtonElement;
-      const btnCloseRegModal = document.getElementById('btn-close-register-modal') as HTMLButtonElement;
-      const btnCancelReg = document.getElementById('btn-reg-cancel') as HTMLButtonElement;
-      const btnRegPrev = document.getElementById('btn-reg-prev') as HTMLButtonElement;
-      const btnRegNext = document.getElementById('btn-reg-next') as HTMLButtonElement;
-      const btnRegSubmit = document.getElementById('btn-reg-submit') as HTMLButtonElement;
-      const btnRegSubmitLabel = document.getElementById('btn-reg-submit-label');
-      const regAlertBox = document.getElementById('reg-alert-box');
-      const regAlertMsg = document.getElementById('reg-alert-msg');
-      const regProgressBar = document.getElementById('reg-stepper-progress-line');
-
-      const cardJurusanRpl = document.getElementById('card-jurusan-rpl');
-      const cardJurusanAkl = document.getElementById('card-jurusan-akl');
-      const radioJurusanRpl = document.getElementById('radio-jurusan-rpl');
-      const radioJurusanAkl = document.getElementById('radio-jurusan-akl');
-
-      const regNameInput = document.getElementById('reg-name-input') as HTMLInputElement;
-      const regNisnInput = document.getElementById('reg-nisn-input') as HTMLInputElement;
-      const regBirthInput = document.getElementById('reg-birth-input') as HTMLInputElement;
-      const regBirthDisplay = document.getElementById('reg-birth-display') as HTMLInputElement;
-      const regGenderSelect = document.getElementById('reg-gender-select') as HTMLSelectElement;
-      const regClassSelect = document.getElementById('reg-class-select') as HTMLSelectElement;
-      const regPhoneInput = document.getElementById('reg-phone-input') as HTMLInputElement;
-      const regAddressInput = document.getElementById('reg-address-input') as HTMLInputElement;
-      const regEmailInput = document.getElementById('reg-email-input') as HTMLInputElement;
-      const regRfidInput = document.getElementById('reg-rfid-input') as HTMLInputElement;
-
-      const regPhoneCounter = document.getElementById('reg-phone-counter');
-      const regPhoneFeedback = document.getElementById('reg-phone-feedback');
-
-      function validateWhatsApp(phone: string): { valid: boolean; message: string } {
-        const cleaned = phone.replace(/[\s\-\.]/g, '');
-        if (!cleaned) {
-          return { valid: false, message: 'Nomor WhatsApp wajib diisi.' };
-        }
-        if (!/^\+?[0-9]+$/.test(cleaned)) {
-          return { valid: false, message: 'Nomor WhatsApp hanya boleh berisi angka.' };
-        }
-        if (cleaned.startsWith('08')) {
-          if (cleaned.length < 10) {
-            return { valid: false, message: `Nomor WhatsApp kurang (${cleaned.length} digit). Wajib minimal 10 digit (contoh: 0812345678).` };
-          }
-          if (cleaned.length > 13) {
-            return { valid: false, message: `Nomor WhatsApp berlebih (${cleaned.length} digit). Maksimal 13 digit (contoh: 082177889900).` };
-          }
-          return { valid: true, message: `Nomor WhatsApp valid (${cleaned.length} digit).` };
-        } else if (cleaned.startsWith('628')) {
-          if (cleaned.length < 11) {
-            return { valid: false, message: `Nomor WhatsApp format 628 kurang (${cleaned.length} digit). Minimal 11 digit.` };
-          }
-          if (cleaned.length > 14) {
-            return { valid: false, message: `Nomor WhatsApp format 628 berlebih (${cleaned.length} digit). Maksimal 14 digit.` };
-          }
-          return { valid: true, message: `Nomor WhatsApp valid (${cleaned.length} digit).` };
-        } else if (cleaned.startsWith('+628')) {
-          if (cleaned.length < 12) {
-            return { valid: false, message: `Nomor WhatsApp format +628 kurang (${cleaned.length - 1} digit). Minimal 11 digit.` };
-          }
-          if (cleaned.length > 15) {
-            return { valid: false, message: `Nomor WhatsApp format +628 berlebih (${cleaned.length - 1} digit). Maksimal 14 digit.` };
-          }
-          return { valid: true, message: `Nomor WhatsApp valid (${cleaned.length - 1} digit).` };
-        } else {
-          return { valid: false, message: 'Nomor WhatsApp harus diawali 08 atau 628 (contoh: 082177889900).' };
-        }
-      }
-
-      regPhoneInput?.addEventListener('input', () => {
-        const val = regPhoneInput.value.trim();
-        const digitsOnly = val.replace(/[^0-9]/g, '');
-        const res = validateWhatsApp(val);
-
-        if (regPhoneCounter) {
-          regPhoneCounter.textContent = `${digitsOnly.length} / 10–13 digit`;
-          if (res.valid) {
-            regPhoneCounter.className = 'text-[10px] font-mono font-bold text-emerald-600';
-          } else if (digitsOnly.length === 0) {
-            regPhoneCounter.className = 'text-[10px] font-mono font-bold text-slate-400';
-          } else {
-            regPhoneCounter.className = 'text-[10px] font-mono font-bold text-rose-500';
-          }
-        }
-
-        if (regPhoneFeedback) {
-          if (!val) {
-            regPhoneFeedback.textContent = 'Wajib diawali 08 atau 628 (panjang 10–13 digit).';
-            regPhoneFeedback.className = 'text-[10px] text-slate-500 mt-1';
-          } else if (res.valid) {
-            regPhoneFeedback.textContent = `✓ ${res.message}`;
-            regPhoneFeedback.className = 'text-[10px] text-emerald-600 font-bold mt-1';
-          } else {
-            regPhoneFeedback.textContent = `⚠ ${res.message}`;
-            regPhoneFeedback.className = 'text-[10px] text-rose-600 font-medium mt-1';
-          }
-        }
-      });
-
-      const regCardUidPreview = document.getElementById('reg-card-uid-preview');
-      const regCardNamePreview = document.getElementById('reg-card-name-preview');
-      const regCardClassPreview = document.getElementById('reg-card-class-preview');
-      const regSummaryJurusan = document.getElementById('reg-summary-jurusan');
-      const regSummaryClass = document.getElementById('reg-summary-class');
-
-      let currentRegStep = 1;
-      let selectedJurusan: 'rpl' | 'akl' = 'rpl';
-
-      const rplClasses = ['X RPL', 'XI RPL', 'XII RPL'];
-      const aklClasses = ['X AKL', 'XI AKL', 'XII AKL'];
-
-      function populateClasses(jurusan: 'rpl' | 'akl') {
-        if (!regClassSelect) return;
-        const list = jurusan === 'rpl' ? rplClasses : aklClasses;
-        regClassSelect.innerHTML = list.map((c) => `<option value="${c}">${c}</option>`).join('');
-      }
-
-      function selectJurusan(jurusan: 'rpl' | 'akl') {
-        selectedJurusan = jurusan;
-        if (jurusan === 'rpl') {
-          cardJurusanRpl?.classList.add('border-2', 'border-blue-600', 'bg-blue-50/60', 'shadow-sm');
-          cardJurusanRpl?.classList.remove('border-slate-200', 'bg-white');
-          radioJurusanRpl?.classList.add('border-blue-600', 'bg-blue-600', 'text-white');
-          radioJurusanRpl?.classList.remove('border-slate-300', 'bg-white', 'text-transparent');
-
-          cardJurusanAkl?.classList.remove('border-2', 'border-blue-600', 'border-emerald-600', 'bg-blue-50/60', 'bg-emerald-50/60', 'shadow-sm');
-          cardJurusanAkl?.classList.add('border', 'border-slate-200', 'bg-white');
-          radioJurusanAkl?.classList.remove('border-emerald-600', 'bg-emerald-600', 'text-white');
-          radioJurusanAkl?.classList.add('border-slate-300', 'bg-white', 'text-transparent');
-
-          if (regSummaryJurusan) regSummaryJurusan.textContent = 'Rekayasa Perangkat Lunak (RPL)';
-        } else {
-          cardJurusanAkl?.classList.add('border-2', 'border-emerald-600', 'bg-emerald-50/60', 'shadow-sm');
-          cardJurusanAkl?.classList.remove('border-slate-200', 'bg-white');
-          radioJurusanAkl?.classList.add('border-emerald-600', 'bg-emerald-600', 'text-white');
-          radioJurusanAkl?.classList.remove('border-slate-300', 'bg-white', 'text-transparent');
-
-          cardJurusanRpl?.classList.remove('border-2', 'border-blue-600', 'bg-blue-50/60', 'shadow-sm');
-          cardJurusanRpl?.classList.add('border', 'border-slate-200', 'bg-white');
-          radioJurusanRpl?.classList.remove('border-blue-600', 'bg-blue-600', 'text-white');
-          radioJurusanRpl?.classList.add('border-slate-300', 'bg-white', 'text-transparent');
-
-          if (regSummaryJurusan) regSummaryJurusan.textContent = 'Akuntansi & Keuangan Lembaga (AKL)';
-        }
-        populateClasses(jurusan);
-      }
-
-      cardJurusanRpl?.addEventListener('click', () => selectJurusan('rpl'));
-      cardJurusanAkl?.addEventListener('click', () => selectJurusan('akl'));
-
-      function showRegAlert(msg: string) {
-        if (regAlertBox && regAlertMsg) {
-          regAlertMsg.textContent = msg;
-          regAlertBox.classList.remove('hidden');
-          regAlertBox.classList.add('flex');
-        }
-      }
-
-      function hideRegAlert() {
-        if (regAlertBox) {
-          regAlertBox.classList.add('hidden');
-          regAlertBox.classList.remove('flex');
-        }
-      }
-
-      function setRegStep(step: number) {
-        currentRegStep = step;
-        hideRegAlert();
-
-        // Update progress bar
-        const progressPercent = ((step - 1) / 3) * 100;
-        if (regProgressBar) regProgressBar.style.width = `${progressPercent}%`;
-
-        for (let i = 1; i <= 4; i++) {
-          const badge = document.getElementById(`reg-step-badge-${i}`);
-          const label = document.getElementById(`reg-step-label-${i}`);
-          const panel = document.getElementById(`reg-panel-${i}`);
-
-          if (i < step) {
-            badge?.classList.add('bg-emerald-600', 'text-white');
-            badge?.classList.remove('bg-blue-600', 'bg-slate-100', 'text-slate-400');
-            if (badge) badge.textContent = '✓';
-            label?.classList.add('text-emerald-700', 'font-bold');
-            label?.classList.remove('text-blue-700', 'text-slate-400');
-            panel?.classList.add('hidden');
-          } else if (i === step) {
-            badge?.classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/30');
-            badge?.classList.remove('bg-emerald-600', 'bg-slate-100', 'text-slate-400');
-            if (badge) badge.textContent = String(i);
-            label?.classList.add('text-blue-700', 'font-bold');
-            label?.classList.remove('text-emerald-700', 'text-slate-400');
-            panel?.classList.remove('hidden');
-          } else {
-            badge?.classList.add('bg-slate-100', 'text-slate-400');
-            badge?.classList.remove('bg-blue-600', 'bg-emerald-600', 'text-white', 'shadow-md');
-            if (badge) badge.textContent = String(i);
-            label?.classList.add('text-slate-400', 'font-semibold');
-            label?.classList.remove('text-blue-700', 'text-emerald-700', 'font-bold');
-            panel?.classList.add('hidden');
-          }
-        }
-
-        if (btnRegPrev) btnRegPrev.classList.toggle('hidden', step === 1);
-
-        if (btnRegNext && btnRegSubmit) {
-          if (step === 4) {
-            btnRegNext.classList.add('hidden');
-            btnRegNext.classList.remove('flex');
-            btnRegSubmit.classList.remove('hidden');
-            btnRegSubmit.classList.add('flex');
-            const nameVal = regNameInput?.value.trim() || 'Nama Lengkap Siswa';
-            const classVal = regClassSelect?.value || (selectedJurusan === 'rpl' ? 'X RPL' : 'X AKL');
-            const rfidVal = regRfidInput?.value.trim().toUpperCase() || '';
-            if (regCardNamePreview) regCardNamePreview.textContent = nameVal;
-            if (regCardClassPreview) regCardClassPreview.textContent = classVal;
-            if (regCardUidPreview) regCardUidPreview.textContent = formatRfidPreview(rfidVal);
-            if (regSummaryClass) regSummaryClass.textContent = classVal;
-          } else {
-            btnRegNext.classList.remove('hidden');
-            btnRegNext.classList.add('flex');
-            btnRegSubmit.classList.add('hidden');
-            btnRegSubmit.classList.remove('flex');
-            btnRegNext.innerHTML = '<span>Lanjut</span><span class="material-symbols-outlined text-sm">arrow_forward</span>';
-          }
-        }
-      }
-
-      btnRegNext?.addEventListener('click', () => {
-        hideRegAlert();
-        if (currentRegStep === 1) {
-          setRegStep(2);
-        } else if (currentRegStep === 2) {
-          const name = regNameInput?.value.trim();
-          const nisn = regNisnInput?.value.trim();
-          if (!name) {
-            showRegAlert('Nama lengkap wajib diisi.');
-            regNameInput?.focus();
-            return;
-          }
-          if (!nisn || !/^[0-9]{5,10}$/.test(nisn)) {
-            showRegAlert('NISN harus 5–10 digit angka.');
-            regNisnInput?.focus();
-            return;
-          }
-          setRegStep(3);
-        } else if (currentRegStep === 3) {
-          const phone = regPhoneInput?.value.trim() || '';
-          const phoneCheck = validateWhatsApp(phone);
-          if (!phoneCheck.valid) {
-            showRegAlert(phoneCheck.message);
-            regPhoneInput?.focus();
-            return;
-          }
-          setRegStep(4);
-        }
-      });
-
-      btnRegPrev?.addEventListener('click', () => {
-        if (currentRegStep > 1) {
-          setRegStep(currentRegStep - 1);
-        }
-      });
-
-      regNisnInput?.addEventListener('input', () => {
-        const cleaned = regNisnInput.value.replace(/[^0-9]/g, '');
-        if (regNisnInput.value !== cleaned) regNisnInput.value = cleaned;
-      });
-
-      function formatRfidPreview(val: string): string {
-        if (!val) return '••• ••• •••';
-        if (val.length <= 9) {
-          return val.match(/.{1,3}/g)?.join(' ') || val;
-        }
-        return val.match(/.{1,4}/g)?.join(' ') || val;
-      }
-
-      regRfidInput?.addEventListener('input', () => {
-        const cleaned = regRfidInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-        if (regRfidInput.value !== cleaned) regRfidInput.value = cleaned;
-        if (regCardUidPreview) {
-          regCardUidPreview.textContent = formatRfidPreview(cleaned);
-        }
-      });
-
-      // Buka & Tutup Modal
-      function openRegModal() {
-        currentRegStep = 1;
-        selectJurusan('rpl');
-        setRegStep(1);
-        hideRegAlert();
-        if (regBirthInput) regBirthInput.value = '';
-        if (regBirthDisplay) regBirthDisplay.value = '';
-        regModal?.classList.remove('hidden');
-        regModal?.classList.add('flex');
-      }
-
-      function closeRegModal() {
-        regModal?.classList.add('hidden');
-        regModal?.classList.remove('flex');
-      }
-
-      btnOpenRegModal?.addEventListener('click', openRegModal);
-      btnCloseRegModal?.addEventListener('click', closeRegModal);
-      btnCancelReg?.addEventListener('click', closeRegModal);
-
-      function formatIndonesianDate(isoStr: string): string {
-        if (!isoStr) return '';
-        if (isoStr.includes(' ')) return isoStr;
-        const parts = isoStr.split('-');
-        if (parts.length === 3) {
-          const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-          const idx = parseInt(parts[1], 10) - 1;
-          const day = parseInt(parts[2], 10);
-          if (months[idx]) return `${day} ${months[idx]} ${parts[0]}`;
-        }
-        return isoStr;
-      }
-
-      const updateBirthDisplay = () => {
-        if (regBirthDisplay && regBirthInput?.value) {
-          regBirthDisplay.value = formatIndonesianDate(regBirthInput.value);
-        }
-      };
-
-      regBirthInput?.addEventListener('change', updateBirthDisplay);
-      regBirthInput?.addEventListener('input', updateBirthDisplay);
-
-      const openCalendarPicker = () => {
-        try {
-          if (typeof (regBirthInput as any).showPicker === 'function') {
-            (regBirthInput as any).showPicker();
-          }
-        } catch (_) {}
-      };
-
-      regBirthInput?.addEventListener('click', openCalendarPicker);
-      regBirthInput?.addEventListener('pointerdown', openCalendarPicker);
-
-      const btnPickBirthDate = document.getElementById('btn-pick-birth-date') as HTMLButtonElement;
-      btnPickBirthDate?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openCalendarPicker();
-      });
-      btnPickBirthDate?.addEventListener('pointerdown', (e) => {
-        e.stopPropagation();
-        openCalendarPicker();
-      });
-
-      // Form Submit: Register Student
-      const regForm = document.getElementById('register-student-form');
-      regForm?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        hideRegAlert();
-
-        const name = regNameInput?.value.trim();
-        const identifier = regNisnInput?.value.trim();
-
-        if (!name) {
-          showRegAlert('Nama lengkap wajib diisi.');
-          setRegStep(2);
-          regNameInput?.focus();
-          return;
-        }
-
-        if (!identifier || !/^[0-9]{5,10}$/.test(identifier)) {
-          showRegAlert('NISN harus 5–10 digit angka.');
-          setRegStep(2);
-          regNisnInput?.focus();
-          return;
-        }
-
-        const birthDateRaw = regBirthInput?.value.trim() || '';
-        const birthDate = formatIndonesianDate(birthDateRaw) || '12 Mei 2007';
-        const gender = regGenderSelect?.value || 'L';
-        const className = regClassSelect?.value || (selectedJurusan === 'rpl' ? 'X RPL' : 'X AKL');
-        const phone = regPhoneInput?.value.trim() || '';
-        const phoneCheck = validateWhatsApp(phone);
-        if (!phoneCheck.valid) {
-          showRegAlert(phoneCheck.message);
-          setRegStep(3);
-          regPhoneInput?.focus();
-          return;
-        }
-
-        const address = regAddressInput?.value.trim() || 'Padang Ratu, Lampung Tengah';
-        const email = regEmailInput?.value.trim() || `${name.toLowerCase().replace(/[^a-z0-9]/g, '.')}@smkmaarif.sch.id`;
-        const rfidUid = regRfidInput?.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-
-        if (!rfidUid || rfidUid.length < 6 || rfidUid.length > 14) {
-          showRegAlert('UID Kartu RFID harus 6–14 digit angka.');
-          regRfidInput?.focus();
-          return;
-        }
-
-        if (btnRegSubmit && btnRegSubmitLabel) {
-          btnRegSubmit.disabled = true;
-          btnRegSubmitLabel.textContent = 'Mendaftarkan...';
-        }
-
-        try {
-          const res = await fetch('/api/students', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name,
-              identifier,
-              role: 'siswa',
-              category: selectedJurusan,
-              className,
-              address,
-              phone,
-              email,
-              birthDate,
-              gender,
-              rfidUid,
-            }),
-          });
-
-          const data = await res.json();
-          if (!res.ok) {
-            showRegAlert(data.message || 'Pendaftaran gagal, periksa kembali data Anda.');
-            if (btnRegSubmit && btnRegSubmitLabel) {
-              btnRegSubmit.disabled = false;
-              btnRegSubmitLabel.textContent = 'Daftar Siswa';
-            }
-            return;
-          }
-
-          const newStudent = data.data;
-
-          // Simpan sesi autentikasi civitas
-          localStorage.setItem('auth_civitas', JSON.stringify(newStudent));
-          localStorage.setItem('auth_role', 'siswa');
-          sessionStorage.setItem('auth_active', 'true');
-          document.cookie = 'auth_session=siswa; path=/; max-age=86400; SameSite=Lax';
-
-          if (btnRegSubmit && btnRegSubmitLabel) {
-            btnRegSubmit.className = 'px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 cursor-pointer';
-            btnRegSubmit.innerHTML = '<span class="material-symbols-outlined text-sm">check_circle</span><span>Pendaftaran Berhasil!</span>';
-          }
-
-          setTimeout(() => {
-            window.location.href = `/profil-siswa?id=${newStudent.id}&auth=true`;
-          }, 800);
-        } catch (err: any) {
-          showRegAlert('Koneksi server gagal: ' + err.message);
-          if (btnRegSubmit && btnRegSubmitLabel) {
-            btnRegSubmit.disabled = false;
-            btnRegSubmitLabel.textContent = 'Daftar Siswa';
-          }
-        }
-      });
-    </script>
-    <script>
-      const el = document.querySelector('[data-reveal]');
-      if (el) { requestAnimationFrame(() => el.classList.add('revealed')); }
+      form?.addEventListener("submit", submitLogin);
     </script>
   </body>
 </html>

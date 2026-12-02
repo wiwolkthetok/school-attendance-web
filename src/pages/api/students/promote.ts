@@ -1,15 +1,14 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
+import { getVerifiedSession } from '../../../utils/authSession';
 import { turso, initDatabase } from '../../../utils/tursoClient';
 import { getStudents, invalidateStudentsCache } from '../../../utils/attendanceStorage';
-import { resetStudentPoints } from '../../../utils/pointsStorage';
 import { attendanceEmitter } from '../../../utils/attendanceEvents';
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, cookies }) => {
   try {
-    const cookieHeader = request.headers.get('cookie') || '';
-    const hasAdminSession = cookieHeader.includes('auth_session=admin');
-    if (!hasAdminSession && !request.headers.get('x-dev-bypass')) {
+    const session = getVerifiedSession(request, cookies);
+    if (!session?.isAdmin) {
       return new Response(
         JSON.stringify({
           status: 'error',
@@ -53,16 +52,17 @@ export const POST: APIRoute = async ({ request }) => {
           : undefined;
 
     let updatedCount = 0;
+    const statements: Array<{ sql: string; args: (string | number)[] }> = [];
     for (const sid of studentIds) {
       if (!validStudentIds.has(sid)) continue;
 
       if (targetCategory) {
-        await turso.execute({
+        statements.push({
           sql: 'UPDATE students SET class_name = ?, category = ? WHERE id = ?;',
           args: [targetClass, targetCategory, sid],
         });
       } else {
-        await turso.execute({
+        statements.push({
           sql: 'UPDATE students SET class_name = ? WHERE id = ?;',
           args: [targetClass, sid],
         });
@@ -70,9 +70,24 @@ export const POST: APIRoute = async ({ request }) => {
 
       if (resetPoints) {
         const studentObj = allStudents.find((s) => s.id === sid);
-        await resetStudentPoints(sid, studentObj?.rfidUid);
+        const rfid = (studentObj?.rfidUid || '').trim();
+        if (rfid) {
+          statements.push({
+            sql: 'DELETE FROM point_deductions WHERE UPPER(student_id) = UPPER(?) OR UPPER(rfid_uid) = UPPER(?);',
+            args: [sid, rfid],
+          });
+        } else {
+          statements.push({
+            sql: 'DELETE FROM point_deductions WHERE UPPER(student_id) = UPPER(?);',
+            args: [sid],
+          });
+        }
       }
       updatedCount++;
+    }
+
+    if (statements.length > 0) {
+      await turso.batch(statements, 'write');
     }
 
     invalidateStudentsCache();

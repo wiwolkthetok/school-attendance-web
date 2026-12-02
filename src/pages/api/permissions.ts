@@ -1,26 +1,141 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
-import { getPermissions, savePermission, updatePermissionStatus, updatePermission, deletePermission, clearPermissions, cleanupPermissionsTotal } from '../../utils/permissionStorage';
+import { getVerifiedSession, jsonAuthError } from '../../utils/authSession';
+import { getPermissions, savePermission, updatePermissionStatus, updatePermission, deletePermission, clearPermissions, cleanupPermissionsTotal, type Permission } from '../../utils/permissionStorage';
 import { attendanceEmitter } from '../../utils/attendanceEvents';
-import { getStudents, getLogs, saveLog } from '../../utils/attendanceStorage';
+import { getStudents, getLogs, saveLog, invalidateLogsCache } from '../../utils/attendanceStorage';
+import { getSettings, getAlpaTriggerTime } from '../../utils/settingsStorage';
+import { getHolidays, isHolidayDate, eachDateInRange } from '../../utils/holidayStorage';
+import { applyAlpaPointDeductionOnce, removeAttendanceDeductionsForDates } from '../../utils/pointsStorage';
 import { turso } from '../../utils/tursoClient';
 
-export const GET: APIRoute = async () => {
+const PERMISSION_CATEGORY_LABELS: Record<string, string> = {
+  sakit: 'Sakit',
+  dispensasi: 'Dispensasi',
+  keluarga: 'Urusan Keluarga',
+};
+
+async function syncApprovedPermissionEffects(updated: Permission, todayWib: string): Promise<void> {
+  try {
+    const [students, allHolidays] = await Promise.all([
+      getStudents(),
+      getHolidays(true),
+    ]);
+    const std = students.find((s) => s.id === updated.studentId || (s.name && updated.name && s.name.toLowerCase() === updated.name.toLowerCase()));
+    const studentUid = std?.rfidUid || updated.studentId;
+    const studentRole: 'siswa' | 'guru' = std?.role === 'guru' ? 'guru' : 'siswa';
+
+    for (const curDateStr of eachDateInRange(updated.startDate, updated.endDate)) {
+      const permLogId = `ATT-IZIN-${updated.id}-${curDateStr}`;
+      await removeAttendanceDeductionsForDates(updated.studentId, studentUid, [curDateStr]);
+
+      const holCheck = await isHolidayDate(curDateStr, allHolidays);
+      if (holCheck.isHoliday) continue;
+
+      if (curDateStr < todayWib) {
+        await turso.execute({
+          sql: `DELETE FROM attendance_history
+                WHERE date = ? AND (rfid_uid = ? OR name = ?) AND (status = 'Alpa' OR status = 'Bolos');`,
+          args: [curDateStr, studentUid, updated.name],
+        });
+        await turso.execute({
+          sql: `
+            INSERT OR REPLACE INTO attendance_history (id, rfid_uid, name, class_name, role, date, time, type, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+          `,
+          args: [permLogId, studentUid, updated.name, updated.className, studentRole, curDateStr, '07:00:00', 'masuk', 'Izin'],
+        });
+      } else if (curDateStr === todayWib) {
+        await turso.execute({
+          sql: `DELETE FROM attendance_logs
+                WHERE date = ? AND (UPPER(rfid_uid) = UPPER(?) OR LOWER(name) = LOWER(?)) AND (status = 'Alpa' OR status = 'Bolos');`,
+          args: [todayWib, studentUid, updated.name],
+        });
+        invalidateLogsCache();
+
+        const currentLogs = await getLogs(true);
+        const alreadyLogged = currentLogs.some(
+          (l) => l.date === todayWib && (l.rfidUid === studentUid || l.name === updated.name) && l.status !== 'Alpa' && l.status !== 'Bolos',
+        );
+
+        if (!alreadyLogged) {
+          await saveLog({
+            id: permLogId,
+            rfidUid: studentUid,
+            name: updated.name,
+            className: updated.className,
+            role: studentRole,
+            date: todayWib,
+            time: new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' }),
+            type: 'masuk',
+            status: 'Izin',
+          });
+        }
+      }
+    }
+
+    if ((updated.endDate || updated.startDate) < todayWib) {
+      await updatePermissionStatus(updated.id, 'Selesai');
+      updated.status = 'Selesai';
+    }
+  } catch (e) {
+    console.error('Gagal sync izin disetujui ke database presensi:', e);
+  }
+}
+
+export const GET: APIRoute = async ({ request, cookies }) => {
+  const session = getVerifiedSession(request, cookies);
+  if (!session) {
+    return jsonAuthError('Sesi login diperlukan untuk mengakses data izin.', 401);
+  }
   const permissions = await getPermissions();
-  return new Response(JSON.stringify(permissions), {
+  let visiblePermissions = permissions;
+  if (!session.isStaff) {
+    const students = await getStudents();
+    const me = students.find((s) => s.id === session.id);
+    const myNameLower = (me?.name || '').trim().toLowerCase();
+    visiblePermissions = permissions.filter(
+      (p) =>
+        p.studentId === session.id ||
+        (myNameLower !== '' && p.name.trim().toLowerCase() === myNameLower)
+    );
+  }
+  return new Response(JSON.stringify(visiblePermissions), {
     headers: {
       'Content-Type': 'application/json',
-      'Cache-Control': 'public, s-maxage=5, stale-while-revalidate=30',
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
     },
   });
 };
 
-export const DELETE: APIRoute = async ({ request }) => {
+export const DELETE: APIRoute = async ({ request, cookies }) => {
+  const session = getVerifiedSession(request, cookies);
+  if (!session) {
+    return jsonAuthError('Sesi login diperlukan untuk membatalkan atau menghapus permohonan izin.', 401);
+  }
+  const isStaff = Boolean(session.isStaff);
+
   const url = new URL(request.url);
   const id = url.searchParams.get('id');
   const clearAll = url.searchParams.get('all') === 'true';
 
   if (id) {
+    const existing = (await getPermissions(true)).find((p) => p.id === id);
+    if (!existing) {
+      return new Response(JSON.stringify({ status: 'error', message: 'Data permohonan izin tidak ditemukan' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (!isStaff) {
+      if (existing.studentId !== session.id) {
+        return jsonAuthError('Akses Ditolak: Anda hanya berhak membatalkan permohonan izin milik sendiri.', 403);
+      }
+      if (existing.status !== 'Menunggu') {
+        return jsonAuthError('Permohonan izin yang sudah diproses tidak dapat dibatalkan.', 403);
+      }
+    }
+
     const success = await deletePermission(id);
     if (!success) {
       return new Response(JSON.stringify({ status: 'error', message: 'Data permohonan izin tidak ditemukan' }), {
@@ -39,6 +154,7 @@ export const DELETE: APIRoute = async ({ request }) => {
         sql: `DELETE FROM attendance_history WHERE id LIKE ?;`,
         args: [permLogPrefix],
       });
+      invalidateLogsCache();
     } catch {}
     attendanceEmitter.emit('attendance', { type: 'permission_updated' });
     return new Response(JSON.stringify({ status: 'success', message: 'Permohonan izin berhasil dibatalkan/dihapus' }), {
@@ -47,6 +163,9 @@ export const DELETE: APIRoute = async ({ request }) => {
   }
 
   if (clearAll) {
+    if (!isStaff) {
+      return jsonAuthError('Akses Ditolak: Hanya Guru atau Admin yang berhak mengosongkan seluruh data izin.', 403);
+    }
     await clearPermissions();
     attendanceEmitter.emit('attendance', { type: 'permissions_cleared' });
     return new Response(JSON.stringify({ status: 'success', message: 'Seluruh data izin berhasil dikosongkan.' }), {
@@ -60,12 +179,20 @@ export const DELETE: APIRoute = async ({ request }) => {
   });
 };
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, cookies }) => {
   try {
     const body = await request.json().catch(() => ({}));
+    const session = getVerifiedSession(request, cookies);
+    const isStaff = Boolean(session?.isStaff);
 
     // Aksi 0: Pembersihan Total Terfilter (Hapus Ditolak, Kadaluarsa, dan Arsip Selesai)
     if (body.action === 'cleanup') {
+      if (!isStaff) {
+        return new Response(JSON.stringify({ status: 'error', message: 'Akses Ditolak: Hanya Guru atau Admin yang berhak membersihkan arsip izin.' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
       const result = await cleanupPermissionsTotal();
       attendanceEmitter.emit('attendance', { type: 'permission_updated' });
       const totalCleaned = result.deletedRejected + result.deletedExpired + result.cleanedCompleted + result.archivedApproved;
@@ -79,7 +206,19 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     // Aksi 1: Verifikasi Status oleh Guru/Admin (Disetujui / Ditolak)
-    if (body.action === 'update_status' && body.id && body.status) {
+    if (body.action === 'update_status') {
+      if (!isStaff) {
+        return new Response(JSON.stringify({ status: 'error', message: 'Akses Ditolak: Hanya Guru atau Admin yang berhak memproses status izin.' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (!body.id || !body.status) {
+        return new Response(JSON.stringify({ status: 'error', message: 'ID dan status permohonan izin wajib disertakan' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
       const approvedBy = body.approvedBy ? String(body.approvedBy) : undefined;
       const updated = await updatePermissionStatus(body.id, body.status, approvedBy);
       if (!updated) {
@@ -91,95 +230,7 @@ export const POST: APIRoute = async ({ request }) => {
 
       const todayWib = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
       if (body.status === 'Disetujui') {
-        try {
-          const students = await getStudents();
-          const std = students.find((s) => s.id === updated.studentId || (s.name && updated.name && s.name.toLowerCase() === updated.name.toLowerCase()));
-          const studentUid = std?.rfidUid || updated.studentId;
-          const studentRole: 'siswa' | 'guru' = (std?.role === 'guru' ? 'guru' : 'siswa');
-
-          // Iterasi seluruh tanggal izin dari startDate s/d endDate
-          const dStart = new Date(updated.startDate);
-          const dEnd = new Date(updated.endDate || updated.startDate);
-
-          for (let d = new Date(dStart); d <= dEnd; d.setDate(d.getDate() + 1)) {
-            const curDateStr = d.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
-            const permLogId = `ATT-IZIN-${updated.id}-${curDateStr}`;
-
-            if (curDateStr < todayWib) {
-              // Persetujuan Susulan untuk Tanggal Lampau:
-              // 1. Gugurkan status Alpa & Bolos lampau dari attendance_history
-              await turso.execute({
-                sql: `DELETE FROM attendance_history 
-                      WHERE date = ? AND (rfid_uid = ? OR name = ?) AND (status = 'Alpa' OR status = 'Bolos');`,
-                args: [curDateStr, studentUid, updated.name],
-              });
-
-              // 2. Pulihkan poin kedisiplinan yang terlanjur terpotong akibat sanksi bolos pada tanggal tersebut
-              await turso.execute({
-                sql: `DELETE FROM point_deductions 
-                      WHERE date = ? AND (student_id = ? OR rfid_uid = ?) AND id LIKE 'DED-BOLOS-%';`,
-                args: [curDateStr, updated.studentId, studentUid],
-              });
-
-              // 3. Masukkan rekaman sah 'Izin' ke attendance_history
-              await turso.execute({
-                sql: `
-                  INSERT OR REPLACE INTO attendance_history (id, rfid_uid, name, class_name, role, date, time, type, status)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
-                `,
-                args: [permLogId, studentUid, updated.name, updated.className, studentRole, curDateStr, '07:00:00', 'masuk', 'Izin'],
-              });
-            } else if (curDateStr === todayWib) {
-              // Tanggal Hari Ini:
-              // 1. Pulihkan poin bolos hari ini jika sempat terbit
-              await turso.execute({
-                sql: `DELETE FROM point_deductions 
-                      WHERE date = ? AND (student_id = ? OR rfid_uid = ?) AND id LIKE 'DED-BOLOS-%';`,
-                args: [todayWib, updated.studentId, studentUid],
-              });
-
-              // 2. Masukkan ke attendance_logs hari ini & perbarui status Alpa/Bolos
-              const currentLogs = await getLogs();
-              const existingAlpaOrBolos = currentLogs.find((l) => l.date === todayWib && (l.rfidUid === studentUid || l.name === updated.name) && (l.status === 'Alpa' || l.status === 'Bolos'));
-              const alreadyLogged = currentLogs.some((l) => l.date === todayWib && (l.rfidUid === studentUid || l.name === updated.name) && l.status !== 'Alpa' && l.status !== 'Bolos');
-
-              if (existingAlpaOrBolos) {
-                // Perbarui status Alpa/Bolos menjadi Izin
-                await saveLog({
-                  id: existingAlpaOrBolos.id,
-                  rfidUid: studentUid,
-                  name: updated.name,
-                  className: updated.className,
-                  role: studentRole,
-                  date: todayWib,
-                  time: new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' }),
-                  type: 'masuk',
-                  status: 'Izin',
-                });
-              } else if (!alreadyLogged) {
-                await saveLog({
-                  id: permLogId,
-                  rfidUid: studentUid,
-                  name: updated.name,
-                  className: updated.className,
-                  role: studentRole,
-                  date: todayWib,
-                  time: new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' }),
-                  type: 'masuk',
-                  status: 'Izin',
-                });
-              }
-            }
-          }
-
-          // Jika semua tanggal izin sudah lampau, ubah status izin menjadi 'Selesai' (Arsip Sah)
-          if ((updated.endDate || updated.startDate) < todayWib) {
-            await updatePermissionStatus(updated.id, 'Selesai');
-            updated.status = 'Selesai';
-          }
-        } catch (e) {
-          console.error('Gagal sync izin disetujui ke database presensi:', e);
-        }
+        await syncApprovedPermissionEffects(updated, todayWib);
       } else {
         // Jika Ditolak atau Menunggu: hapus dari log presensi database jika ada entri izin terkait permohonan ini
         try {
@@ -192,28 +243,42 @@ export const POST: APIRoute = async ({ request }) => {
             sql: `DELETE FROM attendance_history WHERE id LIKE ?;`,
             args: [permLogPrefix],
           });
+          invalidateLogsCache();
 
-          // Jika penolakan terjadi hari ini dan waktu >= 13:30 WIB (gerbang pagi tutup), tetapkan Alpa jika siswa belum absen
-          if (updated.startDate <= todayWib && (updated.endDate || updated.startDate) >= todayWib) {
+          // Jika ditolak pada hari berjalan setelah batas toleransi (jamToleransi + 1m), tetapkan Alpa & potong poinAlpa 1x (tidak dikembalikan)
+          if (updated.status === 'Ditolak' && updated.startDate <= todayWib && (updated.endDate || updated.startDate) >= todayWib) {
+            const currentSettings = await getSettings();
+            const alpaTrigger = getAlpaTriggerTime(currentSettings.jamToleransi);
             const now = new Date();
-            const curMinutes = now.getHours() * 60 + now.getMinutes();
-            if (curMinutes >= 13 * 60 + 30) {
+            const wibH = parseInt(new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', hour12: false }).format(now), 10) % 24;
+            const wibM = parseInt(new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', minute: '2-digit' }).format(now), 10);
+            const curMinutes = wibH * 60 + wibM;
+            if (curMinutes >= alpaTrigger.minutes) {
               const currentLogs = await getLogs();
               const hasMorning = currentLogs.some((l) => l.date === todayWib && (l.rfidUid === updated.studentId || l.name === updated.name) && l.type === 'masuk' && l.status !== 'Alpa');
               if (!hasMorning) {
                 const students = await getStudents();
                 const std = students.find((s) => s.id === updated.studentId || s.name?.toLowerCase() === updated.name.toLowerCase());
-                await saveLog({
-                  id: `ATT-ALPA-${updated.studentId}-${todayWib}`,
-                  rfidUid: std?.rfidUid || updated.studentId,
-                  name: updated.name,
-                  className: updated.className,
-                  role: (std?.role === 'guru' ? 'guru' : 'siswa'),
-                  date: todayWib,
-                  time: '07:40:00',
-                  type: 'masuk',
-                  status: 'Alpa',
-                });
+                if (std?.role === 'siswa') {
+                  await saveLog({
+                    id: `ATT-ALPA-${std.id}-${todayWib}`,
+                    rfidUid: std.rfidUid || updated.studentId,
+                    name: updated.name,
+                    className: updated.className,
+                    role: 'siswa',
+                    date: todayWib,
+                    time: alpaTrigger.fullTimeStr,
+                    type: 'masuk',
+                    status: 'Alpa',
+                  });
+                  await applyAlpaPointDeductionOnce(
+                    std,
+                    todayWib,
+                    alpaTrigger.fullTimeStr,
+                    currentSettings,
+                    'Alpa: Permohonan izin ditolak setelah batas jam masuk',
+                  );
+                }
               }
             }
           }
@@ -228,6 +293,33 @@ export const POST: APIRoute = async ({ request }) => {
 
     // Aksi 2: Edit Permohonan Izin yang masih 'Menunggu'
     if (body.action === 'edit' && body.id) {
+      if (!session) {
+        return new Response(JSON.stringify({ status: 'error', message: 'Sesi login diperlukan untuk mengubah permohonan izin.' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      const existing = (await getPermissions(true)).find((p) => p.id === body.id);
+      if (!existing) {
+        return new Response(JSON.stringify({ status: 'error', message: 'Data permohonan izin tidak ditemukan' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (!isStaff) {
+        if (existing.studentId !== session.id) {
+          return new Response(JSON.stringify({ status: 'error', message: 'Akses Ditolak: Anda hanya berhak mengedit permohonan izin milik sendiri.' }), {
+            status: 403,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+        if (existing.status !== 'Menunggu') {
+          return new Response(JSON.stringify({ status: 'error', message: 'Permohonan izin yang sudah diproses tidak dapat diubah.' }), {
+            status: 403,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+      }
       const updated = await updatePermission(body.id, {
         category: body.category as ('sakit' | 'dispensasi' | 'keluarga' | undefined),
         categoryLabel: body.categoryLabel,
@@ -252,31 +344,75 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     // Aksi 3: Buat Permohonan Izin Baru (Status awal: Menunggu Persetujuan)
-    if (!body.name || !body.title) {
+    if (!session) {
+      return new Response(JSON.stringify({ status: 'error', message: 'Sesi login diperlukan untuk mengajukan permohonan izin.' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (!isStaff && body.studentId && String(body.studentId) !== session.id) {
+      return new Response(JSON.stringify({ status: 'error', message: 'Akses Ditolak: Siswa hanya boleh mengajukan izin atas nama sendiri.' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    let officialStudentId = isStaff ? (body.studentId || '') : session.id;
+    let officialName = body.name;
+    let officialClassName = body.className || 'XII RPL';
+    if (!isStaff) {
+      const std = (await getStudents()).find((s) => s.id === session.id);
+      if (!std) {
+        return new Response(JSON.stringify({ status: 'error', message: 'Data akun siswa tidak ditemukan di sistem.' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      officialName = std.name;
+      officialClassName = std.className || 'XII RPL';
+    }
+
+    if (!officialName || !body.title) {
       return new Response(JSON.stringify({ status: 'error', message: 'Nama dan keterangan alasan permohonan wajib diisi' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
+    const category = (body.category || 'dispensasi') as 'sakit' | 'dispensasi' | 'keluarga';
+    const categoryLabel = String(body.categoryLabel || '').trim() || PERMISSION_CATEGORY_LABELS[category] || 'Dispensasi';
+    const initialStatus: 'Menunggu' | 'Disetujui' =
+      isStaff && body.status === 'Disetujui' ? 'Disetujui' : 'Menunggu';
+    const todayWib = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+
     const created = await savePermission({
-      studentId: body.studentId || '',
-      name: body.name,
-      className: body.className || 'XII RPL',
-      category: (body.category || 'dispensasi') as 'sakit' | 'dispensasi' | 'keluarga',
-      categoryLabel: body.categoryLabel || 'Dispensasi',
+      studentId: officialStudentId,
+      name: officialName,
+      className: officialClassName,
+      category,
+      categoryLabel,
       title: body.title,
-      startDate: body.startDate || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }),
-      endDate: body.endDate || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }),
+      startDate: body.startDate || todayWib,
+      endDate: body.endDate || todayWib,
       daysCount: Number(body.daysCount) || 1,
-      status: 'Menunggu',
+      status: initialStatus,
       attachmentNote: body.attachmentNote || 'Surat Izin',
       jurusan: body.jurusan || '',
       photoProof: body.photoProof || '',
     });
 
-    attendanceEmitter.emit('attendance', { type: 'permission_updated', data: created });
-    return new Response(JSON.stringify({ status: 'success', message: 'Permohonan izin berhasil diajukan! Menunggu persetujuan sekolah.', data: created }), {
+    let finalPerm = created;
+    if (initialStatus === 'Disetujui') {
+      const staffName = body.approvedBy ? String(body.approvedBy) : 'Petugas Sekolah';
+      finalPerm = (await updatePermissionStatus(created.id, 'Disetujui', staffName)) || created;
+      await syncApprovedPermissionEffects(finalPerm, todayWib);
+    }
+
+    attendanceEmitter.emit('attendance', { type: 'permission_updated', data: finalPerm });
+    const msg = initialStatus === 'Disetujui'
+      ? 'Permohonan izin berhasil dibuat dan langsung disetujui.'
+      : 'Permohonan izin berhasil diajukan! Menunggu persetujuan sekolah.';
+    return new Response(JSON.stringify({ status: 'success', message: msg, data: finalPerm }), {
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (err: any) {

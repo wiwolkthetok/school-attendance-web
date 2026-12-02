@@ -1,5 +1,6 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
+import { getVerifiedSession } from '../../utils/authSession';
 import { getSettings, saveSettings, resetSettings } from '../../utils/settingsStorage';
 
 export const GET: APIRoute = async () => {
@@ -12,11 +13,10 @@ export const GET: APIRoute = async () => {
   });
 };
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, cookies }) => {
   try {
-    const cookieHeader = request.headers.get('cookie') || '';
-    const hasAdminSession = cookieHeader.includes('auth_session=admin');
-    if (!hasAdminSession && !request.headers.get('x-dev-bypass')) {
+    const session = getVerifiedSession(request, cookies);
+    if (!session?.isAdmin) {
       return new Response(JSON.stringify({ status: 'error', message: 'Akses Ditolak: Hanya Administrator yang berhak mengubah pengaturan.' }), {
         status: 403,
         headers: { 'Content-Type': 'application/json' },
@@ -37,10 +37,9 @@ export const POST: APIRoute = async ({ request }) => {
   }
 };
 
-export const DELETE: APIRoute = async ({ request }) => {
-  const cookieHeader = request.headers.get('cookie') || '';
-  const hasAdminSession = cookieHeader.includes('auth_session=admin');
-  if (!hasAdminSession && !request.headers.get('x-dev-bypass')) {
+export const DELETE: APIRoute = async ({ request, cookies }) => {
+  const session = getVerifiedSession(request, cookies);
+  if (!session?.isAdmin) {
     return new Response(JSON.stringify({ status: 'error', message: 'Akses Ditolak: Hanya Administrator yang berhak mereset pengaturan.' }), {
       status: 403,
       headers: { 'Content-Type': 'application/json' },

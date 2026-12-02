@@ -1,0 +1,183 @@
+---
+import { REKAP_REPORT_TEMPLATE } from "../config/rekapReportTemplate";
+---
+
+<div
+  id="print-area"
+  class="hidden print:block bg-white text-slate-900 p-8 font-sans leading-relaxed"
+>
+  <!-- Kop Surat Resmi -->
+  <div class="text-center pb-3 border-b-2 border-slate-800">
+    <h3 class="text-xs font-bold tracking-widest uppercase text-slate-700">
+      {REKAP_REPORT_TEMPLATE.organization}
+    </h3>
+    <h1 class="text-xl font-black tracking-wide uppercase mt-0.5 text-slate-900">
+      {REKAP_REPORT_TEMPLATE.schoolName}
+    </h1>
+    <p class="text-[11px] font-semibold text-slate-700">
+      {REKAP_REPORT_TEMPLATE.accreditation}
+    </p>
+    <p class="text-[10px] text-slate-600 mt-0.5">
+      {REKAP_REPORT_TEMPLATE.address}
+    </p>
+    <p class="text-[10px] text-slate-600">
+      {REKAP_REPORT_TEMPLATE.contact}
+    </p>
+  </div>
+
+  <!-- Judul Dokumen Berita Acara -->
+  <div class="text-center my-5">
+    <h2
+      id="print-doc-title"
+      class="text-sm font-bold uppercase tracking-wider text-slate-900"
+    >
+      {REKAP_REPORT_TEMPLATE.documentTitle}
+    </h2>
+    <p
+      id="print-doc-target"
+      class="text-xs font-semibold mt-1 text-slate-700 tracking-wide"
+    >
+      SASARAN: SEMUA JURUSAN (SEMUA KELAS) • PERIODE: HARI INI
+    </p>
+    <p class="text-xs text-slate-600 mt-0.5">
+      Nomor: {REKAP_REPORT_TEMPLATE.documentNumber} • Hari / Tanggal:{" "}
+      <span id="print-doc-date" class="font-bold">
+        -
+      </span>
+    </p>
+  </div>
+
+  <!-- Ringkasan 4 Metrik Presensi Utama -->
+  <div class="mb-5">
+    <table class="w-full text-xs border border-slate-300 text-center border-collapse">
+      <thead>
+        <tr class="bg-slate-100 font-bold border-b border-slate-300 text-slate-700 text-[11px]">
+          <th class="py-2 px-3 border-r border-slate-300 w-1/4">
+            {REKAP_REPORT_TEMPLATE.summaryHeaders.hadir}
+          </th>
+          <th class="py-2 px-3 border-r border-slate-300 w-1/4">
+            {REKAP_REPORT_TEMPLATE.summaryHeaders.terlambat}
+          </th>
+          <th class="py-2 px-3 border-r border-slate-300 w-1/4">
+            {REKAP_REPORT_TEMPLATE.summaryHeaders.izin}
+          </th>
+          <th id="print-stat-col4-header" class="py-2 px-3 w-1/4">
+            {REKAP_REPORT_TEMPLATE.summaryHeaders.alpaBolosPrint}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="font-bold text-sm text-slate-900 bg-white">
+          <td
+            id="print-stat-hadir"
+            class="py-2.5 border-r border-slate-300 text-slate-900"
+          >
+            0 Siswa
+          </td>
+          <td
+            id="print-stat-terlambat"
+            class="py-2.5 border-r border-slate-300 text-slate-900"
+          >
+            0 Siswa
+          </td>
+          <td
+            id="print-stat-izin"
+            class="py-2.5 border-r border-slate-300 text-slate-900"
+          >
+            0 Siswa
+          </td>
+          <td id="print-stat-bolos" class="py-2.5 text-slate-900">
+            0 Siswa
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Tabel Rincian Data Siswa (7 Kolom Ramping & Presisi) -->
+  <div class="mb-6">
+    <h3 id="print-table-title" class="text-xs font-bold mb-2 text-slate-900">
+      Rincian Data Kehadiran (0 Data):
+    </h3>
+    <table class="w-full text-xs border border-slate-300 border-collapse">
+      <thead>
+        <tr class="bg-slate-800 text-white font-bold border-b border-slate-800 text-center">
+          <th class="py-2 px-1 border-r border-slate-700 w-8">
+            {REKAP_REPORT_TEMPLATE.tableHeaders[0]}
+          </th>
+          <th class="py-2 px-2 border-r border-slate-700 w-24">
+            {REKAP_REPORT_TEMPLATE.tableHeaders[1]}
+          </th>
+          <th class="py-2 px-3 border-r border-slate-700 text-left">
+            {REKAP_REPORT_TEMPLATE.tableHeaders[2]}
+          </th>
+          <th class="py-2 px-2 border-r border-slate-700 w-20">
+            {REKAP_REPORT_TEMPLATE.tableHeaders[3]}
+          </th>
+          <th class="py-2 px-2 border-r border-slate-700 w-28">
+            {REKAP_REPORT_TEMPLATE.tableHeaders[4]}
+          </th>
+          <th class="py-2 px-2 border-r border-slate-700 w-24">
+            {REKAP_REPORT_TEMPLATE.tableHeaders[5]}
+          </th>
+          <th class="py-2 px-2 w-24">
+            {REKAP_REPORT_TEMPLATE.tableHeaders[6]}
+          </th>
+        </tr>
+      </thead>
+      <tbody id="print-table-body" class="divide-y divide-slate-200 bg-white">
+        <tr>
+          <td colspan="7" class="py-4 text-center text-slate-500 italic">
+            Memuat data presensi siswa...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Lembar Pengesahan Tanda Tangan -->
+  <div class="grid grid-cols-2 gap-8 text-xs mt-8">
+    <div class="text-left pl-4">
+      <p class="text-slate-700">{REKAP_REPORT_TEMPLATE.signatures.leftIntro}</p>
+      <p class="font-bold text-slate-900">
+        {REKAP_REPORT_TEMPLATE.signatures.leftRole}
+      </p>
+      <div class="h-16 flex items-center justify-start">
+        <span class="text-[10px] text-slate-400 italic">[Tanda Tangan]</span>
+      </div>
+      <p id="print-waka-name" class="font-bold text-slate-900 underline">
+        Waka Kesiswaan
+      </p>
+      <p id="print-waka-nip" class="text-[11px] text-slate-600">
+        NIP. -
+      </p>
+    </div>
+
+    <div class="text-left pl-4">
+      <p class="text-slate-700">
+        {REKAP_REPORT_TEMPLATE.signatures.city},{" "}
+        <span id="print-sign-date">-</span>
+      </p>
+      <p class="font-bold text-slate-900">
+        {REKAP_REPORT_TEMPLATE.signatures.rightRole}
+      </p>
+      <div class="h-16 flex items-center justify-start">
+        <span class="text-[10px] text-slate-400 italic">
+          [Tanda Tangan & Cap Sah]
+        </span>
+      </div>
+      <p id="print-kepsek-name" class="font-bold text-slate-900 underline">
+        Kepala Sekolah
+      </p>
+      <p id="print-kepsek-nip" class="text-[11px] text-slate-600">
+        NIP. -
+      </p>
+    </div>
+  </div>
+
+  <!-- Footer Dokumen Formal -->
+  <div class="mt-8 pt-3 border-t border-slate-200 text-[10px] text-slate-400 flex justify-between items-center">
+    <span>{REKAP_REPORT_TEMPLATE.footerText}</span>
+    <span>Halaman 1 dari 1</span>
+  </div>
+</div>

@@ -1,13 +1,20 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
-import { getAttendanceHistory, archiveAndResetDailyLogs, clearAttendanceHistory, syncDailyAttendanceAndPermissions } from '../../../utils/attendanceStorage';
+import { getVerifiedSession, isAuthorizedAdminOrCron, jsonAuthError } from '../../../utils/authSession';
+import { getAttendanceHistory, archiveAndResetDailyLogs, clearAttendanceHistory, syncDailyAttendanceAndPermissions, getStudents } from '../../../utils/attendanceStorage';
 
-export const GET: APIRoute = async ({ request }) => {
+export const GET: APIRoute = async ({ request, cookies }) => {
   try {
     const url = new URL(request.url);
     const action = url.searchParams.get('action');
 
     if (action === 'sync') {
+      if (!isAuthorizedAdminOrCron(request, cookies)) {
+        return new Response(JSON.stringify({ status: 'error', message: 'Akses Ditolak: Hanya Kepala Sekolah, Waka, Admin, atau Cron resmi yang berhak melakukan sinkronisasi arsip.' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
       const targetDate = url.searchParams.get('date') || undefined;
       const syncResult = await syncDailyAttendanceAndPermissions(targetDate);
       return new Response(JSON.stringify(syncResult), {
@@ -15,12 +22,33 @@ export const GET: APIRoute = async ({ request }) => {
       });
     }
 
+    const session = getVerifiedSession(request, cookies);
+    if (!session) {
+      return jsonAuthError('Sesi login diperlukan untuk mengakses arsip presensi.', 401);
+    }
+
     const filter = (url.searchParams.get('filter') || 'all') as 'today' | 'week' | 'month' | 'year' | 'all';
-    const studentId = url.searchParams.get('studentId') || undefined;
-    const rfidUid = url.searchParams.get('rfid') || undefined;
+    const studentId = session.isStaff ? url.searchParams.get('studentId') || undefined : undefined;
+    const rfidUid = session.isStaff ? url.searchParams.get('rfid') || undefined : undefined;
 
     const history = await getAttendanceHistory({ filter, studentId, rfidUid });
-    return new Response(JSON.stringify(history), {
+    const safeHistory = history.map((h) => (h.role === 'admin' ? { ...h, rfidUid: '' } : h));
+    if (!session.isStaff) {
+      const students = await getStudents();
+      const me = students.find((s) => s.id === session.id);
+      const myRfid = (me?.rfidUid || '').trim();
+      const myNameLower = (me?.name || '').trim().toLowerCase();
+      const scopedHistory = safeHistory.filter(
+        (h) =>
+          h.status === 'Libur' ||
+          (myRfid !== '' && h.rfidUid === myRfid) ||
+          (myNameLower !== '' && h.name.trim().toLowerCase() === myNameLower)
+      );
+      return new Response(JSON.stringify(scopedHistory), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return new Response(JSON.stringify(safeHistory), {
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (err: any) {
@@ -31,11 +59,9 @@ export const GET: APIRoute = async ({ request }) => {
   }
 };
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, cookies }) => {
   try {
-    const cookieHeader = request.headers.get('cookie') || '';
-    const hasAdminSession = cookieHeader.includes('auth_session=admin');
-    if (!hasAdminSession && !request.headers.get('x-dev-bypass')) {
+    if (!isAuthorizedAdminOrCron(request, cookies)) {
       return new Response(JSON.stringify({ status: 'error', message: 'Akses Ditolak: Hanya Kepala Sekolah, Waka, atau Admin yang berhak memproses arsip.' }), {
         status: 403,
         headers: { 'Content-Type': 'application/json' },
@@ -65,11 +91,10 @@ export const POST: APIRoute = async ({ request }) => {
   }
 };
 
-export const DELETE: APIRoute = async ({ request }) => {
+export const DELETE: APIRoute = async ({ request, cookies }) => {
   try {
-    const cookieHeader = request.headers.get('cookie') || '';
-    const hasAdminSession = cookieHeader.includes('auth_session=admin');
-    if (!hasAdminSession && !request.headers.get('x-dev-bypass')) {
+    const session = getVerifiedSession(request, cookies);
+    if (!session?.isAdmin) {
       return new Response(JSON.stringify({ status: 'error', message: 'Akses Ditolak: Hanya Kepala Sekolah, Waka, atau Admin yang berhak membersihkan arsip.' }), {
         status: 403,
         headers: { 'Content-Type': 'application/json' },

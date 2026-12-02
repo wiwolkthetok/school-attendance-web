@@ -16,10 +16,11 @@ interface Props {
     | "login";
 }
 
+import { getVerifiedSession } from "../utils/authSession";
 const { activeNav = "data-presensi" } = Astro.props;
 
-const authSession = Astro.cookies.get('auth_session')?.value;
-const isGuruSession = authSession === 'guru';
+const session = getVerifiedSession(Astro.request, Astro.cookies);
+const isGuruSession = Boolean(session && session.role === "guru" && !session.isAdmin);
 
 const navItems = [
   { id: "data-presensi", label: "Data Presensi", href: "/", icon: "dashboard", adminOnly: true },
@@ -207,7 +208,7 @@ komponen penting buat nampilin icon
       <!-- Divider: Konfigurasi -->
       <div id="sidebar-divider-konfigurasi" class={`pt-4 pb-1 px-3 ${isGuruSession ? "hidden" : "block"}`}>
         <span
-          class="text-[10px] uppercase font-mono font-semibold tracking-wider text-slate-400"
+          class="text-[10px] uppercase font-mono font-semibold tracking-wider text-slate-500"
           >Konfigurasi Sistem</span
         >
       </div>
@@ -272,22 +273,27 @@ komponen penting buat nampilin icon
       </div>
       <div class="min-w-0">
         <h4 id="sidebar-user-name" class="text-xs font-semibold text-slate-800 leading-tight truncate group-hover:text-blue-600 transition-colors">Admin Piket</h4>
-        <p id="sidebar-user-role" class="text-[10px] text-slate-400 font-mono truncate">Petugas Pagi</p>
+        <p id="sidebar-user-role" class="text-[10px] text-slate-600 font-mono truncate">Petugas Pagi</p>
       </div>
     </a>
   </div>
 </aside>
 
 <script>
-  (window as any).sidebarLogout = function() {
+  (window as any).sidebarLogout = async function() {
     if (typeof (window as any).performLogout === 'function') {
-      (window as any).performLogout();
+      await (window as any).performLogout();
     } else {
       localStorage.removeItem('auth_civitas');
       localStorage.removeItem('auth_role');
       sessionStorage.removeItem('auth_active');
       sessionStorage.removeItem('bypass_login');
       document.cookie = 'auth_session=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+      document.cookie = 'auth_tag=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+      await Promise.race([
+        fetch('/api/auth/logout', { method: 'POST', keepalive: true }),
+        new Promise((r) => setTimeout(r, 800)),
+      ]).catch(() => {});
       window.location.replace('/login');
     }
   };
@@ -349,9 +355,10 @@ komponen penting buat nampilin icon
     } catch {}
   }
 
-  // Jika admin mengklik Portal Presensi untuk kembali ke halaman login, bersihkan sesi agar langsung ke form login
-  document.getElementById('sidebar-link-login')?.addEventListener('click', () => {
-    if ((window as any).sidebarLogout) {
+  // Jika admin mengklik Portal Presensi (/login), bersihkan sesi agar langsung ke form login; abaikan jika link sudah berubah ke Profil Guru/Siswa
+  document.getElementById('sidebar-link-login')?.addEventListener('click', (e) => {
+    const href = (e.currentTarget as HTMLAnchorElement | null)?.getAttribute('href');
+    if (href === '/login' && (window as any).sidebarLogout) {
       (window as any).sidebarLogout();
     }
   });

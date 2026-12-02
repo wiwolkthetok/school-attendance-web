@@ -1,4 +1,5 @@
 import { turso, initDatabase } from './tursoClient';
+import { readRawSettingsJson, type SchoolSettings } from './settingsStorage';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -17,25 +18,144 @@ export interface PointDeduction {
 }
 
 /**
- * Hitung pengurangan poin secara akurat berdasarkan menit keterlambatan sesi pagi (ide.txt)
+ * Hitung pengurangan poin berdasarkan menit keterlambatan sesi pagi & aturan dinamis
  */
-export function calculatePointDeduction(minutesLate: number): { pointsDeducted: number; reason: string } {
+export function calculatePointDeduction(
+  minutesLate: number,
+  settings?: Partial<SchoolSettings>
+): { pointsDeducted: number; reason: string } {
   if (minutesLate <= 0) {
     return { pointsDeducted: 0, reason: 'Tepat Waktu (Tidak Ada Pengurangan)' };
   }
+  const src = settings || readRawSettingsJson();
+  const toPts = (val: any, fallback: number) => {
+    const n = Number(val);
+    return Number.isFinite(n) && n >= 0 ? n : fallback;
+  };
+  const p1 = toPts(src.poinTelat1, 2);
+  const p2 = toPts(src.poinTelat2, 3);
+  const p3 = toPts(src.poinTelat3, 5);
+  const p4 = toPts(src.poinTelat4, 30);
+  const p5 = toPts(src.poinTelat5, 40);
+
   if (minutesLate >= 1 && minutesLate <= 5) {
-    return { pointsDeducted: 2, reason: `Terlambat ${minutesLate} menit pada sesi pagi (Kategori 1 - 5 menit: -2 Poin)` };
+    return { pointsDeducted: p1, reason: `Terlambat ${minutesLate} menit pada sesi pagi (Kategori 1 - 5 menit: -${p1} Poin)` };
   }
   if (minutesLate > 5 && minutesLate < 10) {
-    return { pointsDeducted: 3, reason: `Terlambat ${minutesLate} menit pada sesi pagi (Kategori 6 - 9 menit: -3 Poin)` };
+    return { pointsDeducted: p2, reason: `Terlambat ${minutesLate} menit pada sesi pagi (Kategori 6 - 9 menit: -${p2} Poin)` };
   }
   if (minutesLate >= 10 && minutesLate <= 20) {
-    return { pointsDeducted: 5, reason: `Terlambat ${minutesLate} menit pada sesi pagi (Kategori 10 - 20 menit: -5 Poin)` };
+    return { pointsDeducted: p3, reason: `Terlambat ${minutesLate} menit pada sesi pagi (Kategori 10 - 20 menit: -${p3} Poin)` };
   }
   if (minutesLate > 20 && minutesLate <= 30) {
-    return { pointsDeducted: 30, reason: `Terlambat ${minutesLate} menit pada sesi pagi (Kategori 20 - 30 menit: -30 Poin)` };
+    return { pointsDeducted: p4, reason: `Terlambat ${minutesLate} menit pada sesi pagi (Kategori 20 - 30 menit: -${p4} Poin)` };
   }
-  return { pointsDeducted: 40, reason: `Terlambat berat ${minutesLate} menit pada sesi pagi (> 30 menit: -40 Poin)` };
+  return { pointsDeducted: p5, reason: `Terlambat berat ${minutesLate} menit pada sesi pagi (> 30 menit: -${p5} Poin)` };
+}
+
+export function getAlpaPointValue(settings?: Partial<SchoolSettings>): number {
+  const src = settings || readRawSettingsJson();
+  const n = Number(src.poinAlpa);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 10;
+}
+
+export function buildAlpaDeductionRecord(
+  student: { id: string; rfidUid: string },
+  dateStr: string,
+  timeStr: string,
+  pointsDeducted: number,
+  reason = 'Alpa: Tidak melakukan presensi masuk tanpa keterangan resmi',
+): PointDeduction {
+  return {
+    id: `DED-ALPA-${student.id}-${dateStr}`,
+    studentId: student.id,
+    rfidUid: student.rfidUid,
+    date: dateStr,
+    time: timeStr.slice(0, 8),
+    minutesLate: 0,
+    pointsDeducted,
+    reason,
+  };
+}
+
+export async function getAlpaDeductedKeysForDate(dateStr: string): Promise<Set<string>> {
+  await initDatabase();
+  const keys = new Set<string>();
+  try {
+    const res = await turso.execute({
+      sql: `SELECT id, student_id, rfid_uid FROM point_deductions WHERE date = ? AND id LIKE 'DED-ALPA-%';`,
+      args: [dateStr],
+    });
+    for (const r of res.rows) {
+      if (r.id) keys.add(String(r.id).toUpperCase());
+      if (r.student_id) keys.add(String(r.student_id).trim().toUpperCase());
+      if (r.rfid_uid) keys.add(String(r.rfid_uid).trim().replace(/\s+/g, '').toUpperCase());
+    }
+  } catch (err) {
+    console.error('Turso getAlpaDeductedKeysForDate error:', err);
+  }
+  return keys;
+}
+
+export async function hasAlpaDeductionForDate(studentId: string, rfidUid: string, dateStr: string): Promise<boolean> {
+  await initDatabase();
+  const dedId = `DED-ALPA-${studentId}-${dateStr}`;
+  const cleanSid = (studentId || '').trim();
+  const cleanRfid = (rfidUid || '').trim().replace(/\s+/g, '');
+  try {
+    const res = await turso.execute({
+      sql: `SELECT id FROM point_deductions
+            WHERE date = ? AND (id = ? OR ((UPPER(student_id) = UPPER(?) OR UPPER(rfid_uid) = UPPER(?)) AND id LIKE 'DED-ALPA-%'))
+            LIMIT 1;`,
+      args: [dateStr, dedId, cleanSid, cleanRfid],
+    });
+    return res.rows.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+export async function applyAlpaPointDeductionOnce(
+  student: { id: string; rfidUid: string },
+  dateStr: string,
+  timeStr: string,
+  settings?: Partial<SchoolSettings>,
+  reason?: string,
+): Promise<PointDeduction | null> {
+  const pts = getAlpaPointValue(settings);
+  if (pts <= 0) return null;
+  if (await hasAlpaDeductionForDate(student.id, student.rfidUid, dateStr)) {
+    return null;
+  }
+  const record = buildAlpaDeductionRecord(student, dateStr, timeStr, pts, reason);
+  await savePointDeduction(record);
+  return record;
+}
+
+export async function removeAttendanceDeductionsForDates(
+  studentId: string,
+  rfidUid: string,
+  dates: string[],
+  prefixes: ('DED-ALPA-' | 'DED-BOLOS-')[] = ['DED-ALPA-', 'DED-BOLOS-'],
+): Promise<number> {
+  if (!dates.length || !prefixes.length) return 0;
+  await initDatabase();
+  const cleanSid = (studentId || '').trim();
+  const cleanRfid = (rfidUid || '').trim().replace(/\s+/g, '');
+  const statements = dates.flatMap((d) =>
+    prefixes.map((prefix) => ({
+      sql: `DELETE FROM point_deductions
+            WHERE date = ? AND (id = ? OR ((UPPER(student_id) = UPPER(?) OR UPPER(rfid_uid) = UPPER(?)) AND id LIKE ?));`,
+      args: [d, `${prefix}${cleanSid}-${d}`, cleanSid, cleanRfid, `${prefix}%`],
+    })),
+  );
+  try {
+    const results = await turso.batch(statements, 'write');
+    return results.reduce((sum, r) => sum + Number(r.rowsAffected || 0), 0);
+  } catch (err) {
+    console.error('Turso removeAttendanceDeductionsForDates error:', err);
+    return 0;
+  }
 }
 
 /**
@@ -123,26 +243,22 @@ export async function getPointDeductions(studentId?: string, rfidUid?: string): 
 
 export async function savePointDeduction(deduction: PointDeduction): Promise<void> {
   await initDatabase();
-  try {
-    await turso.execute({
-      sql: `
-        INSERT OR REPLACE INTO point_deductions (id, student_id, rfid_uid, date, time, minutes_late, points_deducted, reason)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
-      `,
-      args: [
-        deduction.id,
-        deduction.studentId,
-        deduction.rfidUid,
-        deduction.date,
-        deduction.time,
-        deduction.minutesLate,
-        deduction.pointsDeducted,
-        deduction.reason,
-      ],
-    });
-  } catch (err) {
-    console.error('Turso savePointDeduction error:', err);
-  }
+  await turso.execute({
+    sql: `
+      INSERT OR REPLACE INTO point_deductions (id, student_id, rfid_uid, date, time, minutes_late, points_deducted, reason)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+    `,
+    args: [
+      deduction.id,
+      deduction.studentId,
+      deduction.rfidUid,
+      deduction.date,
+      deduction.time,
+      deduction.minutesLate,
+      deduction.pointsDeducted,
+      deduction.reason,
+    ],
+  });
 }
 
 export async function getStudentPointSummary(studentId: string, rfidUid: string): Promise<{
@@ -187,16 +303,22 @@ export async function resetStudentPoints(studentId: string, rfidUid?: string): P
   await initDatabase();
   const cleanSid = (studentId || '').trim();
   const cleanRfid = (rfidUid || '').trim().replace(/\s+/g, '');
-  try {
-    if (cleanSid || cleanRfid) {
-      await turso.execute({
-        sql: 'DELETE FROM point_deductions WHERE UPPER(student_id) = UPPER(?) OR UPPER(rfid_uid) = UPPER(?);',
-        args: [cleanSid, cleanRfid],
-      });
-    } else {
-      await turso.execute('DELETE FROM point_deductions;');
-    }
-  } catch (err) {
-    console.error('Turso resetStudentPoints error:', err);
+  if (cleanSid && cleanRfid) {
+    await turso.execute({
+      sql: 'DELETE FROM point_deductions WHERE UPPER(student_id) = UPPER(?) OR UPPER(rfid_uid) = UPPER(?);',
+      args: [cleanSid, cleanRfid],
+    });
+  } else if (cleanSid) {
+    await turso.execute({
+      sql: 'DELETE FROM point_deductions WHERE UPPER(student_id) = UPPER(?);',
+      args: [cleanSid],
+    });
+  } else if (cleanRfid) {
+    await turso.execute({
+      sql: 'DELETE FROM point_deductions WHERE UPPER(rfid_uid) = UPPER(?);',
+      args: [cleanRfid],
+    });
+  } else {
+    await turso.execute('DELETE FROM point_deductions;');
   }
 }

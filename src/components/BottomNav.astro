@@ -17,10 +17,11 @@ interface Props {
     | "login";
 }
 
+import { getVerifiedSession } from "../utils/authSession";
 const { activeNav = "data-presensi" } = Astro.props;
 
-const authSession = Astro.cookies.get("auth_session")?.value;
-const isGuruSession = authSession === "guru";
+const session = getVerifiedSession(Astro.request, Astro.cookies);
+const isGuruSession = Boolean(session && session.role === "guru" && !session.isAdmin);
 
 // Nav items terpadu untuk Admin / Waka / Kepsek (6 modul utama langsung 1-tap accessible)
 const adminNavItems = [

@@ -6,16 +6,18 @@
  * agar setiap fitur (Statistik, Dokumen Sah PDF, Riwayat Log Turso, dan Otomatisasi) terorganisir rapi tanpa sesak.
  */
 export const prerender = false;
+import { getVerifiedSession } from "../utils/authSession";
 
-const authSession = Astro.cookies.get("auth_session")?.value;
-if (!authSession) {
+const session = getVerifiedSession(Astro.request, Astro.cookies);
+if (!session) {
   return Astro.redirect("/login");
 }
-if (authSession === "siswa" || authSession === "guru") {
+if (!session.isAdmin) {
   return Astro.redirect("/profil-siswa");
 }
 
 import Layout from "../layouts/Layout.astro";
+import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
 ---
 
 <Layout title="Rekapitulasi & PDF" activeNav="rekap">
@@ -143,7 +145,7 @@ import Layout from "../layouts/Layout.astro";
           type="button"
           data-target="sec-otomatisasi"
           data-title="Pusat Otomatisasi"
-          data-desc="Kontrol evaluasi bolos kepulangan (-10 poin) dan jadwal arsip harian 23:00 WIB."
+          data-desc="Kontrol evaluasi bolos kepulangan dan jadwal arsip harian 23:00 WIB."
           class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
         >
           <span class="flex items-center gap-2.5">
@@ -151,6 +153,25 @@ import Layout from "../layouts/Layout.astro";
               tune
             </span>
             <span>Otomatisasi</span>
+          </span>
+          <span class="material-symbols-outlined text-xs text-slate-400">
+            chevron_right
+          </span>
+        </button>
+
+        <!-- 5. Kelola Poin Disiplin Siswa -->
+        <button
+          type="button"
+          data-target="sec-kelola-poin"
+          data-title="Kelola Poin Siswa"
+          data-desc="Pantau kartu dibekukan (0 poin), reset poin pilihan/semua, dan atur potongan terlambat serta bolos."
+          class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+        >
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[17px] text-slate-500">
+              stars
+            </span>
+            <span>Kelola Poin</span>
           </span>
           <span class="material-symbols-outlined text-xs text-slate-400">
             chevron_right
@@ -189,10 +210,10 @@ import Layout from "../layouts/Layout.astro";
   <nav
     slot="bottom-nav"
     aria-label="Navigasi Rekapitulasi Mobile"
-    class="fixed bottom-0 inset-x-0 z-40 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] md:hidden select-none safe-bottom transition-all duration-200 touch-manipulation"
+    class="fixed bottom-0 inset-x-0 z-40 w-full bg-white border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] md:hidden select-none safe-bottom transition-all duration-200 touch-manipulation"
   >
     <div
-      class="grid grid-cols-5 items-center px-1 py-1.5 w-full relative touch-manipulation"
+      class="grid grid-cols-6 items-center px-1 py-1.5 w-full relative touch-manipulation"
       id="rekap-bottom-nav"
     >
       <!-- 1. Statistik -->
@@ -263,7 +284,23 @@ import Layout from "../layouts/Layout.astro";
         </span>
       </button>
 
-      <!-- 5. Menu Utama (Kembali) -->
+      <!-- 5. Kelola Poin -->
+      <button
+        type="button"
+        data-target="sec-kelola-poin"
+        data-index="4"
+        class="rekap-bottom-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
+        aria-label="Tab Kelola Poin"
+      >
+        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-slate-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]">
+          <span class="material-symbols-outlined text-[20px]">stars</span>
+        </div>
+        <span class="bnav-label text-[10px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-slate-500 font-medium group-hover:text-slate-700 mt-1">
+          Poin
+        </span>
+      </button>
+
+      <!-- 6. Menu Utama (Kembali) -->
       <a
         href="/"
         data-astro-prefetch="load"
@@ -285,19 +322,15 @@ import Layout from "../layouts/Layout.astro";
        ======================================================== -->
   <div class="print:hidden flex flex-col gap-6 max-w-7xl mx-auto w-full">
     <!-- Top Action Bar & Header Ramping (Ultra Clean & Professional) -->
-    <div class="p-4 sm:p-5 bg-white rounded-xl shadow-xs border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div class="p-4 sm:p-5 bg-white rounded-2xl shadow-xs border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div>
-        <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-blue-50 text-blue-700 border border-blue-200/80 mb-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
-          <span>Laporan Presensi Resmi</span>
-        </div>
         <h1
           id="rekap-current-tab-title"
           class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight"
         >
           Statistik Kehadiran Siswa
         </h1>
-        <p id="rekap-current-tab-desc" class="text-xs text-slate-500 mt-0.5">
+        <p id="rekap-current-tab-desc" class="text-xs text-slate-500 mt-1">
           Ringkasan metrik presensi hari ini tersinkronisasi otomatis dengan
           sensor RFID & gerbang IoT.
         </p>
@@ -356,7 +389,7 @@ import Layout from "../layouts/Layout.astro";
         <div class="rounded-xl bg-white text-slate-900 p-3 sm:p-3.5 border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between min-h-[92px] sm:min-h-[102px]">
           <div class="flex items-center justify-between gap-1 mb-1">
             <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
-              Bolos (-10P)
+              Bolos
             </span>
             <span class="material-symbols-outlined text-[16px] text-rose-600">
               dangerous
@@ -667,7 +700,6 @@ import Layout from "../layouts/Layout.astro";
                 </div>
               </div>
               <span class="relative flex h-2 w-2 shrink-0">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
             </div>
@@ -1452,7 +1484,7 @@ import Layout from "../layouts/Layout.astro";
         <!-- Tabel Log dengan Sticky Header -->
         <div class="overflow-x-auto max-h-[580px] overflow-y-auto">
           <table class="w-full text-left text-xs">
-            <thead class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm text-slate-500 font-semibold uppercase tracking-wider text-[10px] border-b border-slate-200/80 shadow-2xs">
+            <thead class="sticky top-0 z-10 bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider text-[10px] border-b border-slate-200/80 shadow-2xs">
               <tr>
                 <th scope="col" class="py-2.5 px-4">
                   Siswa
@@ -1534,7 +1566,7 @@ import Layout from "../layouts/Layout.astro";
                   Pilih siswa yang teridentifikasi bolos jam KBM untuk langsung
                   dikenai sanksi pemotongan{" "}
                   <strong class="text-rose-600 font-semibold">
-                    -10 Poin Disiplin
+                    Potongan Poin
                   </strong>
                   .
                 </p>
@@ -1597,45 +1629,286 @@ import Layout from "../layouts/Layout.astro";
             </button>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- Card 3: Reset Poin Disiplin Siswa (Khusus Kepsek & Waka) -->
-        <div class="md:col-span-2 p-4 sm:p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-          <div class="flex items-start gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/60 flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg">restart_alt</span>
+    <!-- ==========================================
+         SECTION 5: KELOLA POIN DISIPLIN SISWA
+         ========================================== -->
+    <section id="sec-kelola-poin" class="rekap-section space-y-4 hidden">
+      <!-- Layout 2 Kolom Asimetris: Sisi Kiri (Buka Kartu & Aturan Potongan), Sisi Kanan (Reset Poin Siswa Mentok Bawah) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- SISI KIRI (lg:col-span-5): 2 Kotak Bertumpuk -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- 1. Buka Kartu Dibekukan (0 Poin) -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-rose-200/80 shadow-xs space-y-3.5">
+            <div class="flex items-center justify-between gap-2.5 pb-3 border-b border-rose-100">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 border border-rose-200/80 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-base">lock_open</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                    Buka Kartu Dibekukan
+                  </h3>
+                  <p class="text-[11px] text-slate-500 truncate">
+                    Siswa terkunci akibat 0 poin.
+                  </p>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                Terkunci
+              </span>
             </div>
-            <div class="min-w-0">
-              <h3 class="text-xs sm:text-sm font-semibold text-slate-900 truncate">
-                Reset Poin Siswa
-              </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                Menyetel ulang seluruh pengurangan poin pelanggaran siswa
-                kembali ke{" "}
-                <strong class="text-emerald-700 font-semibold">
-                  100 Poin Penuh
-                </strong>{" "}
-                (pemutihan sanksi disiplin).
-              </p>
+
+            <!-- Pencarian Siswa Dibekukan -->
+            <div class="relative">
+              <span class="material-symbols-outlined text-base text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                search
+              </span>
+              <input
+                id="search-locked-students"
+                type="text"
+                placeholder="Cari siswa dibekukan..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-rose-500 transition-colors"
+              />
+            </div>
+
+            <!-- Daftar Siswa Dibekukan (Data Asli) -->
+            <div
+              id="locked-students-list"
+              class="divide-y divide-rose-100/70 border border-rose-100 rounded-xl overflow-y-auto max-h-[160px] bg-rose-50/20"
+            >
+              <div class="p-4 text-center text-[11px] text-slate-400">
+                Memuat daftar kartu dibekukan...
+              </div>
+            </div>
+
+            <!-- Aksi Massal Buka Kunci Siswa Dibekukan -->
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span id="locked-students-count" class="text-[11px] text-slate-500">
+                0 siswa terkunci.
+              </span>
+              <button
+                id="btn-unlock-all-cards"
+                type="button"
+                disabled
+                class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <span class="material-symbols-outlined text-sm">lock_open</span>
+                <span>Buka Semua</span>
+              </button>
             </div>
           </div>
 
-          <div class="pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100 flex items-center justify-between sm:justify-end gap-3 shrink-0">
-            <span
-              id="reset-points-auth-note"
-              class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5"
-            >
-              <span class="material-symbols-outlined text-sm text-amber-600">
-                verified_user
+          <!-- 2. Aturan Potongan Poin (Kotak Kompak Berpasangan di Kiri) -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3.5 flex-1 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-base">tune</span>
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                      Aturan Potongan Poin
+                    </h3>
+                    <p class="text-[11px] text-slate-500 truncate">
+                      Potongan saat alpa, bolos & terlambat.
+                    </p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                  Aktif
+                </span>
+              </div>
+
+              <!-- Grid Input Kompak -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Alpa (Harian)</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-alpa"
+                      type="number"
+                      value="10"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Bolos Pulang</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-bolos"
+                      type="number"
+                      value="10"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Telat 1–5 Mnt</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-telat-1"
+                      type="number"
+                      value="2"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Telat 6–9 Mnt</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-telat-2"
+                      type="number"
+                      value="3"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Telat 10–20 Mnt</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-telat-3"
+                      type="number"
+                      value="5"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Telat 21–30 Mnt</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-telat-4"
+                      type="number"
+                      value="30"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+
+                <div class="sm:col-span-2 flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Telat > 30 Mnt</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-telat-5"
+                      type="number"
+                      value="40"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex justify-end border-t border-slate-100">
+              <button
+                id="btn-save-point-rules"
+                type="button"
+                class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Simpan Aturan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SISI KANAN (lg:col-span-7): Reset Poin Siswa (Memanjang Mentok ke Bawah) -->
+        <div class="lg:col-span-7 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between space-y-4">
+          <div class="space-y-3.5 flex-1 flex flex-col">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/60 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-base">restart_alt</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                    Reset Poin Siswa
+                  </h3>
+                  <p class="text-[11px] text-slate-500 truncate">
+                    Daftar siswa dengan pengurangan poin & pemutihan.
+                  </p>
+                </div>
+              </div>
+              <span
+                id="reset-points-auth-note"
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-50 text-slate-600 border border-slate-200 shrink-0 self-start sm:self-auto"
+              >
+                <span class="material-symbols-outlined text-xs text-amber-600">
+                  verified_user
+                </span>
+                Kepsek & Waka
               </span>
-              Otorisasi: Kepsek & Waka
+            </div>
+
+            <!-- Filter & Pencarian Siswa -->
+            <div class="relative">
+              <span class="material-symbols-outlined text-base text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                search
+              </span>
+              <input
+                id="search-reset-points"
+                type="text"
+                placeholder="Cari nama siswa atau kelas..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
+              />
+            </div>
+
+            <!-- Daftar Siswa untuk Reset (Memanjang Penuh Mentok Bawah) -->
+            <div
+              id="reset-points-list"
+              class="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-y-auto flex-1 min-h-[380px] max-h-[520px] bg-slate-50/30"
+            >
+              <div class="p-6 text-center text-xs text-slate-400">
+                Memuat daftar poin siswa...
+              </div>
+            </div>
+          </div>
+
+          <!-- Bar Aksi Bawah: Reset Semua Siswa -->
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500">
+              Pemutihan massal seluruh siswa.
             </span>
             <button
               id="btn-reset-points-action"
               type="button"
-              class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span class="material-symbols-outlined text-sm">restart_alt</span>
-              <span>Reset Poin Siswa</span>
+              <span>Reset Semua Siswa</span>
             </button>
           </div>
         </div>
@@ -1647,170 +1920,7 @@ import Layout from "../layouts/Layout.astro";
        3. DOKUMEN CETAK RESMI STANDAR DINAS (UNTUK PRINT PDF)
        (Hanya Tampil Saat Dicetak Melalui Dialog Browser)
        ======================================================== -->
-  <div
-    id="print-area"
-    class="hidden print:block bg-white text-slate-900 p-8 font-sans leading-relaxed"
-  >
-    <!-- Kop Surat Resmi -->
-    <div class="text-center pb-3 border-b-2 border-slate-800">
-      <h3 class="text-xs font-bold tracking-widest uppercase text-slate-700">
-        Lembaga Pendidikan Ma'arif NU Lampung Tengah
-      </h3>
-      <h1 class="text-xl font-black tracking-wide uppercase mt-0.5 text-slate-900">
-        SMK MA'ARIF PADANG RATU
-      </h1>
-      <p class="text-[11px] font-semibold text-slate-700">
-        Status Terakreditasi | NSS: 322120205001 | NPSN: 10802050
-      </p>
-      <p class="text-[10px] text-slate-600 mt-0.5">
-        Alamat: Jl. Raya Padang Ratu No. 01, Kec. Padang Ratu, Kab. Lampung
-        Tengah, Kode Pos 34176
-      </p>
-      <p class="text-[10px] text-slate-600">
-        Website: smkmaarifpadangratu.sch.id • Email:
-        smkmaarifpadangratu@gmail.com
-      </p>
-    </div>
-
-    <!-- Judul Dokumen Berita Acara -->
-    <div class="text-center my-5">
-      <h2
-        id="print-doc-title"
-        class="text-sm font-bold uppercase tracking-wider text-slate-900"
-      >
-        BERITA ACARA REKAPITULASI PRESENSI & KEDISIPLINAN SISWA
-      </h2>
-      <p
-        id="print-doc-target"
-        class="text-xs font-semibold mt-1 text-slate-700 tracking-wide"
-      >
-        SASARAN: SEMUA JURUSAN (SEMUA KELAS) • PERIODE: HARI INI
-      </p>
-      <p class="text-xs text-slate-600 mt-0.5">
-        Nomor: 421.5/091/SMK-MR/2026 • Hari / Tanggal:{" "}
-        <span id="print-doc-date" class="font-bold">
-          -
-        </span>
-      </p>
-    </div>
-
-    <!-- Ringkasan 4 Metrik Presensi Utama -->
-    <div class="mb-5">
-      <table class="w-full text-xs border border-slate-300 text-center border-collapse">
-        <thead>
-          <tr class="bg-slate-100 font-bold border-b border-slate-300 text-slate-700 text-[11px]">
-            <th class="py-2 px-3 border-r border-slate-300 w-1/4">
-              HADIR TEPAT WAKTU
-            </th>
-            <th class="py-2 px-3 border-r border-slate-300 w-1/4">TERLAMBAT</th>
-            <th class="py-2 px-3 border-r border-slate-300 w-1/4">
-              IZIN / DISPENSASI
-            </th>
-            <th id="print-stat-col4-header" class="py-2 px-3 w-1/4">
-              BELUM ABSEN / ALPA
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="font-bold text-sm text-slate-900 bg-white">
-            <td
-              id="print-stat-hadir"
-              class="py-2.5 border-r border-slate-300 text-slate-900"
-            >
-              0 Siswa
-            </td>
-            <td
-              id="print-stat-terlambat"
-              class="py-2.5 border-r border-slate-300 text-slate-900"
-            >
-              0 Siswa
-            </td>
-            <td
-              id="print-stat-izin"
-              class="py-2.5 border-r border-slate-300 text-slate-900"
-            >
-              0 Siswa
-            </td>
-            <td id="print-stat-bolos" class="py-2.5 text-slate-900">
-              0 Siswa
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Tabel Rincian Data Siswa (7 Kolom Ramping & Presisi) -->
-    <div class="mb-6">
-      <h3 id="print-table-title" class="text-xs font-bold mb-2 text-slate-900">
-        Rincian Data Kehadiran (0 Data):
-      </h3>
-      <table class="w-full text-xs border border-slate-300 border-collapse">
-        <thead>
-          <tr class="bg-slate-800 text-white font-bold border-b border-slate-800 text-center">
-            <th class="py-2 px-1 border-r border-slate-700 w-8">No</th>
-            <th class="py-2 px-2 border-r border-slate-700 w-24">NISN</th>
-            <th class="py-2 px-3 border-r border-slate-700 text-left">
-              Nama Siswa
-            </th>
-            <th class="py-2 px-2 border-r border-slate-700 w-20">Kelas</th>
-            <th class="py-2 px-2 border-r border-slate-700 w-28">
-              Waktu Presensi
-            </th>
-            <th class="py-2 px-2 border-r border-slate-700 w-24">Status</th>
-            <th class="py-2 px-2 w-24">Poin Disiplin</th>
-          </tr>
-        </thead>
-        <tbody id="print-table-body" class="divide-y divide-slate-200 bg-white">
-          <tr>
-            <td colspan="7" class="py-4 text-center text-slate-500 italic">
-              Memuat data presensi siswa...
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Lembar Pengesahan Tanda Tangan -->
-    <div class="grid grid-cols-2 gap-8 text-xs mt-8">
-      <div class="text-left pl-4">
-        <p class="text-slate-700">Mengetahui,</p>
-        <p class="font-bold text-slate-900">Waka Bidang Kesiswaan</p>
-        <div class="h-16 flex items-center justify-start">
-          <span class="text-[10px] text-slate-400 italic">[Tanda Tangan]</span>
-        </div>
-        <p id="print-waka-name" class="font-bold text-slate-900 underline">
-          Waka Kesiswaan
-        </p>
-        <p id="print-waka-nip" class="text-[11px] text-slate-600">
-          NIP. -
-        </p>
-      </div>
-
-      <div class="text-left pl-4">
-        <p class="text-slate-700">
-          Padang Ratu, <span id="print-sign-date">-</span>
-        </p>
-        <p class="font-bold text-slate-900">Kepala SMK Ma'arif Padang Ratu</p>
-        <div class="h-16 flex items-center justify-start">
-          <span class="text-[10px] text-slate-400 italic">
-            [Tanda Tangan & Cap Sah]
-          </span>
-        </div>
-        <p id="print-kepsek-name" class="font-bold text-slate-900 underline">
-          Kepala Sekolah
-        </p>
-        <p id="print-kepsek-nip" class="text-[11px] text-slate-600">
-          NIP. -
-        </p>
-      </div>
-    </div>
-
-    <!-- Footer Dokumen Formal -->
-    <div class="mt-8 pt-3 border-t border-slate-200 text-[10px] text-slate-400 flex justify-between items-center">
-      <span>Dokumen Sah Sistem Presensi Terintegrasi SI-HADIR IoT</span>
-      <span>Halaman 1 dari 1</span>
-    </div>
-  </div>
+  <RekapPrintTemplate />
 
   <!-- Modal Pratinjau Dokumen Cetak A4 Di Layar -->
   <div
@@ -1882,7 +1992,7 @@ import Layout from "../layouts/Layout.astro";
               Tindak Lanjut Siswa Bolos
             </h2>
             <p class="text-[11px] text-slate-400">
-              Pencatatan sanksi & pemotongan -10 poin
+              Pencatatan sanksi & pemotongan poin
             </p>
           </div>
         </div>
@@ -2146,7 +2256,7 @@ import Layout from "../layouts/Layout.astro";
                   Sanksi Bolos
                 </span>
                 <span class="font-semibold text-rose-600 text-xs font-mono">
-                  -10 Poin
+                  Sesuai Aturan
                 </span>
               </div>
             </div>
@@ -2243,6 +2353,10 @@ import Layout from "../layouts/Layout.astro";
        4. CLIENT SCRIPT (TAB SWITCHING & DATA BINDING)
        ======================================================== -->
   <script>
+    import { REKAP_REPORT_TEMPLATE } from "../config/rekapReportTemplate";
+    import { generateRekapPdfFile } from "../utils/rekapPdfGenerator";
+    import { evaluateStudentSP, formatPointsWithSP } from "../utils/attendanceLogic";
+
     let cachedLogs: any[] = [];
     let cachedStudents: any[] = [];
     let cachedPermits: any[] = [];
@@ -2365,6 +2479,7 @@ import Layout from "../layouts/Layout.astro";
         "sec-dokumen",
         "sec-riwayat",
         "sec-otomatisasi",
+        "sec-kelola-poin",
       ];
       let rekapIsSwiping = false;
 
@@ -2464,19 +2579,51 @@ import Layout from "../layouts/Layout.astro";
       return Math.max(0, 100 - totalDed);
     }
 
+    function isHolidayRow(l: any): boolean {
+      return (
+        l?.status === "Libur" ||
+        l?.role === "system" ||
+        l?.rfidUid === "HOLIDAY"
+      );
+    }
+
+    function formatHolidayRowText(dateStr: string): string {
+      const customLabel =
+        typeof (window as any).getSchoolHolidayLabel === "function"
+          ? (window as any).getSchoolHolidayLabel(dateStr)
+          : null;
+      const suffix = customLabel || "Hari Libur Sekolah (Akhir Pekan / Tidak Ada KBM)";
+      try {
+        const d = new Date(dateStr + "T12:00:00+07:00");
+        const formatted = d.toLocaleDateString("id-ID", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          timeZone: "Asia/Jakarta",
+        });
+        return `${formatted} - ${suffix}`;
+      } catch {
+        return `${dateStr} - ${suffix}`;
+      }
+    }
+
     function getFilteredLogs(): any[] {
       let logs = cachedLogs;
       if (selectedClass !== "all") {
         if (selectedClass === "guru") {
           logs = logs.filter(
             (l: any) =>
+              isHolidayRow(l) ||
               l.role === "guru" ||
               (l.className &&
                 (l.className.toLowerCase().includes("guru") ||
                   l.className.toLowerCase().includes("kepala"))),
           );
         } else {
-          logs = logs.filter((l: any) => l.className === selectedClass);
+          logs = logs.filter(
+            (l: any) => isHolidayRow(l) || l.className === selectedClass,
+          );
         }
       }
       if (searchQuery.trim()) {
@@ -2485,6 +2632,7 @@ import Layout from "../layouts/Layout.astro";
           const name = (l.name || "").toLowerCase();
           const rfid = (l.rfidUid || "").toLowerCase();
           const cls = (l.className || "").toLowerCase();
+          const dt = (l.date || "").toLowerCase();
           const st =
             (l.rfidUid && studentByRfid[l.rfidUid.trim().toUpperCase()]) ||
             (l.name && studentByName[l.name.trim().toLowerCase()]);
@@ -2493,6 +2641,7 @@ import Layout from "../layouts/Layout.astro";
             name.includes(q) ||
             rfid.includes(q) ||
             cls.includes(q) ||
+            dt.includes(q) ||
             ident.includes(q)
           );
         });
@@ -2518,30 +2667,40 @@ import Layout from "../layouts/Layout.astro";
 
     async function updateRekapStats() {
       try {
+        const ts = Date.now();
         const [sRes, pRes, ptRes, lRes, setRes] = await Promise.all([
-          fetch("/api/students"),
-          fetch("/api/permissions"),
-          fetch("/api/points"),
-          fetch("/api/attendance"),
-          fetch("/api/settings"),
+          fetch("/api/students?t=" + ts),
+          fetch("/api/permissions?t=" + ts),
+          fetch("/api/points?t=" + ts),
+          fetch("/api/attendance?t=" + ts),
+          fetch("/api/settings?t=" + ts),
         ]);
-        cachedStudents = await sRes.json().catch(() => []);
-        cachedPermits = await pRes.json().catch(() => []);
-        cachedDeductions = await ptRes.json().catch(() => []);
-        const todayLogs = await lRes.json().catch(() => []);
-        cachedSettings = await setRes.json().catch(() => null);
+        const sData = sRes.ok ? await sRes.json().catch(() => null) : null;
+        const pData = pRes.ok ? await pRes.json().catch(() => null) : null;
+        const ptData = ptRes.ok ? await ptRes.json().catch(() => null) : null;
+        const lData = lRes.ok ? await lRes.json().catch(() => null) : null;
+        if (setRes.ok) {
+          cachedSettings = await setRes.json().catch(() => cachedSettings);
+        }
 
-        try {
-          localStorage.setItem(
-            "rekap_cache",
-            JSON.stringify({
-              students: cachedStudents,
-              permits: cachedPermits,
-              deductions: cachedDeductions,
-              todayLogs,
-            }),
-          );
-        } catch (e) {}
+        if (Array.isArray(sData)) cachedStudents = sData;
+        if (Array.isArray(pData)) cachedPermits = pData;
+        if (Array.isArray(ptData)) cachedDeductions = ptData;
+        const todayLogs = Array.isArray(lData) ? lData : [];
+
+        if (Array.isArray(sData) && Array.isArray(lData)) {
+          try {
+            localStorage.setItem(
+              "rekap_cache",
+              JSON.stringify({
+                students: cachedStudents,
+                permits: cachedPermits,
+                deductions: cachedDeductions,
+                todayLogs,
+              }),
+            );
+          } catch (e) {}
+        }
 
         await renderRekapFromData(todayLogs);
       } catch (e) {
@@ -2564,9 +2723,10 @@ import Layout from "../layouts/Layout.astro";
           cachedLogs = todayLogs;
         } else {
           const aRes = await fetch(
-            `/api/attendance/archive?filter=${currentFilter}`,
+            `/api/attendance/archive?filter=${currentFilter}&t=${Date.now()}`,
           );
-          cachedLogs = await aRes.json().catch(() => []);
+          const aData = aRes.ok ? await aRes.json().catch(() => null) : null;
+          cachedLogs = Array.isArray(aData) ? aData : [];
         }
 
         const displayLogs = getFilteredLogs();
@@ -2585,20 +2745,47 @@ import Layout from "../layouts/Layout.astro";
           approvedPermits.map((p: any) => p.studentId),
         );
 
-        // 1. Perhitungan Statistik Menu 1 (Presensi Hari Ini Lengkap & Akurat)
         const isHol =
           typeof (window as any).isSchoolHoliday === "function"
             ? (window as any).isSchoolHoliday()
             : new Date().getDay() === 0;
-        const now = new Date();
-        const curMinutes = now.getHours() * 60 + now.getMinutes();
-        const [pulangH, pulangM] = (cachedSettings?.jamPulang || "13:30")
+
+        // Jika hari ini hari libur, tampilkan 1 baris penanda Libur di Riwayat & Log (Hari Ini)
+        if (
+          currentFilter === "today" &&
+          isHol &&
+          !displayLogs.some((l: any) => isHolidayRow(l) && l.date === todayStr)
+        ) {
+          displayLogs.unshift({
+            id: `ATT-LIBUR-${todayStr}`,
+            rfidUid: "HOLIDAY",
+            name: formatHolidayRowText(todayStr),
+            className: "Hari Libur",
+            role: "system",
+            date: todayStr,
+            time: "-",
+            type: "masuk",
+            status: "Libur",
+          });
+        }
+        const wibParts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).formatToParts(new Date());
+        const getWib = (t: string) =>
+          parseInt(wibParts.find((p) => p.type === t)?.value || "0", 10);
+        const curMinutes = getWib("hour") * 60 + getWib("minute");
+        const [toleransiH, toleransiM] = (
+          cachedSettings?.jamToleransi || "07:40"
+        )
           .split(":")
           .map(Number);
         const [tutupH, tutupM] = (cachedSettings?.jamTutupPulang || "15:00")
           .split(":")
           .map(Number);
-        const isAfternoonReached = curMinutes >= pulangH * 60 + pulangM;
+        const isMorningClosed = curMinutes > toleransiH * 60 + toleransiM;
         const afternoonClosed = curMinutes >= tutupH * 60 + tutupM;
 
         // Siswa dan log harian (khusus siswa aktif, kecualikan alumni)
@@ -2628,7 +2815,10 @@ import Layout from "../layouts/Layout.astro";
           siswaList.forEach((s: any) => {
             const keyRfid = (s.rfidUid || "").trim().toUpperCase();
             const keyName = (s.name || "").trim().toUpperCase();
-            const sLogs = logMap.get(keyRfid) || logMap.get(keyName) || [];
+            const sLogs =
+              (keyRfid ? logMap.get(keyRfid) : null) ||
+              (keyName ? logMap.get(keyName) : null) ||
+              [];
             const masukLog = sLogs.find((l: any) => l.type === "masuk");
             const pulangLog = sLogs.find((l: any) => l.type === "pulang");
             const hasPermit = permitStudentIds.has(s.id);
@@ -2636,8 +2826,11 @@ import Layout from "../layouts/Layout.astro";
             if (hasPermit) {
               // Izin sudah dihitung dari approvedPermits
             } else if (masukLog) {
-              if (pulangLog) {
-                if (masukLog.status === "Terlambat") siswaTerlambat++;
+              if (masukLog.status === "Alpa") {
+                siswaAlpa++;
+              } else if (pulangLog) {
+                if (pulangLog.status === "Bolos") siswaBolos++;
+                else if (masukLog.status === "Terlambat") siswaTerlambat++;
                 else siswaHadirTepat++;
               } else if (afternoonClosed || masukLog.status === "Bolos") {
                 siswaBolos++;
@@ -2645,10 +2838,12 @@ import Layout from "../layouts/Layout.astro";
                 if (masukLog.status === "Terlambat") siswaTerlambat++;
                 else siswaHadirTepat++;
               }
-            } else if (pulangLog && pulangLog.status === "Alpa") {
-              siswaAlpa++;
+            } else if (pulangLog) {
+              if (pulangLog.status === "Alpa") siswaAlpa++;
+              else if (pulangLog.status === "Bolos") siswaBolos++;
+              else siswaHadirTepat++;
             } else {
-              if (isAfternoonReached) {
+              if (isMorningClosed) {
                 siswaAlpa++;
               } else {
                 siswaBelum++;
@@ -2690,19 +2885,20 @@ import Layout from "../layouts/Layout.astro";
         );
         set("rekap-stat-total-badge", `${todayLogs.length} Data Tercatat`);
 
-        // Bind Metrik di Menu 3 (Riwayat Log)
-        const filteredHadirCount = displayLogs.filter(
+        // Bind Metrik di Menu 3 (Riwayat Log) - kecualikan baris penanda Libur dari hitungan jumlah siswa
+        const realDisplayLogs = displayLogs.filter((l: any) => !isHolidayRow(l));
+        const filteredHadirCount = realDisplayLogs.filter(
           (l: any) =>
-            l.status === "Hadir" ||
-            l.status === "Terlambat" ||
-            l.type === "masuk",
+            (l.status === "Hadir" || l.status === "Terlambat") &&
+            l.status !== "Alpa" &&
+            l.status !== "Bolos",
         ).length;
-        set("rekap-log-count", `${displayLogs.length} Data`);
-        set("log-stat-count", `${displayLogs.length} Data`);
+        set("rekap-log-count", `${realDisplayLogs.length} Data`);
+        set("log-stat-count", `${realDisplayLogs.length} Data`);
         set("log-stat-hadir", `${filteredHadirCount} Siswa`);
         set(
           "rekap-log-footer-text",
-          `Menampilkan ${displayLogs.length} data presensi (${filterTitles[currentFilter] || currentFilter})`,
+          `Menampilkan ${realDisplayLogs.length} data presensi (${filterTitles[currentFilter] || currentFilter})`,
         );
 
         // Update 3 Bar Kehadiran per Jurusan & Guru Hari Ini
@@ -2899,13 +3095,12 @@ import Layout from "../layouts/Layout.astro";
         set("print-stat-belum", String(belum));
 
         // Ambil Data Pejabat Pengesah Dinamis dari Database Civitas
-        const kepsekCivitas =
-          cachedStudents.find(
-            (s: any) =>
-              s.tag === "kepsek" ||
-              (s.className &&
-                s.className.toLowerCase().includes("kepala sekolah")),
-          ) || cachedStudents.find((s: any) => s.role === "guru");
+        const kepsekCivitas = cachedStudents.find(
+          (s: any) =>
+            s.tag === "kepsek" ||
+            (s.className &&
+              s.className.toLowerCase().includes("kepala sekolah")),
+        );
         const wakaCivitas = cachedStudents.find(
           (s: any) =>
             s.tag === "waka" ||
@@ -2914,7 +3109,7 @@ import Layout from "../layouts/Layout.astro";
                 s.className.toLowerCase().includes("waka"))),
         );
 
-        const kepsekName = kepsekCivitas?.name || "Kepala Sekolah";
+        const kepsekName = kepsekCivitas?.name || "(Kepala Sekolah Belum Diatur)";
         const kepsekNipRaw = kepsekCivitas?.identifier || "-";
         const kepsekNip = kepsekNipRaw.startsWith("NIP")
           ? kepsekNipRaw
@@ -2973,6 +3168,25 @@ import Layout from "../layouts/Layout.astro";
 
         tbody.innerHTML = displayLogs
           .map((l: any) => {
+            if (isHolidayRow(l)) {
+              return `<tr class="bg-sky-50/70 border-b border-sky-200/70 last:border-b-0">
+                <td colspan="6" class="py-3 px-4">
+                  <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 border border-sky-200 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-base">event_busy</span>
+                      </div>
+                      <div class="min-w-0">
+                        <p class="font-semibold text-sky-950 text-xs">${l.name}</p>
+                        <p class="font-mono text-[10px] text-sky-700">${l.date} • Libur Akhir Pekan (Tidak Ada KBM)</p>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded border text-[10px] font-mono font-semibold tracking-wider uppercase bg-sky-100 text-sky-800 border-sky-200 shrink-0">LIBUR</span>
+                  </div>
+                </td>
+              </tr>`;
+            }
+
             const st =
               (l.rfidUid && studentByRfid[l.rfidUid.trim().toUpperCase()]) ||
               (l.name && studentByName[l.name.trim().toLowerCase()]);
@@ -3034,6 +3248,7 @@ import Layout from "../layouts/Layout.astro";
           })
           .join("");
         calculateTrendData();
+        renderPointManagementLists();
       } catch (e) {
         console.error(e);
       }
@@ -3097,6 +3312,10 @@ import Layout from "../layouts/Layout.astro";
       let csv =
         "No,NISN/NIP,Nama Siswa,Kelas / Rombel,Peran,Sisa Poin Disiplin,Tanggal,Sesi Presensi,Waktu Presensi,Status Kehadiran,Nomor RFID\r\n";
       exportItems.forEach((l, idx) => {
+        if (isHolidayRow(l)) {
+          csv += `"-","-","${l.name}","Hari Libur","system","-","${l.date}","libur","-","Libur","HOLIDAY"\r\n`;
+          return;
+        }
         const st =
           (l.rfidUid && studentByRfid[l.rfidUid.trim().toUpperCase()]) ||
           (l.name && studentByName[l.name.trim().toLowerCase()]);
@@ -3384,19 +3603,25 @@ import Layout from "../layouts/Layout.astro";
         "Des",
       ];
 
-      // 1. Generate 6 Hari Sekolah Terakhir (Lewati Hari Minggu)
+      // 1. Generate 6 Hari Sekolah Terakhir (Lewati Hari Libur Sekolah)
       const pastSchoolDays: {
         iso: string;
         dayName: string;
         dateLabel: string;
       }[] = [];
       const cursor = new Date();
-      while (pastSchoolDays.length < 6) {
+      let attempts = 0;
+      while (pastSchoolDays.length < 6 && attempts < 60) {
+        attempts++;
         const iso = cursor.toLocaleDateString("en-CA", {
           timeZone: "Asia/Jakarta",
         });
         const dayOfWeek = cursor.getDay();
-        if (dayOfWeek !== 0) {
+        const isHol =
+          typeof (window as any).isSchoolHoliday === "function"
+            ? (window as any).isSchoolHoliday(iso)
+            : dayOfWeek === 0;
+        if (!isHol) {
           const dNum = String(cursor.getDate()).padStart(2, "0");
           const mName = monthNames[cursor.getMonth()];
           pastSchoolDays.unshift({
@@ -3408,41 +3633,50 @@ import Layout from "../layouts/Layout.astro";
         cursor.setDate(cursor.getDate() - 1);
       }
 
+      const summarizeTrendLogs = (bucketLogs: any[]) => {
+        const presentKeys = new Set<string>();
+        const lateKeys = new Set<string>();
+        const alpaKeys = new Set<string>();
+        bucketLogs.forEach((l: any) => {
+          const person = (l.name || l.rfidUid || "").trim().toLowerCase();
+          if (!person) return;
+          const key = `${l.date || ""}|${person}`;
+          if (l.status === "Hadir" || l.status === "Pulang") {
+            presentKeys.add(key);
+          } else if (l.status === "Terlambat") {
+            presentKeys.add(key);
+            lateKeys.add(key);
+          } else if (l.status === "Alpa" || l.status === "Bolos") {
+            alpaKeys.add(key);
+          }
+        });
+        return {
+          hadir: presentKeys.size,
+          terlambat: lateKeys.size,
+          alpa: alpaKeys.size,
+        };
+      };
+
       trend7dData = pastSchoolDays.map((day) => {
         const dayLogs = allLogs.filter(
           (l: any) => l.date === day.iso && (l.role === "siswa" || !l.role),
         );
 
         if (dayLogs.length > 0) {
-          const presentUids = new Set<string>();
-          let lateCount = 0;
-          let alpaCount = 0;
-
-          dayLogs.forEach((l: any) => {
-            const key = (l.name || l.rfidUid || "").trim().toLowerCase();
-            if (l.status === "Hadir" || l.status === "Pulang") {
-              presentUids.add(key);
-            } else if (l.status === "Terlambat") {
-              presentUids.add(key);
-              lateCount++;
-            } else if (l.status === "Alpa" || l.status === "Bolos") {
-              alpaCount++;
-            }
-          });
-
-          const hadir = presentUids.size;
+          const sum = summarizeTrendLogs(dayLogs);
+          const hadir = Math.min(totalStudents, sum.hadir);
           const pct =
             totalStudents > 0
               ? Math.min(100, Math.round((hadir / totalStudents) * 100))
               : 100;
-          const calculatedAlpa = Math.max(alpaCount, totalStudents - hadir);
+          const calculatedAlpa = Math.max(sum.alpa, totalStudents - hadir);
 
           return {
             date: day.dateLabel,
             dayName: day.dayName,
             fullDate: day.iso,
             hadir,
-            terlambat: lateCount,
+            terlambat: sum.terlambat,
             alpa: calculatedAlpa,
             total: totalStudents,
             percentage: pct,
@@ -3498,20 +3732,8 @@ import Layout from "../layouts/Layout.astro";
         const totalExpected = totalStudents * daysInWeekCount;
 
         if (weekLogs.length > 0) {
-          const presentLogs = weekLogs.filter(
-            (l: any) =>
-              l.status === "Hadir" ||
-              l.status === "Pulang" ||
-              l.status === "Terlambat",
-          );
-          const lateLogs = weekLogs.filter(
-            (l: any) => l.status === "Terlambat",
-          );
-          const alpaLogs = weekLogs.filter(
-            (l: any) => l.status === "Alpa" || l.status === "Bolos",
-          );
-
-          const hadir = Math.min(totalExpected, presentLogs.length);
+          const sum = summarizeTrendLogs(weekLogs);
+          const hadir = Math.min(totalExpected, sum.hadir);
           const pct =
             totalExpected > 0
               ? Math.min(100, Math.round((hadir / totalExpected) * 100))
@@ -3521,8 +3743,8 @@ import Layout from "../layouts/Layout.astro";
             date: w.label,
             dayName: w.name,
             hadir,
-            terlambat: lateLogs.length,
-            alpa: Math.max(alpaLogs.length, totalExpected - hadir),
+            terlambat: sum.terlambat,
+            alpa: Math.max(sum.alpa, totalExpected - hadir),
             total: totalExpected,
             percentage: pct,
           };
@@ -3683,21 +3905,40 @@ import Layout from "../layouts/Layout.astro";
       // Opsi "Hari Ini" mengambil data presensi hari ini (/api/attendance)
       // Opsi "1 Minggu / 1 Bulan / 1 Tahun" mengambil data dari tabel arsip (/api/attendance/archive)
       let activeLogs: any[] = [];
-      if (genTime === "today") {
-        try {
-          const res = await fetch("/api/attendance");
-          activeLogs = await res.json().catch(() => []);
-        } catch {
-          activeLogs = [];
+      let spSourceLogs: any[] = [];
+      try {
+        const [logRes, spRes] = await Promise.all([
+          fetch(genTime === "today" ? `/api/attendance?t=${Date.now()}` : `/api/attendance/archive?filter=${genTime}&t=${Date.now()}`),
+          genTime === "today" ? fetch(`/api/attendance/archive?filter=all&t=${Date.now()}`) : Promise.resolve(null),
+        ]);
+        const logJson = logRes.ok ? await logRes.json().catch(() => []) : [];
+        activeLogs = Array.isArray(logJson) ? logJson : [];
+        if (spRes && spRes.ok) {
+          const spJson = await spRes.json().catch(() => []);
+          spSourceLogs = Array.isArray(spJson) ? spJson : activeLogs;
+        } else {
+          spSourceLogs = activeLogs;
         }
-      } else {
-        try {
-          const res = await fetch(`/api/attendance/archive?filter=${genTime}`);
-          activeLogs = await res.json().catch(() => []);
-        } catch {
-          activeLogs = [];
-        }
+      } catch {
+        activeLogs = [];
+        spSourceLogs = [];
       }
+
+      const spLogsByStudent = new Map<string, any[]>();
+      spSourceLogs.forEach((l: any) => {
+        const k = (l.rfidUid || l.name || "").trim().toUpperCase();
+        if (!k) return;
+        if (!spLogsByStudent.has(k)) spLogsByStudent.set(k, []);
+        spLogsByStudent.get(k)!.push(l);
+      });
+      const getPtsTextWithSP = (rfidUid: string | undefined, studentId: string | undefined, name?: string) => {
+        const pts = getStudentPoints(rfidUid, studentId, "siswa");
+        const kRfid = (rfidUid || "").trim().toUpperCase();
+        const kName = (name || "").trim().toUpperCase();
+        const sHist = (kRfid && spLogsByStudent.get(kRfid)) || (kName && spLogsByStudent.get(kName)) || [];
+        const sp = evaluateStudentSP(sHist, cachedSettings);
+        return { pts, ptsText: formatPointsWithSP(pts, sp.spBadge) };
+      };
 
       // Lookup data siswa cepat untuk NISN & Poin
       const studentByRfid: Record<string, any> = {};
@@ -3707,19 +3948,24 @@ import Layout from "../layouts/Layout.astro";
         if (s.name) studentByName[s.name.trim().toLowerCase()] = s;
       });
 
-      // 2. Filter HANYA SISWA (role === 'siswa' - mengecualikan guru & admin)
-      let filteredLogs = activeLogs.filter((l: any) => l.role === "siswa");
+      // 2. Filter HANYA SISWA (role === 'siswa' - mengecualikan guru & admin), kecuali baris penanda Libur di mode arsip
+      let filteredLogs = activeLogs.filter(
+        (l: any) =>
+          l.role === "siswa" || (genTime !== "today" && isHolidayRow(l)),
+      );
       if (genDept === "rpl")
         filteredLogs = filteredLogs.filter(
-          (l: any) => l.className && l.className.includes("RPL"),
+          (l: any) =>
+            isHolidayRow(l) || (l.className && l.className.includes("RPL")),
         );
       if (genDept === "akl")
         filteredLogs = filteredLogs.filter(
-          (l: any) => l.className && l.className.includes("AKL"),
+          (l: any) =>
+            isHolidayRow(l) || (l.className && l.className.includes("AKL")),
         );
       if (genClass !== "all" && genClass !== "guru")
         filteredLogs = filteredLogs.filter(
-          (l: any) => l.className === genClass,
+          (l: any) => isHolidayRow(l) || l.className === genClass,
         );
 
       // Khusus opsi "Hari Ini": sertakan juga surat izin sah yang disetujui hari ini
@@ -3759,7 +4005,7 @@ import Layout from "../layouts/Layout.astro";
                 time: p.createdAt
                   ? p.createdAt.split("T")[1]?.slice(0, 5) || "07:00"
                   : "07:00",
-                status: p.type || "Izin",
+                status: p.category === "sakit" ? "Sakit" : p.category === "dispensasi" ? "Dispensasi" : "Izin",
                 isPermit: true,
                 reason: p.reason,
               });
@@ -3807,13 +4053,7 @@ import Layout from "../layouts/Layout.astro";
       if (isTodayHoliday) {
         // Mode Hari Libur: Seluruh siswa tercatat status "Libur", jam presensi "-", poin tetap aman (100 Poin)
         studentItems = targetStudents.map((s: any) => {
-          const pts = getStudentPoints(s.rfidUid, s.id, "siswa");
-          const ptsText =
-            pts >= 100
-              ? "100 Poin"
-              : pts >= 75
-                ? `${pts} P (SP-1)`
-                : `${pts} P (SP-2)`;
+          const { pts, ptsText } = getPtsTextWithSP(s.rfidUid, s.id, s.name);
           return {
             id: s.id,
             rfidUid: s.rfidUid,
@@ -3829,7 +4069,7 @@ import Layout from "../layouts/Layout.astro";
         });
         liburCount = studentItems.length;
       } else if (genTime === "today") {
-        // Mode Hari Ini (Hanya menampilkan rekaman data yang benar-benar ada di log presensi)
+        // Mode Hari Ini (log presensi + izin sah hari ini yang sudah digabung di filteredLogs)
         if (filteredLogs.length === 0) {
           studentItems = [];
           hadirCount = 0;
@@ -3845,7 +4085,6 @@ import Layout from "../layouts/Layout.astro";
             logMap.get(key)!.push(l);
           });
 
-          // Hanya ambil siswa yang memiliki riwayat log hari ini
           const attendedStudents = targetStudents.filter((s: any) => {
             const keyRfid = (s.rfidUid || "").trim().toUpperCase();
             const keyName = (s.name || "").trim().toUpperCase();
@@ -3855,32 +4094,45 @@ import Layout from "../layouts/Layout.astro";
           studentItems = attendedStudents.map((s: any) => {
             const keyRfid = (s.rfidUid || "").trim().toUpperCase();
             const keyName = (s.name || "").trim().toUpperCase();
-            const sLogs = logMap.get(keyRfid) || logMap.get(keyName) || [];
+            const sLogs =
+              (keyRfid ? logMap.get(keyRfid) : null) ||
+              (keyName ? logMap.get(keyName) : null) ||
+              [];
+            const izinLog = sLogs.find(
+              (l: any) => l.isPermit || l.type === "izin" || l.status === "Izin" || l.status === "Sakit" || l.status === "Dispensasi",
+            );
             const masukLog = sLogs.find((l: any) => l.type === "masuk");
             const pulangLog = sLogs.find((l: any) => l.type === "pulang");
 
-            const pts = getStudentPoints(s.rfidUid, s.id, "siswa");
-            const ptsText =
-              pts >= 100
-                ? "100 Poin"
-                : pts >= 75
-                  ? `${pts} P (SP-1)`
-                  : `${pts} P (SP-2)`;
+            const { pts, ptsText } = getPtsTextWithSP(s.rfidUid, s.id, s.name);
 
             let status = "Hadir";
             let timeText = "-";
 
-            if (masukLog) {
+            if (izinLog) {
+              status = izinLog.status || "Izin";
+              timeText = "-";
+            } else if (masukLog) {
               timeText = `${masukLog.time.slice(0, 5)} WIB (masuk)`;
-              if (pulangLog) {
+              if (masukLog.status === "Alpa") {
+                status = "Alpa";
+                timeText = "-";
+              } else if (
+                masukLog.status === "Izin" ||
+                masukLog.status === "Sakit" ||
+                masukLog.status === "Dispensasi"
+              ) {
+                status = masukLog.status;
+                timeText = masukLog.time && masukLog.time !== "-" ? `${masukLog.time.slice(0, 5)} WIB` : "-";
+              } else if (pulangLog) {
                 status =
-                  masukLog.status === "Terlambat"
-                    ? "Terlambat"
-                    : pulangLog.status === "Bolos"
-                      ? "Bolos"
+                  pulangLog.status === "Bolos"
+                    ? "Bolos"
+                    : masukLog.status === "Terlambat"
+                      ? "Terlambat"
                       : "Hadir";
                 timeText = `${masukLog.time.slice(0, 5)} - ${pulangLog.time.slice(0, 5)} WIB`;
-              } else if (masukLog.status === "Bolos") {
+              } else if (masukLog.status === "Bolos" || (pulangLog && (pulangLog as any).status === "Bolos")) {
                 status = "Bolos";
               } else {
                 status =
@@ -3891,7 +4143,7 @@ import Layout from "../layouts/Layout.astro";
               timeText = `${pulangLog.time.slice(0, 5)} WIB (siang)`;
             }
 
-            const statusDisplay = status === "Bolos" ? "Bolos (-10P)" : status;
+            const statusDisplay = status;
 
             return {
               id: s.id,
@@ -3925,53 +4177,114 @@ import Layout from "../layouts/Layout.astro";
           ).length;
         }
       } else {
-        // Mode Arsip (1 Minggu, 1 Bulan, 1 Tahun)
-        studentItems = filteredLogs.map((l: any) => {
-          const st =
-            (l.rfidUid && studentByRfid[l.rfidUid.trim().toUpperCase()]) ||
-            (l.name && studentByName[l.name.trim().toLowerCase()]);
-          const nisn = st?.identifier || "-";
-          const pts = getStudentPoints(l.rfidUid, st?.id, "siswa");
-          let ptsText =
-            pts >= 100
-              ? "100 Poin"
-              : pts >= 75
-                ? `${pts} P (SP-1)`
-                : `${pts} P (SP-2)`;
+        // Mode Arsip (1 Minggu, 1 Bulan, 1 Tahun): gabungkan masuk & pulang per (tanggal + siswa)
+        const archiveGroups = new Map<string, { isHoliday?: boolean; holidayRow?: any; date: string; logs: any[] }>();
+        const groupOrder: string[] = [];
 
-          const timeText = `${l.date ? l.date.split("-").slice(1).join("/") + " " : ""}${l.time ? l.time.slice(0, 5) : "-"} WIB (${l.type || "masuk"})`;
-          const statusText =
-            l.status === "Bolos" ? "Bolos (-10P)" : l.status || "Hadir";
+        filteredLogs.forEach((l: any, idx: number) => {
+          if (isHolidayRow(l)) {
+            const hKey = `HOL|${l.date || idx}`;
+            if (!archiveGroups.has(hKey)) {
+              archiveGroups.set(hKey, { isHoliday: true, holidayRow: l, date: l.date || "", logs: [] });
+              groupOrder.push(hKey);
+            }
+            return;
+          }
+          const uidOrName = (l.rfidUid || l.name || String(idx)).trim().toUpperCase();
+          const gKey = `${l.date || ""}|${uidOrName}`;
+          if (!archiveGroups.has(gKey)) {
+            archiveGroups.set(gKey, { date: l.date || "", logs: [] });
+            groupOrder.push(gKey);
+          }
+          archiveGroups.get(gKey)!.logs.push(l);
+        });
+
+        studentItems = groupOrder.map((gKey) => {
+          const grp = archiveGroups.get(gKey)!;
+          if (grp.isHoliday) {
+            const l = grp.holidayRow;
+            return {
+              isHoliday: true,
+              date: l.date,
+              name: l.name,
+              status: "Libur",
+              pts: 100,
+              ptsText: "-",
+            };
+          }
+
+          const masukLog = grp.logs.find((x: any) => x.type === "masuk");
+          const pulangLog = grp.logs.find((x: any) => x.type === "pulang");
+          const refLog = masukLog || pulangLog || grp.logs[0];
+
+          const st =
+            (refLog.rfidUid && studentByRfid[refLog.rfidUid.trim().toUpperCase()]) ||
+            (refLog.name && studentByName[refLog.name.trim().toLowerCase()]);
+          const nisn = st?.identifier || "-";
+          const { pts, ptsText } = getPtsTextWithSP(refLog.rfidUid, st?.id, refLog.name);
+
+          const dateShort = refLog.date ? `${refLog.date.split("-").slice(1).join("/")} ` : "";
+          let status = refLog.status || "Hadir";
+          let timeText = `${dateShort}${refLog.time ? refLog.time.slice(0, 5) : "-"} WIB`;
+
+          if (masukLog && pulangLog) {
+            if (masukLog.status === "Alpa") {
+              status = "Alpa";
+              timeText = `${dateShort}-`;
+            } else {
+              status =
+                pulangLog.status === "Bolos"
+                  ? "Bolos"
+                  : masukLog.status === "Terlambat"
+                    ? "Terlambat"
+                    : "Hadir";
+              const mTime = masukLog.time ? masukLog.time.slice(0, 5) : "-";
+              const pTime = pulangLog.time ? pulangLog.time.slice(0, 5) : "-";
+              timeText = `${dateShort}${mTime}-${pTime}`;
+            }
+          } else if (masukLog) {
+            status = masukLog.status || "Hadir";
+            const mTime = masukLog.time && masukLog.time !== "-" ? `${masukLog.time.slice(0, 5)} WIB` : "-";
+            timeText =
+              status === "Alpa" || status === "Izin" || status === "Sakit" || status === "Dispensasi"
+                ? `${dateShort}${mTime}`
+                : `${dateShort}${mTime} (masuk)`;
+          } else if (pulangLog) {
+            status = pulangLog.status || "Hadir";
+            const pTime = pulangLog.time ? `${pulangLog.time.slice(0, 5)} WIB` : "-";
+            timeText = `${dateShort}${pTime} (pulang)`;
+          }
 
           return {
             id: st?.id,
-            rfidUid: l.rfidUid,
+            rfidUid: refLog.rfidUid,
             nisn,
-            name: l.name,
-            className: l.className || "-",
+            name: refLog.name,
+            className: refLog.className || "-",
             time: timeText,
-            status: l.status || "Hadir",
-            statusDisplay: statusText,
+            status,
+            statusDisplay: status,
             pts,
             ptsText,
-            statusPoinText: `${statusText} • ${ptsText}`,
+            statusPoinText: `${status} • ${ptsText}`,
           };
         });
 
         hadirCount = studentItems.filter(
-          (it: any) => it.status === "Hadir",
+          (it: any) => !it.isHoliday && it.status === "Hadir",
         ).length;
         telatCount = studentItems.filter(
-          (it: any) => it.status === "Terlambat",
+          (it: any) => !it.isHoliday && it.status === "Terlambat",
         ).length;
         izinCount = studentItems.filter(
           (it: any) =>
-            it.status === "Izin" ||
-            it.status === "Sakit" ||
-            it.status === "Dispensasi",
+            !it.isHoliday &&
+            (it.status === "Izin" ||
+              it.status === "Sakit" ||
+              it.status === "Dispensasi"),
         ).length;
         bolosCount = studentItems.filter(
-          (it: any) => it.status === "Bolos",
+          (it: any) => !it.isHoliday && it.status === "Bolos",
         ).length;
       }
 
@@ -4037,21 +4350,28 @@ import Layout from "../layouts/Layout.astro";
         targetEl.textContent = `SASARAN: ${deptLabel} (${classLabel}) • PERIODE: ${timeLabel}`;
 
       const titleEl = document.getElementById("print-doc-title");
-      if (titleEl)
-        titleEl.textContent = `BERITA ACARA REKAPITULASI PRESENSI & KEDISIPLINAN SISWA`;
+      if (titleEl) titleEl.textContent = REKAP_REPORT_TEMPLATE.documentTitle;
 
+      const realStudentCount = studentItems.filter(
+        (it: any) => !it.isHoliday,
+      ).length;
       const tableTitleEl = document.getElementById("print-table-title");
       if (tableTitleEl)
-        tableTitleEl.textContent = `Rincian Data Kehadiran (${studentItems.length} Data):`;
+        tableTitleEl.textContent = `Rincian Data Kehadiran (${realStudentCount} Data):`;
 
       // Pejabat Pengesah Dinamis
-      const kepsekCivitas =
-        cachedStudents.find(
-          (s: any) =>
-            s.tag === "kepsek" ||
-            (s.className &&
-              s.className.toLowerCase().includes("kepala sekolah")),
-        ) || cachedStudents.find((s: any) => s.role === "guru");
+      const kepsekCivitas = cachedStudents.find(
+        (s: any) =>
+          s.tag === "kepsek" ||
+          (s.className &&
+            s.className.toLowerCase().includes("kepala sekolah")),
+      );
+      if (!kepsekCivitas) {
+        (window as any).showToast?.(
+          "Pejabat Kepala Sekolah belum diatur. Tandai tag Kepsek di menu Siswa & Guru.",
+          "warning",
+        );
+      }
       const wakaCivitas = cachedStudents.find(
         (s: any) =>
           s.tag === "waka" ||
@@ -4059,7 +4379,7 @@ import Layout from "../layouts/Layout.astro";
             (s.className.toLowerCase().includes("kesiswaan") ||
               s.className.toLowerCase().includes("waka"))),
       );
-      const kName = kepsekCivitas?.name || "Kepala Sekolah";
+      const kName = kepsekCivitas?.name || "(Kepala Sekolah Belum Diatur)";
       const kNipRaw = kepsekCivitas?.identifier || "-";
       const kNip = kNipRaw.startsWith("NIP")
         ? kNipRaw
@@ -4092,11 +4412,22 @@ import Layout from "../layouts/Layout.astro";
       if (!studentItems.length) {
         rowsHtml = `<tr><td colspan="7" class="py-6 text-center italic text-slate-400">${emptyMsg}</td></tr>`;
       } else {
+        let realIdx = 0;
         rowsHtml = studentItems
-          .map((item: any, idx: number) => {
+          .map((item: any) => {
+            if (item.isHoliday) {
+              return `
+            <tr class="border-b border-slate-200 bg-sky-50/70 text-xs">
+              <td colspan="7" class="py-2.5 px-3 text-center font-semibold text-sky-900">
+                ${item.name}
+              </td>
+            </tr>
+          `;
+            }
+            realIdx++;
             return `
             <tr class="border-b border-slate-200 text-xs hover:bg-slate-50">
-              <td class="py-2 px-1 text-center border-r border-slate-200 text-slate-600">${idx + 1}</td>
+              <td class="py-2 px-1 text-center border-r border-slate-200 text-slate-600">${realIdx}</td>
               <td class="py-2 px-2 font-mono text-center border-r border-slate-200 text-slate-700">${item.nisn}</td>
               <td class="py-2 px-3 font-bold border-r border-slate-200 text-slate-900">${item.name}</td>
               <td class="py-2 px-2 text-center border-r border-slate-200 text-slate-700">${item.className}</td>
@@ -4167,278 +4498,12 @@ import Layout from "../layouts/Layout.astro";
         }
 
         const docData = await prepareOfficialDocument();
-        const {
-          studentItems,
-          hadirCount,
-          telatCount,
-          izinCount,
-          bolosCount,
-          liburCount,
-          isTodayHoliday,
-          kName,
-          kNip,
-          wName,
-          wNip,
-          dateStr,
-          deptLabel,
-          classLabel,
-          timeLabel,
-        } = docData;
-
-        const doc = new jsPdfLib({
-          orientation: "portrait",
-          unit: "mm",
-          format: "a4",
+        generateRekapPdfFile({
+          docData,
+          genDept,
+          genClass,
+          genTime,
         });
-
-        const runAutoTable = (options: any) => {
-          if (typeof (doc as any).autoTable === "function") {
-            (doc as any).autoTable(options);
-          } else if (typeof (window as any).jspdf?.autoTable === "function") {
-            (window as any).jspdf.autoTable(doc, options);
-          } else if (typeof (window as any).autoTable === "function") {
-            (window as any).autoTable(doc, options);
-          }
-        };
-
-        // Kop Surat Resmi
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(9);
-        doc.setTextColor(51, 65, 85);
-        doc.text("LEMBAGA PENDIDIKAN MA'ARIF NU LAMPUNG TENGAH", 105, 14, {
-          align: "center",
-        });
-        doc.setFontSize(14);
-        doc.setTextColor(15, 23, 42);
-        doc.text("SMK MA'ARIF PADANG RATU", 105, 20, { align: "center" });
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(8);
-        doc.setTextColor(71, 85, 105);
-        doc.text(
-          "Status Terakreditasi | NSS: 322120205001 | NPSN: 10802050",
-          105,
-          25,
-          { align: "center" },
-        );
-        doc.text(
-          "Alamat: Jl. Raya Padang Ratu No. 01, Kec. Padang Ratu, Kab. Lampung Tengah, Kode Pos 34176",
-          105,
-          29,
-          { align: "center" },
-        );
-        doc.text(
-          "Website: smkmaarifpadangratu.sch.id • Email: smkmaarifpadangratu@gmail.com",
-          105,
-          33,
-          { align: "center" },
-        );
-        doc.setDrawColor(30, 41, 59);
-        doc.setLineWidth(0.8);
-        doc.line(14, 36, 196, 36);
-        doc.setLineWidth(0.2);
-        doc.line(14, 37.2, 196, 37.2);
-
-        // Judul & Parameter Filter Dokumen (100% Identik dengan Pratinjau Layar)
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(11);
-        doc.setTextColor(15, 23, 42);
-        doc.text(
-          "BERITA ACARA REKAPITULASI PRESENSI & KEDISIPLINAN SISWA",
-          105,
-          43,
-          { align: "center" },
-        );
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(8.5);
-        doc.setTextColor(71, 85, 105);
-        doc.text(
-          `SASARAN: ${deptLabel} (${classLabel})   •   PERIODE: ${timeLabel}`,
-          105,
-          48,
-          { align: "center" },
-        );
-        doc.setFontSize(8);
-        doc.text(
-          `Nomor: 421.5/091/SMK-MR/2026   •   Hari / Tanggal: ${dateStr}`,
-          105,
-          52,
-          { align: "center" },
-        );
-
-        // Kotak Ringkasan 4 Metrik Presensi Utama (100% Identik dengan Pratinjau Layar)
-        const col4Header = isTodayHoliday ? "LIBUR SEKOLAH" : "ALPA / BOLOS";
-        const col4Value = isTodayHoliday
-          ? `${liburCount} Siswa`
-          : docData.alpaCount > 0
-            ? `${bolosCount} Bolos, ${docData.alpaCount} Alpa`
-            : `${bolosCount} Siswa`;
-
-        runAutoTable({
-          startY: 55,
-          margin: { left: 14, right: 14 },
-          theme: "grid",
-          styles: {
-            fontSize: 8,
-            cellPadding: 2.2,
-            halign: "center",
-            lineColor: [203, 213, 225],
-            lineWidth: 0.2,
-          },
-          headStyles: {
-            fillColor: [241, 245, 249],
-            textColor: [71, 85, 105],
-            fontStyle: "bold",
-            fontSize: 7.5,
-          },
-          columnStyles: {
-            0: { cellWidth: 45.5 },
-            1: { cellWidth: 45.5 },
-            2: { cellWidth: 45.5 },
-            3: { cellWidth: 45.5 },
-          },
-          head: [
-            ["HADIR TEPAT WAKTU", "TERLAMBAT", "IZIN / DISPENSASI", col4Header],
-          ],
-          body: [
-            [
-              `${hadirCount} Siswa`,
-              `${telatCount} Siswa`,
-              `${izinCount} Siswa`,
-              col4Value,
-            ],
-          ],
-          bodyStyles: {
-            fontStyle: "bold",
-            fontSize: 9,
-            textColor: [15, 23, 42],
-          },
-        });
-
-        // Judul Tabel Rincian
-        const tableStartY = (doc as any).lastAutoTable?.finalY
-          ? (doc as any).lastAutoTable.finalY + 6
-          : 68;
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(8.5);
-        doc.setTextColor(15, 23, 42);
-        doc.text(
-          `Rincian Data Kehadiran (${studentItems.length} Data):`,
-          14,
-          tableStartY,
-        );
-
-        // Map Rows for Table (7 Kolom Ramping & Presisi - Status & Poin Dipisah)
-        const emptyMsg = isTodayHoliday
-          ? "Hari ini hari Minggu (Libur Sekolah). Tidak ada rekaman presensi."
-          : genTime === "today"
-            ? "Tidak ada rekaman presensi siswa untuk hari ini."
-            : "Tidak ada rekaman arsip presensi siswa pada periode ini.";
-        const tableBody = studentItems.length
-          ? studentItems.map((item: any, idx: number) => {
-              return [
-                String(idx + 1),
-                String(item.nisn),
-                String(item.name || "-"),
-                String(item.className || "-"),
-                String(item.time),
-                String(item.status),
-                String(item.ptsText),
-              ];
-            })
-          : [["-", "-", emptyMsg, "-", "-", "-", "-"]];
-
-        runAutoTable({
-          startY: tableStartY + 2.5,
-          margin: { left: 14, right: 14 },
-          theme: "grid",
-          styles: {
-            fontSize: 7.5,
-            cellPadding: 2,
-            lineColor: [226, 232, 240],
-            lineWidth: 0.15,
-          },
-          headStyles: {
-            fillColor: [30, 41, 59],
-            textColor: [255, 255, 255],
-            fontStyle: "bold",
-            halign: "center",
-            fontSize: 8,
-          },
-          alternateRowStyles: { fillColor: [248, 250, 252] },
-          columnStyles: {
-            0: { cellWidth: 8, halign: "center" },
-            1: { cellWidth: 26, halign: "center" },
-            2: { cellWidth: 52 },
-            3: { cellWidth: 22, halign: "center" },
-            4: { cellWidth: 28, halign: "center" },
-            5: { cellWidth: 24, halign: "center" },
-            6: { cellWidth: 22, halign: "center" },
-          },
-          head: [
-            [
-              "No",
-              "NISN",
-              "Nama Siswa",
-              "Kelas",
-              "Waktu Presensi",
-              "Status",
-              "Poin Disiplin",
-            ],
-          ],
-          body: tableBody,
-        });
-
-        // Signatures (Tanda Tangan Pejabat Bersih & Proporsional)
-        let sigY = (doc as any).lastAutoTable?.finalY
-          ? (doc as any).lastAutoTable.finalY + 12
-          : 220;
-        if (sigY > 240) {
-          doc.addPage();
-          sigY = 28;
-        }
-
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(8.5);
-        doc.setTextColor(51, 65, 85);
-        doc.text("Mengetahui,", 20, sigY);
-        doc.text(`Padang Ratu, ${dateStr}`, 135, sigY);
-        doc.text("Waka Bidang Kesiswaan", 20, sigY + 5);
-        doc.text("Kepala SMK Ma'arif Padang Ratu", 135, sigY + 5);
-
-        doc.setFont("helvetica", "bold");
-        doc.setTextColor(15, 23, 42);
-        doc.text(wName, 20, sigY + 28);
-        doc.setFont("helvetica", "normal");
-        doc.setTextColor(71, 85, 105);
-        doc.text(wNip, 20, sigY + 32);
-
-        doc.setFont("helvetica", "bold");
-        doc.setTextColor(15, 23, 42);
-        doc.text(kName, 135, sigY + 28);
-        doc.setFont("helvetica", "normal");
-        doc.setTextColor(71, 85, 105);
-        doc.text(kNip, 135, sigY + 32);
-
-        // Footer Dokumen Formal
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(7);
-        doc.setTextColor(148, 163, 184);
-        doc.text(
-          "Dokumen Sah Sistem Presensi Terintegrasi SI-HADIR IoT",
-          14,
-          287,
-        );
-        doc.text("Halaman 1 dari 1", 196, 287, { align: "right" });
-
-        // Simpan Berkas PDF Vektor
-        const deptSlug = genDept.toUpperCase();
-        const classSlug =
-          genClass === "all" ? "Semua_Kelas" : genClass.replace(/\s+/g, "_");
-        const timeSlug = genTime.toUpperCase();
-        const todayFileStr = new Date().toISOString().split("T")[0];
-        const filename = `Laporan_Presensi_SMK_Maarif_${deptSlug}_${classSlug}_${timeSlug}_${todayFileStr}.pdf`;
-
-        doc.save(filename);
 
         if (typeof (window as any).showToast === "function") {
           (window as any).showToast(
@@ -4511,13 +4576,13 @@ import Layout from "../layouts/Layout.astro";
 📊 *Ringkasan Kehadiran:*
 • Hadir Tepat Waktu : ${hadirCount} orang
 • Terlambat         : ${telatCount} orang
-• Bolos (-10 Poin)  : ${bolosCount} orang
+• Bolos             : ${bolosCount} orang
 • Izin / Dispensasi : ${izinCount} orang
 • Alpa              : ${studentItems.filter((it: any) => it.status === "Alpa").length} orang
 • Libur / Belum     : ${isTodayHoliday ? `${liburCount} siswa (Libur)` : `${studentItems.filter((it: any) => it.status === "Belum Hadir").length} orang`}
 
 ⭐ *Kedisiplinan & Poin:* Disertakan otomatis di berkas PDF resmi.
-Total Siswa Ditinjau: ${studentItems.length} siswa.
+Total Siswa Ditinjau: ${studentItems.filter((it: any) => !it.isHoliday).length} siswa.
 _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
 
       if (
@@ -4888,7 +4953,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
         const result = await res.json();
         alert(
           result.message ||
-            `Siswa ${selectedBolosStudent.name} berhasil ditindaklanjuti dan dipotong 10 poin!`,
+            `Siswa ${selectedBolosStudent.name} berhasil ditindaklanjuti!`,
         );
         closeBolosModal();
         await updateRekapStats();
@@ -4903,9 +4968,11 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
     }
 
     async function runBulkBolos() {
+      const rawBolos = Number(cachedSettings?.poinBolos);
+      const bolosPts = Number.isFinite(rawBolos) && rawBolos >= 0 ? Math.floor(rawBolos) : 10;
       const confirmRun = confirm(
         "Jalankan Evaluasi Deteksi Bolos untuk SELURUH SISWA hari ini?\n\n" +
-          'Siswa yang masuk pagi tanpa tap pulang akan otomatis dikategorikan "Bolos" dan dipotong 10 Poin.',
+          `Siswa yang masuk pagi tanpa tap pulang akan otomatis dikategorikan "Bolos" dan dipotong ${bolosPts} Poin (kecuali sudah Alpa/Izin).`,
       );
       if (!confirmRun) return;
       closeBolosModal();
@@ -4974,11 +5041,15 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
       });
     });
 
+    let bolosSearchTimer: ReturnType<typeof setTimeout> | null = null;
     document
       .getElementById("bolos-student-search")
       ?.addEventListener("input", (e) => {
         const val = (e.target as HTMLInputElement).value;
-        populateBolosStudents(val);
+        if (bolosSearchTimer) clearTimeout(bolosSearchTimer);
+        bolosSearchTimer = setTimeout(() => {
+          populateBolosStudents(val);
+        }, 150);
       });
 
     // Action 2: Arsip Jam 23:00 Riil
@@ -4988,7 +5059,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
         const confirmRun = confirm(
           "Simulasikan otomatisasi Jam 23:00 WIB?\n\n" +
             "Sistem akan:\n" +
-            "1. Menghukum siswa bolos (-10 poin)\n" +
+            "1. Menghukum siswa bolos\n" +
             "2. Memindahkan log hari ini ke tabel arsip historis (attendance_history)\n" +
             "3. Mengosongkan status aktif agar esok hari kembali bersih.",
         );
@@ -5183,8 +5254,8 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
       .getElementById("sidebar-btn-wa")
       ?.addEventListener("click", copyGeneratedWhatsApp);
 
-    // Inisialisasi Hak Akses Tombol Reset Poin (Khusus Kepsek & Waka)
-    function initResetPointsAuth() {
+    // Inisialisasi Hak Akses & Kelola Poin Siswa (Khusus Kepsek & Waka)
+    function canResetPoints(): boolean {
       const authRaw = localStorage.getItem("auth_civitas");
       let civitas: any = null;
       try {
@@ -5200,11 +5271,271 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
         civitasTag === "waka" ||
         (civitas?.className &&
           civitas.className.toLowerCase().includes("waka"));
-      const isAdmin =
-        authRole === "admin" ||
-        sessionStorage.getItem("bypass_login") === "true";
+      const isAdmin = authRole === "admin";
 
-      const canReset = isAdmin || isKepsek || isWaka;
+      return isAdmin || isKepsek || isWaka;
+    }
+
+    function escapePointHtml(str: any): string {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getStudentPointDetails() {
+      const activeStudents = cachedStudents.filter(
+        (s: any) =>
+          s.role === "siswa" &&
+          !s.className?.toLowerCase().includes("alumni") &&
+          !s.className?.toLowerCase().includes("lulus"),
+      );
+
+      return activeStudents.map((s: any) => {
+        const sid = (s.id || "").trim().toUpperCase();
+        const rfid = (s.rfidUid || "").trim().toUpperCase().replace(/\s+/g, "");
+        const pts = getStudentPoints(s.rfidUid, s.id, "siswa");
+
+        const deds = Array.isArray(cachedDeductions)
+          ? cachedDeductions.filter((d: any) => {
+              const dSid = (d.studentId || "").trim().toUpperCase();
+              const dRfid = (d.rfidUid || "").trim().toUpperCase().replace(/\s+/g, "");
+              return (sid && dSid === sid) || (rfid && dRfid === rfid);
+            })
+          : [];
+
+        let telatCount = 0;
+        let bolosCount = 0;
+        let alpaCount = 0;
+        deds.forEach((d: any) => {
+          const did = String(d.id || "");
+          const rsn = String(d.reason || "").toLowerCase();
+          if (did.startsWith("DED-ALPA-") || rsn.includes("alpa")) alpaCount++;
+          else if (did.startsWith("DED-BOLOS-") || rsn.includes("bolos")) bolosCount++;
+          else telatCount++;
+        });
+
+        const summaryParts: string[] = [];
+        if (alpaCount > 0) summaryParts.push(`Alpa ${alpaCount}x`);
+        if (bolosCount > 0) summaryParts.push(`Bolos ${bolosCount}x`);
+        if (telatCount > 0) summaryParts.push(`Terlambat ${telatCount}x`);
+        const reasonSummary = summaryParts.length
+          ? summaryParts.join(", ")
+          : `${deds.length}x pelanggaran`;
+
+        return {
+          id: s.id,
+          rfidUid: s.rfidUid || "",
+          name: s.name || "Siswa",
+          className: s.className || "-",
+          pts,
+          reasonSummary,
+        };
+      });
+    }
+
+    let lockedStudentsCache: any[] = [];
+
+    function syncPointRuleInputs() {
+      const ruleMap: [string, string, string][] = [
+        ["rule-poin-alpa", "poinAlpa", "10"],
+        ["rule-poin-bolos", "poinBolos", "10"],
+        ["rule-poin-telat-1", "poinTelat1", "2"],
+        ["rule-poin-telat-2", "poinTelat2", "3"],
+        ["rule-poin-telat-3", "poinTelat3", "5"],
+        ["rule-poin-telat-4", "poinTelat4", "30"],
+        ["rule-poin-telat-5", "poinTelat5", "40"],
+      ];
+      ruleMap.forEach(([elId, key, defVal]) => {
+        const inp = document.getElementById(elId) as HTMLInputElement | null;
+        if (inp && document.activeElement !== inp) {
+          inp.value = String(cachedSettings?.[key] ?? defVal);
+        }
+      });
+    }
+
+    function renderPointManagementLists() {
+      syncPointRuleInputs();
+      const canReset = canResetPoints();
+      const details = getStudentPointDetails();
+
+      // 1. Kartu Dibekukan (0 Poin)
+      const lockedListEl = document.getElementById("locked-students-list");
+      const lockedCountEl = document.getElementById("locked-students-count");
+      const btnUnlockAll = document.getElementById(
+        "btn-unlock-all-cards",
+      ) as HTMLButtonElement | null;
+      const lockedSearchEl = document.getElementById(
+        "search-locked-students",
+      ) as HTMLInputElement | null;
+
+      const allLocked = details.filter((item) => item.pts <= 0);
+      lockedStudentsCache = allLocked;
+
+      if (lockedCountEl) {
+        lockedCountEl.textContent = `${allLocked.length} siswa terkunci.`;
+      }
+      if (btnUnlockAll) {
+        btnUnlockAll.disabled = !canReset || allLocked.length === 0;
+      }
+
+      if (lockedListEl) {
+        const qLocked = (lockedSearchEl?.value || "").trim().toLowerCase();
+        const filteredLocked = qLocked
+          ? allLocked.filter(
+              (item) =>
+                item.name.toLowerCase().includes(qLocked) ||
+                item.className.toLowerCase().includes(qLocked) ||
+                item.rfidUid.toLowerCase().includes(qLocked),
+            )
+          : allLocked;
+
+        if (filteredLocked.length === 0) {
+          lockedListEl.innerHTML = `<div class="p-4 text-center text-[11px] text-slate-400">${
+            allLocked.length === 0
+              ? "Tidak ada kartu siswa yang dibekukan (0 poin)."
+              : "Tidak ditemukan siswa dibekukan pada pencarian ini."
+          }</div>`;
+        } else {
+          lockedListEl.innerHTML = filteredLocked
+            .map(
+              (item) => `
+              <div class="p-3 flex items-center justify-between gap-3 hover:bg-rose-50/50 transition-colors">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="material-symbols-outlined text-rose-500 text-lg shrink-0">no_accounts</span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-slate-900 truncate">${escapePointHtml(item.name)}</p>
+                    <p class="text-[11px] text-slate-500 truncate">${escapePointHtml(item.className)} • RFID: ${escapePointHtml(item.rfidUid || "-")}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-rose-100 text-rose-700 border border-rose-200">0 Poin</span>
+                  <button
+                    type="button"
+                    data-student-id="${escapePointHtml(item.id)}"
+                    data-rfid="${escapePointHtml(item.rfidUid)}"
+                    data-name="${escapePointHtml(item.name)}"
+                    ${canReset ? "" : "disabled"}
+                    class="btn-unlock-single px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Buka Kunci
+                  </button>
+                </div>
+              </div>`,
+            )
+            .join("");
+        }
+      }
+
+      // 2. Daftar Reset Poin Siswa (< 100 Poin)
+      const resetListEl = document.getElementById("reset-points-list");
+      const resetSearchEl = document.getElementById(
+        "search-reset-points",
+      ) as HTMLInputElement | null;
+
+      if (resetListEl) {
+        const reducedStudents = details
+          .filter((item) => item.pts < 100)
+          .sort((a, b) => a.pts - b.pts);
+
+        const qReset = (resetSearchEl?.value || "").trim().toLowerCase();
+        const filteredReset = qReset
+          ? reducedStudents.filter(
+              (item) =>
+                item.name.toLowerCase().includes(qReset) ||
+                item.className.toLowerCase().includes(qReset) ||
+                item.rfidUid.toLowerCase().includes(qReset),
+            )
+          : reducedStudents;
+
+        if (filteredReset.length === 0) {
+          resetListEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">${
+            reducedStudents.length === 0
+              ? "Seluruh siswa dalam kondisi aman (100 Poin penuh)."
+              : "Tidak ditemukan siswa pada pencarian ini."
+          }</div>`;
+        } else {
+          resetListEl.innerHTML = filteredReset
+            .map((item) => {
+              const badgeCls =
+                item.pts === 0
+                  ? "bg-rose-100 text-rose-800 border-rose-200"
+                  : item.pts < 75
+                    ? "bg-rose-50 text-rose-700 border-rose-200"
+                    : "bg-amber-100 text-amber-800 border-amber-200";
+              return `
+              <div class="p-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors">
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-slate-900 truncate">${escapePointHtml(item.name)}</p>
+                  <p class="text-[11px] text-slate-500 truncate">${escapePointHtml(item.className)} • ${escapePointHtml(item.reasonSummary)}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${badgeCls}">${item.pts} Poin</span>
+                  <button
+                    type="button"
+                    data-student-id="${escapePointHtml(item.id)}"
+                    data-rfid="${escapePointHtml(item.rfidUid)}"
+                    data-name="${escapePointHtml(item.name)}"
+                    ${canReset ? "" : "disabled"}
+                    class="btn-reset-single px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-[11px] font-semibold border border-amber-200 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>`;
+            })
+            .join("");
+        }
+      }
+    }
+
+    async function resetSingleStudentPoints(
+      studentId: string,
+      rfidUid: string,
+      studentName: string,
+      actionLabel: string,
+    ) {
+      if (!canResetPoints()) {
+        alert(
+          "Akses Ditolak: Fitur ini hanya dapat dijalankan oleh Kepala Sekolah (Kepsek) atau Waka Kesiswaan.",
+        );
+        return;
+      }
+      if (
+        !confirm(
+          `${actionLabel} untuk "${studentName}"? Poin kedisiplinan siswa akan dikembalikan ke 100 Poin penuh.`,
+        )
+      ) {
+        return;
+      }
+      try {
+        const params = new URLSearchParams();
+        if (studentId) params.set("studentId", studentId);
+        if (rfidUid) params.set("rfid", rfidUid);
+        const res = await fetch(`/api/points?${params.toString()}`, {
+          method: "DELETE",
+        });
+        const result = await res.json();
+        if (!res.ok || result.status === "error") {
+          alert("❌ " + (result.message || "Gagal mereset poin siswa."));
+          return;
+        }
+        if (typeof (window as any).showToast === "function") {
+          (window as any).showToast(
+            `${studentName} kembali ke 100 Poin penuh.`,
+            "success",
+          );
+        }
+        await updateRekapStats();
+      } catch (err: any) {
+        alert("Gagal memproses pemutihan poin: " + (err?.message || err));
+      }
+    }
+
+    function initResetPointsAuth() {
+      const canReset = canResetPoints();
       const btnReset = document.getElementById(
         "btn-reset-points-action",
       ) as HTMLButtonElement | null;
@@ -5220,7 +5551,160 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
           btnReset.disabled = false;
         }
       }
+      const btnSaveRules = document.getElementById(
+        "btn-save-point-rules",
+      ) as HTMLButtonElement | null;
+      if (btnSaveRules) {
+        btnSaveRules.disabled = !canReset;
+      }
     }
+
+    document
+      .getElementById("btn-save-point-rules")
+      ?.addEventListener("click", async () => {
+        if (!canResetPoints()) {
+          alert(
+            "Akses Ditolak: Hanya Kepala Sekolah atau Waka Kesiswaan yang dapat mengubah aturan potongan poin.",
+          );
+          return;
+        }
+        const btn = document.getElementById(
+          "btn-save-point-rules",
+        ) as HTMLButtonElement | null;
+        const val = (id: string, def: string) => {
+          const v = (document.getElementById(id) as HTMLInputElement | null)
+            ?.value;
+          const n = Number(v);
+          return Number.isFinite(n) && n >= 0 ? String(Math.floor(n)) : def;
+        };
+        const payload = {
+          poinAlpa: val("rule-poin-alpa", "10"),
+          poinBolos: val("rule-poin-bolos", "10"),
+          poinTelat1: val("rule-poin-telat-1", "2"),
+          poinTelat2: val("rule-poin-telat-2", "3"),
+          poinTelat3: val("rule-poin-telat-3", "5"),
+          poinTelat4: val("rule-poin-telat-4", "30"),
+          poinTelat5: val("rule-poin-telat-5", "40"),
+        };
+
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Menyimpan...";
+        }
+        try {
+          const res = await fetch("/api/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const result = await res.json();
+          if (!res.ok || result.status === "error") {
+            alert("❌ " + (result.message || "Gagal menyimpan aturan poin."));
+            return;
+          }
+          cachedSettings = result.data || { ...cachedSettings, ...payload };
+          if (typeof (window as any).showToast === "function") {
+            (window as any).showToast(
+              "Aturan potongan poin berhasil disimpan!",
+              "success",
+            );
+          }
+        } catch (err: any) {
+          alert("Gagal menyimpan aturan: " + (err?.message || err));
+        } finally {
+          if (btn) {
+            btn.disabled = !canResetPoints();
+            btn.textContent = "Simpan Aturan";
+          }
+        }
+      });
+
+    // Delegasi klik Buka Kunci & Reset per Siswa
+    document
+      .getElementById("locked-students-list")
+      ?.addEventListener("click", (e) => {
+        const btn = (e.target as HTMLElement | null)?.closest(
+          ".btn-unlock-single",
+        ) as HTMLButtonElement | null;
+        if (!btn || btn.disabled) return;
+        resetSingleStudentPoints(
+          btn.dataset.studentId || "",
+          btn.dataset.rfid || "",
+          btn.dataset.name || "Siswa",
+          "Buka kunci kartu (0 Poin)",
+        );
+      });
+
+    document
+      .getElementById("reset-points-list")
+      ?.addEventListener("click", (e) => {
+        const btn = (e.target as HTMLElement | null)?.closest(
+          ".btn-reset-single",
+        ) as HTMLButtonElement | null;
+        if (!btn || btn.disabled) return;
+        resetSingleStudentPoints(
+          btn.dataset.studentId || "",
+          btn.dataset.rfid || "",
+          btn.dataset.name || "Siswa",
+          "Reset poin kedisiplinan",
+        );
+      });
+
+    document
+      .getElementById("btn-unlock-all-cards")
+      ?.addEventListener("click", async () => {
+        if (!canResetPoints()) {
+          alert(
+            "Akses Ditolak: Hanya Kepala Sekolah atau Waka Kesiswaan yang dapat membuka kunci kartu.",
+          );
+          return;
+        }
+        if (!lockedStudentsCache.length) return;
+        if (
+          !confirm(
+            `Buka kunci semua (${lockedStudentsCache.length}) kartu siswa yang dibekukan (0 Poin)? Poin mereka akan dikembalikan ke 100 Poin penuh.`,
+          )
+        ) {
+          return;
+        }
+        const btn = document.getElementById(
+          "btn-unlock-all-cards",
+        ) as HTMLButtonElement | null;
+        if (btn) btn.disabled = true;
+        try {
+          await Promise.all(
+            lockedStudentsCache.map((item) => {
+              const params = new URLSearchParams();
+              if (item.id) params.set("studentId", item.id);
+              if (item.rfidUid) params.set("rfid", item.rfidUid);
+              return fetch(`/api/points?${params.toString()}`, {
+                method: "DELETE",
+              });
+            }),
+          );
+          if (typeof (window as any).showToast === "function") {
+            (window as any).showToast(
+              `${lockedStudentsCache.length} kartu siswa berhasil dibuka kuncinya.`,
+              "success",
+            );
+          }
+          await updateRekapStats();
+        } catch (err: any) {
+          alert("Gagal membuka kunci kartu massal: " + (err?.message || err));
+        } finally {
+          renderPointManagementLists();
+        }
+      });
+
+    let pointSearchTimer: ReturnType<typeof setTimeout> | null = null;
+    ["search-locked-students", "search-reset-points"].forEach((inputId) => {
+      document.getElementById(inputId)?.addEventListener("input", () => {
+        if (pointSearchTimer) clearTimeout(pointSearchTimer);
+        pointSearchTimer = setTimeout(() => {
+          renderPointManagementLists();
+        }, 150);
+      });
+    });
 
     document
       .getElementById("btn-reset-points-action")
@@ -5236,8 +5720,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
         const canReset =
           authRole === "admin" ||
           civitasTag === "kepsek" ||
-          civitasTag === "waka" ||
-          sessionStorage.getItem("bypass_login") === "true";
+          civitasTag === "waka";
 
         if (!canReset) {
           alert(
@@ -5275,6 +5758,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
     loadCachedRekap();
     window.addEventListener("attendance-updated", updateRekapStats);
     window.addEventListener("day-mode-changed", updateRekapStats);
+    window.addEventListener("holidays-updated", updateRekapStats);
     updateRekapStats();
     calculateTrendData();
     measureLatency();

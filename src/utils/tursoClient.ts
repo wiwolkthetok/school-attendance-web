@@ -2,18 +2,55 @@ import { createClient } from '@libsql/client';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const url = process.env.TURSO_DATABASE_URL || 'libsql://absensi-smk-maarif-padang-ratu-fahriramadan.aws-ap-southeast-1.turso.io';
-const authToken = process.env.TURSO_AUTH_TOKEN || 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTMzNTA3NjMsImlkIjoiMDFhMThjMDUtZjcwMS03ZWNkLWE5YzgtYThjYzNkMjg5NDU1Iiwia2lkIjoidlk2ZVpJczJKYjhlU2ZyS2xBTG94UlVGWmFxS2dlSEplTmlYSFJ2clVSOCIsInJpZCI6ImFjOTFmNWUxLWZmNTctNGZiZS05MzEzLTAzYjNjN2ZmOGJiYyJ9.VRRwcmxeHtXjgH2nJJTG9sfqLw8bFBYTPf9qvt8tYA44Bn2DWwz66EcSzlHnOUANtoV4MlFdnnGqaJ8fAPG9Bg';
+const metaEnv = (import.meta as any).env || {};
+const url = metaEnv.TURSO_DATABASE_URL || process.env.TURSO_DATABASE_URL || '';
+const authToken = metaEnv.TURSO_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN || '';
+
+if (!url || !authToken) {
+  console.warn('[tursoClient] TURSO_DATABASE_URL atau TURSO_AUTH_TOKEN belum diset di environment.');
+}
 
 export const turso = createClient({
-  url,
+  url: url || 'libsql://localhost',
   authToken,
 });
 
 // Database schema di Turso Cloud sudah terverifikasi dan aktif permanen.
 // Set initialized = true agar query produksi tidak terblokir roundtrip sqlite_master (hemat ~300ms).
 let initialized = true;
+let adminsTableReady = false;
 let initPromise: Promise<void> | null = null;
+let adminsPromise: Promise<void> | null = null;
+
+export async function ensureAdminsTable(): Promise<void> {
+  if (adminsTableReady) return;
+  if (adminsPromise) return adminsPromise;
+  adminsPromise = (async () => {
+    try {
+      await turso.batch([
+        `CREATE TABLE IF NOT EXISTS admins (
+          id TEXT PRIMARY KEY,
+          rfid_uid TEXT UNIQUE NOT NULL,
+          name TEXT NOT NULL,
+          identifier TEXT DEFAULT '',
+          class_name TEXT DEFAULT 'Administrator Sekolah',
+          address TEXT DEFAULT 'Padang Ratu, Lampung',
+          email TEXT DEFAULT '',
+          phone TEXT DEFAULT '',
+          birth_date TEXT DEFAULT '',
+          gender TEXT DEFAULT 'L',
+          tag TEXT DEFAULT 'admin'
+        );`,
+        `CREATE INDEX IF NOT EXISTS idx_admins_rfid_uid ON admins(rfid_uid);`,
+      ], 'write');
+      adminsTableReady = true;
+    } catch (err) {
+      console.error('Turso ensureAdminsTable error:', err);
+      adminsPromise = null;
+    }
+  })();
+  return adminsPromise;
+}
 
 export async function initDatabase(force = false): Promise<void> {
   if (initialized && !force) return;
@@ -28,8 +65,21 @@ export async function initDatabase(force = false): Promise<void> {
         return;
       }
 
-      // 1-7. Jalankan pembuatan tabel secara batch untuk meminimalisir network roundtrip jika database baru
+      // 1-8. Jalankan pembuatan tabel secara batch untuk meminimalisir network roundtrip jika database baru
       await turso.batch([
+        `CREATE TABLE IF NOT EXISTS admins (
+          id TEXT PRIMARY KEY,
+          rfid_uid TEXT UNIQUE NOT NULL,
+          name TEXT NOT NULL,
+          identifier TEXT DEFAULT '',
+          class_name TEXT DEFAULT 'Administrator Sekolah',
+          address TEXT DEFAULT 'Padang Ratu, Lampung',
+          email TEXT DEFAULT '',
+          phone TEXT DEFAULT '',
+          birth_date TEXT DEFAULT '',
+          gender TEXT DEFAULT 'L',
+          tag TEXT DEFAULT 'admin'
+        );`,
         `CREATE TABLE IF NOT EXISTS students (
           id TEXT PRIMARY KEY,
           rfid_uid TEXT UNIQUE NOT NULL,
@@ -109,6 +159,14 @@ export async function initDatabase(force = false): Promise<void> {
           time TEXT NOT NULL,
           type TEXT NOT NULL,
           status TEXT NOT NULL
+        );`,
+        `CREATE TABLE IF NOT EXISTS school_holidays (
+          id TEXT PRIMARY KEY,
+          start_date TEXT NOT NULL,
+          end_date TEXT NOT NULL,
+          label TEXT NOT NULL,
+          category TEXT DEFAULT 'sekolah',
+          is_active INTEGER DEFAULT 1
         );`
       ], 'write');
 
@@ -132,6 +190,18 @@ export async function initDatabase(force = false): Promise<void> {
 
       // Migrasi kolom paralel (1 network round-trip alih-alih 14 sekuensial)
       await Promise.allSettled(safeAlters.map((sql) => turso.execute(sql)));
+
+      // Indeks SQL untuk performa query jangka panjang (30.000+ baris arsip)
+      await turso.batch([
+        `CREATE INDEX IF NOT EXISTS idx_attendance_logs_date ON attendance_logs(date);`,
+        `CREATE INDEX IF NOT EXISTS idx_attendance_history_date ON attendance_history(date);`,
+        `CREATE INDEX IF NOT EXISTS idx_point_deductions_date ON point_deductions(date);`,
+        `CREATE INDEX IF NOT EXISTS idx_point_deductions_student_id ON point_deductions(student_id);`,
+        `CREATE INDEX IF NOT EXISTS idx_students_rfid_uid ON students(rfid_uid);`,
+        `CREATE INDEX IF NOT EXISTS idx_admins_rfid_uid ON admins(rfid_uid);`,
+      ], 'write');
+
+      adminsTableReady = true;
 
       await migrateInitialDataIfEmpty();
       initialized = true;

@@ -1,6 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
 import { initCronWorker } from './utils/cronWorker';
 import { initDatabase } from './utils/tursoClient';
+import { getVerifiedSession } from './utils/authSession';
 
 // Inisialisasi background cron worker & koneksi database Turso lebih awal (warmup)
 initCronWorker();
@@ -23,19 +24,20 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pathname === '/manifest.webmanifest' ||
     pathname === '/manifest.json' ||
     pathname === '/pwa-init.js' ||
-    pathname === '/login'
+    pathname === '/login' ||
+    pathname === '/daftar'
   ) {
     return next();
   }
 
-  // 2. Cek sesi autentikasi dari cookie
-  const authSession = context.cookies.get('auth_session')?.value;
-  if (!authSession) {
+  // 2. Cek sesi autentikasi terverifikasi dari HttpOnly signed cookie (auth_token)
+  const session = getVerifiedSession(context.request, context.cookies);
+  if (!session) {
     return context.redirect('/login');
   }
 
   // 3. Jika role siswa atau guru biasa membuka root (/), arahkan ke profil siswa
-  if (pathname === '/' && (authSession === 'siswa' || authSession === 'guru')) {
+  if (pathname === '/' && (session.role === 'siswa' || session.role === 'guru')) {
     return context.redirect('/profil-siswa');
   }
 

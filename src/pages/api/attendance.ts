@@ -1,22 +1,43 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
-import { getStudents, getLogs, saveLog, clearLogs, syncDailyAttendanceAndPermissions, type AttendanceLog } from '../../utils/attendanceStorage';
+import { getVerifiedSession, jsonAuthError } from '../../utils/authSession';
+import { getStudents, getLogs, saveLog, clearLogs, deleteStudentAlpaLogsForDate, syncDailyAttendanceAndPermissions, type AttendanceLog } from '../../utils/attendanceStorage';
 import { getSettings, timeToMinutes } from '../../utils/settingsStorage';
 import { attendanceEmitter } from '../../utils/attendanceEvents';
-import { getStudentPointSummary, calculatePointDeduction, savePointDeduction } from '../../utils/pointsStorage';
+import { getStudentPointSummary, calculatePointDeduction, savePointDeduction, applyAlpaPointDeductionOnce } from '../../utils/pointsStorage';
+import { isHolidayDate } from '../../utils/holidayStorage';
+import { getPermissions } from '../../utils/permissionStorage';
 
-let lastCheckedDate = '';
+let lastSyncTimestamp = 0;
+const SYNC_THROTTLE_MS = 60 * 1000;
 
-export const GET: APIRoute = async () => {
-  const todayWib = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
-  if (lastCheckedDate !== todayWib) {
-    lastCheckedDate = todayWib;
+export const GET: APIRoute = async ({ request, cookies }) => {
+  const session = getVerifiedSession(request, cookies);
+  if (!session) {
+    return jsonAuthError('Sesi login diperlukan untuk mengakses log presensi.', 401);
+  }
+  const now = Date.now();
+  if (now - lastSyncTimestamp > SYNC_THROTTLE_MS) {
+    lastSyncTimestamp = now;
     // Jalankan sinkronisasi mandiri di background tanpa memblokir respons HTTP user
     syncDailyAttendanceAndPermissions().catch(() => {});
   }
   const logs = await getLogs();
+  let visibleLogs = logs;
+  if (!session.isStaff) {
+    const students = await getStudents();
+    const me = students.find((s) => s.id === session.id);
+    const myRfid = (me?.rfidUid || '').trim();
+    const myNameLower = (me?.name || '').trim().toLowerCase();
+    visibleLogs = logs.filter(
+      (l) =>
+        l.status === 'Libur' ||
+        (myRfid !== '' && l.rfidUid === myRfid) ||
+        (myNameLower !== '' && l.name.trim().toLowerCase() === myNameLower)
+    );
+  }
   // Lindungi UID Admin agar tidak terekspos di log presensi frontend
-  const safeLogs = logs.map((l) => {
+  const safeLogs = visibleLogs.map((l) => {
     if (l.role === 'admin') {
       return { ...l, rfidUid: '' };
     }
@@ -30,10 +51,9 @@ export const GET: APIRoute = async () => {
   });
 };
 
-export const DELETE: APIRoute = async ({ request }) => {
-  const cookieHeader = request.headers.get('cookie') || '';
-  const hasAdminSession = cookieHeader.includes('auth_session=admin');
-  if (!hasAdminSession && !request.headers.get('x-dev-bypass')) {
+export const DELETE: APIRoute = async ({ request, cookies }) => {
+  const session = getVerifiedSession(request, cookies);
+  if (!session?.isAdmin) {
     return new Response(JSON.stringify({ status: 'error', message: 'Akses Ditolak: Hanya Administrator yang berhak mereset log presensi.' }), {
       status: 403,
       headers: { 'Content-Type': 'application/json' },
@@ -83,11 +103,11 @@ function extractPayloadValue(body: any, fallbackText: string): string {
   return fallbackText || '';
 }
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, cookies }) => {
   try {
-    const todayWib = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
-    if (lastCheckedDate !== todayWib) {
-      lastCheckedDate = todayWib;
+    const currentTime = Date.now();
+    if (currentTime - lastSyncTimestamp > SYNC_THROTTLE_MS) {
+      lastSyncTimestamp = currentTime;
       // Jalankan sinkronisasi mandiri di background tanpa menahan proses tap RFID
       syncDailyAttendanceAndPermissions().catch(() => {});
     }
@@ -111,13 +131,6 @@ export const POST: APIRoute = async ({ request }) => {
 
     const uid = extractDecimalUid(rawInput);
 
-    console.log('\n==================================================');
-    console.log('📡 [PRESENSI API] Data Masuk dari Scanner / IoT:');
-    console.log('--------------------------------------------------');
-    console.log('Raw Data     : ' + (rawInput ? rawInput.replace(/\n\s*/g, ' | ') : '(kosong)'));
-    console.log('Filter UID   : [' + uid + ']');
-    console.log('==================================================');
-
     if (!uid) {
       return makeDeniedResponse('UID_EMPTY', 'ID/UID wajib dikirim', 'ID/UID KOSONG', 'TEMPEL KARTU', 2);
     }
@@ -136,11 +149,15 @@ export const POST: APIRoute = async ({ request }) => {
       );
     });
     if (!student) {
-      console.log(`❌ [PRESENSI] UID [${uid}] BELUM TERDAFTAR di database.\n`);
+      console.warn(`[PRESENSI] UID [${uid}] belum terdaftar.`);
       return makeDeniedResponse('CARD_UNKNOWN', `ID/UID [${uid}] belum terdaftar di sistem`, 'KARTU TDK ADA', 'HUBUNGI PETUGAS', 3);
     }
 
-    console.log(`✅ [PRESENSI] Siswa Terdeteksi: ${student.name} (${student.className})\n`);
+    if (student.role === 'admin') {
+      return makeDeniedResponse('ADMIN_NO_ATTENDANCE', 'Akun Administrator tidak mengikuti presensi gerbang.', 'AKUN ADMIN', 'TIDAK PRESENSI', 2);
+    }
+
+    console.info(`[PRESENSI] ${student.name} (${student.className})`);
 
     // Tolak presensi jika siswa telah berstatus Alumni
     if (student.className && (student.className.toLowerCase().includes('alumni') || student.className.toLowerCase().includes('lulus'))) {
@@ -153,40 +170,81 @@ export const POST: APIRoute = async ({ request }) => {
     const masukMinutes = timeToMinutes(settings.jamMasuk);
     const pulangMinutes = timeToMinutes(settings.jamPulang);
 
-    // Waktu WIB & Support Simulasi Waktu
+    // Proteksi: Simulasi waktu hanya boleh digunakan oleh Admin Murni
+    const authSession = getVerifiedSession(request, cookies);
+    const isPureAdmin = Boolean(authSession?.isPureAdmin);
+
+    // Waktu WIB & Support Simulasi Waktu (Khusus Admin Murni)
     const now = new Date();
     const dateStr = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
     const realTimeStr = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' });
-    const customTime = (body.simulatedTime || body.time || body.scanTime || '').trim();
-    const timeStr = customTime ? (customTime.length === 5 ? `${customTime}:00` : customTime) : realTimeStr;
+    const rawCustomTime = (body.simulatedTime || body.time || body.scanTime || '').trim();
+    let customTime = '';
+    if (isPureAdmin && rawCustomTime) {
+      const tm = rawCustomTime.match(/^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/);
+      if (!tm) {
+        return makeDeniedResponse('INVALID_SIMULATED_TIME', 'Format waktu simulasi harus HH:MM (00:00 - 23:59)', 'FORMAT WAKTU SALAH', 'GUNAKAN HH:MM', 2);
+      }
+      customTime = `${tm[1].padStart(2, '0')}:${tm[2]}:${tm[3] || '00'}`;
+    }
+    const timeStr = customTime || realTimeStr;
 
     const [hh, mm] = timeStr.split(':').map(Number);
     const totalMinutes = hh * 60 + mm;
 
     // Tentukan Sesi Presensi: Pagi (Masuk) atau Siang (Pulang)
-    const validCustomType = body.type === 'masuk' || body.type === 'pulang' ? body.type : undefined;
+    const validCustomType = (isPureAdmin && (body.type === 'masuk' || body.type === 'pulang')) ? body.type : undefined;
     const session: 'masuk' | 'pulang' = validCustomType || (totalMinutes < pulangMinutes ? 'masuk' : 'pulang');
 
-    const isStaff = student.role === 'guru' || student.role === 'admin';
+    const isStaff = student.role === 'guru';
 
-    // Step 1b: Cek Hari Libur / Akhir Pekan (Hari Minggu)
-    const isSunday = new Date(dateStr + 'T12:00:00+07:00').getDay() === 0;
-    if (isSunday && !isStaff) {
-      return makeDeniedResponse('HOLIDAY', 'Hari ini hari Minggu (Libur KBM Sekolah)', 'HARI LIBUR', 'TIDAK ADA KBM', 2);
+    // Step 1b: Cek Hari Libur (Minggu / Libur Nasional / Libur Semester)
+    const holidayInfo = await isHolidayDate(dateStr);
+    if (holidayInfo.isHoliday && !isStaff) {
+      const reason = holidayInfo.label ? `Hari ini libur: ${holidayInfo.label}` : 'Hari ini hari libur sekolah (Tidak ada KBM)';
+      return makeDeniedResponse('HOLIDAY', reason, 'HARI LIBUR', 'TIDAK ADA KBM', 2);
     }
 
-    // Step 2: Cek jadwal gerbang umum (05:00 WIB hingga 23:00 WIB)
-    if (totalMinutes < 5 * 60 || totalMinutes > 23 * 60) {
-      return makeDeniedResponse('OUT_OF_HOURS', 'Di luar jadwal operasional gerbang (05:00 - 23:00 WIB)', 'GERBANG DITUTUP', 'LUAR JADWAL KBM', 3);
+    // Step 2: Cek jadwal gerbang umum (05:00 - 22:59 WIB; tutup tepat pukul 23:00 untuk arsip harian)
+    if (totalMinutes < 5 * 60 || totalMinutes >= 23 * 60) {
+      return makeDeniedResponse('OUT_OF_HOURS', 'Di luar jadwal operasional gerbang (05:00 - 22:59 WIB, tutup pukul 23:00 WIB)', 'GERBANG DITUTUP', 'LUAR JADWAL KBM', 3);
     }
 
-    // Step 2b: Cek jadwal khusus siswa (tolak jika di luar jadwal operasional)
+    // Step 2b: Cek jadwal khusus siswa (tolak jika punya izin aktif atau di luar jadwal operasional)
     if (!isStaff) {
       const toleransiMinutes = timeToMinutes(settings.jamToleransi || '07:40');
       const tutupPulangMinutes = timeToMinutes(settings.jamTutupPulang || '15:00');
 
-      // Ambil log harian untuk deteksi konteks siswa (apakah sudah masuk pagi)
-      const currentLogs = await getLogs();
+      const [currentLogs, allPermissions] = await Promise.all([
+        getLogs(),
+        getPermissions(true),
+      ]);
+
+      const activePermit = allPermissions.find(
+        (p) =>
+          p.status === 'Disetujui' &&
+          dateStr >= p.startDate &&
+          dateStr <= (p.endDate || p.startDate) &&
+          (p.studentId === student.id ||
+            (p.name && student.name && p.name.trim().toLowerCase() === student.name.trim().toLowerCase())),
+      );
+      const permitLog = currentLogs.find(
+        (l) =>
+          l.rfidUid.toUpperCase() === student.rfidUid.toUpperCase() &&
+          l.date === dateStr &&
+          (l.status === 'Izin' || l.status === 'Dispensasi' || l.status === 'Sakit'),
+      );
+      if (activePermit || permitLog) {
+        const permitType = activePermit?.categoryLabel || permitLog?.status || 'Izin';
+        return makeDeniedResponse(
+          'PERMIT_ACTIVE',
+          `${student.name} berstatus ${permitType} (Disetujui) hari ini. Status tetap ${permitType}, tidak perlu tap gerbang.`,
+          'STATUS IZIN AKTIF',
+          'TIDAK PERLU TAP',
+          2,
+        );
+      }
+
       const hasMorningTap = currentLogs.some(
         (l) => l.rfidUid.toUpperCase() === student.rfidUid.toUpperCase() && l.date === dateStr && l.type === 'masuk' && l.status !== 'Alpa'
       );
@@ -268,14 +326,14 @@ export const POST: APIRoute = async ({ request }) => {
 
     if (isStaff) {
       status = 'Hadir';
-      message = `Presensi ${student.role === 'admin' ? 'Administrator' : 'Pendidik'} Berhasil (${student.name}) - Hadir Bertugas`;
+      message = `Presensi Pendidik Berhasil (${student.name}) - Hadir Bertugas`;
     } else if (session === 'masuk') {
       const isLate = totalMinutes > masukMinutes;
       status = isLate ? 'Terlambat' : 'Hadir';
 
       if (isLate) {
         const minutesLate = totalMinutes - masukMinutes;
-        const { pointsDeducted, reason } = calculatePointDeduction(minutesLate);
+        const { pointsDeducted, reason } = calculatePointDeduction(minutesLate, settings);
         if (pointsDeducted > 0) {
           const deductionRecord = {
             id: `DED-${Date.now()}`,
@@ -308,9 +366,17 @@ export const POST: APIRoute = async ({ request }) => {
       const morningLog = allLogs.find((l) => l.rfidUid.toUpperCase() === student.rfidUid.toUpperCase() && l.date === dateStr && l.type === 'masuk');
 
       if (!morningLog || morningLog.status === 'Alpa') {
-        // Siswa tidak hadir di waktu pagi -> status tetap Alpa dan gerbang ditolak
-        const alpaLog: AttendanceLog = {
-          id: `ATT-${Date.now()}`,
+        // Siswa tidak hadir di waktu pagi -> status tetap Alpa dan gerbang ditolak (1 log pulang Alpa & 1x potong poin per hari)
+        const pulangAlpaId = `ATT-ALPA-PULANG-${student.id}-${dateStr}`;
+        const existingPulangAlpa = allLogs.find(
+          (l) =>
+            l.date === dateStr &&
+            l.type === 'pulang' &&
+            l.status === 'Alpa' &&
+            (l.id === pulangAlpaId || l.rfidUid.toUpperCase() === student.rfidUid.toUpperCase()),
+        );
+        const alpaLog: AttendanceLog = existingPulangAlpa || {
+          id: pulangAlpaId,
           rfidUid: student.rfidUid,
           name: student.name,
           className: student.className,
@@ -320,9 +386,22 @@ export const POST: APIRoute = async ({ request }) => {
           type: 'pulang',
           status: 'Alpa',
         };
-        await saveLog(alpaLog);
+        if (!existingPulangAlpa) {
+          await saveLog(alpaLog);
+        }
 
-        attendanceEmitter.emit('attendance', { type: 'new_log', log: alpaLog, deduction: null, remainingPoints: studentPoints });
+        const alpaDed = await applyAlpaPointDeductionOnce(
+          student,
+          dateStr,
+          timeStr,
+          settings,
+          'Alpa: Tidak melakukan presensi masuk pagi (ditolak saat sesi pulang)',
+        );
+        if (alpaDed) {
+          studentPoints = Math.max(0, studentPoints - alpaDed.pointsDeducted);
+        }
+
+        attendanceEmitter.emit('attendance', { type: 'new_log', log: alpaLog, deduction: alpaDed, remainingPoints: studentPoints });
 
         return new Response(
           JSON.stringify({
@@ -331,7 +410,7 @@ export const POST: APIRoute = async ({ request }) => {
             message: `Akses Ditolak (${student.name}): Anda tidak terdaftar presensi masuk pagi. Status tetap Alpa, silahkan melapor ke guru piket.`,
             data: alpaLog,
             points: studentPoints,
-            deduction: null,
+            deduction: alpaDed,
             lcd: { line1: student.name.slice(0, 16).toUpperCase(), line2: 'ALPA-TEMUI PIKET' },
             beep: 3,
             gate: false,
@@ -361,10 +440,12 @@ export const POST: APIRoute = async ({ request }) => {
       status,
     };
 
+    if (newLog.type === 'masuk' && newLog.status !== 'Alpa') {
+      await deleteStudentAlpaLogsForDate(student.id, student.rfidUid, dateStr);
+    }
     await saveLog(newLog);
 
-    const clientLog = student.role === 'admin' ? { ...newLog, rfidUid: '' } : newLog;
-    attendanceEmitter.emit('attendance', { type: 'new_log', log: clientLog, deduction: deductionInfo, remainingPoints: studentPoints });
+    attendanceEmitter.emit('attendance', { type: 'new_log', log: newLog, deduction: deductionInfo, remainingPoints: studentPoints });
 
     let lcdLine1 = student.name.slice(0, 16).toUpperCase();
     let lcdLine2 = 'HADIR';
@@ -393,7 +474,7 @@ export const POST: APIRoute = async ({ request }) => {
         status: 'success',
         code: codeStr,
         message,
-        data: clientLog,
+        data: newLog,
         points: studentPoints,
         deduction: deductionInfo,
         lcd: { line1: lcdLine1, line2: lcdLine2.slice(0, 16) },

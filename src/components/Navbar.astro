@@ -8,13 +8,20 @@ interface Props {
   title: string;
 }
 
+import { getVerifiedSession } from "../utils/authSession";
 const { title } = Astro.props;
+const session = getVerifiedSession(Astro.request, Astro.cookies);
+const isSiswaInitial = Boolean(session && session.role === "siswa" && !session.isAdmin);
 ---
 
 <!-- Navbar Header -->
 
 <header
-  class="h-14 sm:h-16 px-3.5 sm:px-8 border-b border-slate-200/90 bg-white/80 backdrop-blur-md flex items-center justify-between shrink-0 sticky top-0 z-30 transition-all duration-200"
+  id="top-navbar"
+  data-nav-lcd-mode="idle"
+  data-nav-idle-phase="look"
+  data-nav-lcd-tone="normal"
+  class="h-14 sm:h-16 px-3.5 sm:px-8 border-b border-slate-200/90 bg-white flex items-center justify-between gap-2 shrink-0 sticky top-0 z-30 transition-colors duration-200"
 >
   <!-- Left: Breadcrumb / Title -->
   <nav
@@ -23,17 +30,27 @@ const { title } = Astro.props;
   >
     <a
       id="navbar-breadcrumb-link"
-      href="/"
-      class="hover:text-blue-600 transition-colors duration-200 shrink-0">Dashboard</a
+      href={isSiswaInitial ? undefined : "/"}
+      class={isSiswaInitial
+        ? "text-slate-700 font-bold cursor-default shrink-0"
+        : "hover:text-blue-600 transition-colors duration-200 shrink-0"}
+      >{isSiswaInitial ? "Portal Siswa" : "Dashboard"}</a
     >
-    <span class="text-slate-300 shrink-0" aria-hidden="true">/</span>
-    <h2 class="text-xs sm:text-sm font-bold text-slate-900 tracking-tight truncate max-w-[120px] xs:max-w-[180px] sm:max-w-none">
+    <span
+      id="navbar-breadcrumb-sep"
+      class={`${isSiswaInitial ? "hidden sm:inline " : ""}text-slate-300 shrink-0`}
+      aria-hidden="true">/</span
+    >
+    <h2
+      id="navbar-page-title"
+      class={`${isSiswaInitial ? "hidden sm:block " : ""}text-xs sm:text-sm font-bold text-slate-900 tracking-tight truncate max-w-[120px] xs:max-w-[180px] sm:max-w-none`}
+    >
       {title}
     </h2>
   </nav>
 
   <!-- Right: Live Clock, Status, Notification, Calendar -->
-  <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+  <div class="flex items-center gap-2.5 sm:gap-4 shrink-0">
     <!-- Live WIB Clock Widget with countdown to reset -->
     <div
       class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 bg-slate-100/90 border border-slate-200 text-slate-700 text-xs font-mono font-medium shadow-xs"
@@ -47,23 +64,6 @@ const { title } = Astro.props;
         id="resetCountdown"
         title="Waktu otomatis reset harian sistem pukul 23:00"
         >Reset dlm 11j 0m</span
-      >
-    </div>
-
-    <!-- Notification Bell with Pending Counter -->
-    <div class="relative">
-      <button
-        class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-1 active:scale-95"
-        title="Notifikasi Absen Tertunda"
-        aria-label="5 notifikasi absensi belum diverifikasi"
-      >
-        <span class="material-symbols-outlined text-sm sm:text-base"
-          >notifications
-        </span>
-      </button>
-      <span
-        class="absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-white shadow-xs"
-        >5</span
       >
     </div>
 
@@ -93,6 +93,57 @@ const { title } = Astro.props;
       </div>
     </div>
 
+    <!-- Mini LCD Robot (Khusus Login Role Siswa) -->
+    <div
+      id="student-navbar-lcd"
+      class={`${isSiswaInitial ? "flex" : "hidden"} items-center shrink-0`}
+    >
+      <button
+        type="button"
+        id="student-lcd-trigger"
+        aria-expanded="false"
+        aria-controls="student-lcd-popover"
+        aria-label="Asisten LCD Siswa"
+        title="Ketuk untuk membuka asisten LCD"
+        class="flex items-center min-h-[44px] min-w-[54px] px-1 py-1 rounded-xl bg-[#081734] border border-slate-700/70 hover:border-sky-400/70 active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+      >
+        <span class="flex items-center gap-2 px-2 py-1.5 rounded-[calc(0.75rem-0.25rem)] bg-[#071224] border border-sky-300/40">
+          <svg
+            viewBox="0 0 132 58"
+            class="nav-lcd-eyes-svg w-[42px] h-[20px] sm:w-[46px] sm:h-[22px] overflow-visible shrink-0"
+            aria-hidden="true"
+          >
+            <g class="nav-lcd-rig">
+              <g class="nav-lcd-look">
+                <g class="nav-lcd-blink">
+                  <rect class="nav-lcd-eye-box" x="18" y="8" width="32" height="33" rx="9" />
+                  <rect class="nav-lcd-eye-box" x="82" y="8" width="32" height="33" rx="9" />
+                  <path class="nav-lcd-eye-happy" d="M 18 30 Q 34 11 50 30" />
+                  <path class="nav-lcd-eye-happy" d="M 82 30 Q 98 11 114 30" />
+                  <path class="nav-lcd-eye-warn" d="M 22 14 L 46 25 L 22 36" />
+                  <path class="nav-lcd-eye-warn" d="M 110 14 L 86 25 L 110 36" />
+                </g>
+              </g>
+              <path class="nav-lcd-mouth-smile" d="M 55 44 Q 66 51 77 44" />
+              <path
+                class="nav-lcd-mouth-talk"
+                d="M 55 43 Q 66 45 77 43 C 77 52 72 54 66 54 C 60 54 55 52 55 43 Z"
+              />
+            </g>
+          </svg>
+          <span
+            id="student-lcd-inline-text"
+            class="hidden xl:block text-[11px] font-semibold text-slate-100 max-w-[230px] truncate"
+          >
+            Siap memandu portal siswa
+          </span>
+        </span>
+      </button>
+      <span id="student-lcd-sr" class="sr-only" aria-live="polite">
+        Siap memandu portal siswa
+      </span>
+    </div>
+
     <!-- Login Portal Civitas / Green Logout Button -->
     <div
       class="relative pl-1 sm:pl-2 sm:border-l border-slate-200 flex items-center gap-1.5"
@@ -119,7 +170,200 @@ const { title } = Astro.props;
       </button>
     </div>
   </div>
+
+  <!-- Popover LCD Ucapan Siswa (Mobile, Tablet & Desktop) -->
+  <div
+    id="student-lcd-popover"
+    role="status"
+    class="hidden absolute left-3.5 right-3.5 sm:left-auto sm:right-8 top-[calc(100%+0.45rem)] sm:w-[330px] z-40 rounded-2xl bg-[#081734] border border-white/15 p-1.5 shadow-xl"
+  >
+    <div class="rounded-[calc(1rem-0.375rem)] bg-[#071224] border border-sky-300/40 px-3.5 py-2.5 flex items-center gap-3">
+      <svg
+        viewBox="0 0 132 58"
+        class="nav-lcd-eyes-svg w-[48px] h-[24px] overflow-visible shrink-0"
+        aria-hidden="true"
+      >
+        <g class="nav-lcd-rig">
+          <g class="nav-lcd-look">
+            <g class="nav-lcd-blink">
+              <rect class="nav-lcd-eye-box" x="18" y="8" width="32" height="33" rx="9" />
+              <rect class="nav-lcd-eye-box" x="82" y="8" width="32" height="33" rx="9" />
+              <path class="nav-lcd-eye-happy" d="M 18 30 Q 34 11 50 30" />
+              <path class="nav-lcd-eye-happy" d="M 82 30 Q 98 11 114 30" />
+              <path class="nav-lcd-eye-warn" d="M 22 14 L 46 25 L 22 36" />
+              <path class="nav-lcd-eye-warn" d="M 110 14 L 86 25 L 110 36" />
+            </g>
+          </g>
+          <path class="nav-lcd-mouth-smile" d="M 55 44 Q 66 51 77 44" />
+          <path
+            class="nav-lcd-mouth-talk"
+            d="M 55 43 Q 66 45 77 43 C 77 52 72 54 66 54 C 60 54 55 52 55 43 Z"
+          />
+        </g>
+      </svg>
+      <div class="min-w-0 flex-1 space-y-0.5">
+        <span
+          id="student-lcd-badge"
+          class="inline-block text-[10px] font-mono font-bold uppercase tracking-wider text-sky-200"
+        >
+          Ringkasan Siswa
+        </span>
+        <p class="text-xs font-bold text-slate-50 leading-snug break-words">
+          <span id="student-lcd-typed">Halo! Ketuk wajahku untuk cek info harianmu.</span><span
+            id="student-lcd-caret"
+            class="nav-lcd-caret hidden"
+            aria-hidden="true"
+          ></span>
+        </p>
+      </div>
+    </div>
+  </div>
 </header>
+
+<style is:global>
+  .nav-lcd-eyes-svg {
+    color: #7dd3fc;
+    transition: color 260ms ease;
+  }
+  .nav-lcd-look,
+  .nav-lcd-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 360ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .nav-lcd-blink {
+    transform-origin: 50% 58%;
+  }
+  .nav-lcd-eye-box {
+    fill: currentColor;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity 240ms cubic-bezier(0.32, 0.72, 0, 1),
+      transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .nav-lcd-eye-happy,
+  .nav-lcd-eye-warn,
+  .nav-lcd-mouth-smile {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity 220ms cubic-bezier(0.32, 0.72, 0, 1),
+      transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .nav-lcd-mouth-smile {
+    stroke-width: 5;
+    transform: scaleX(0.65);
+  }
+  .nav-lcd-mouth-talk {
+    fill: currentColor;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: 50% 15%;
+    transform: scaleY(0.25);
+    transition: opacity 180ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .nav-lcd-caret {
+    display: inline-block;
+    width: 2px;
+    height: 0.9em;
+    margin-left: 2px;
+    vertical-align: -0.1em;
+    border-radius: 1px;
+    background-color: #7dd3fc;
+  }
+
+  #top-navbar[data-nav-lcd-mode="idle"][data-nav-idle-phase="smile"] .nav-lcd-eye-box,
+  #top-navbar[data-nav-lcd-mode="talk"] .nav-lcd-eye-box,
+  #top-navbar[data-nav-lcd-mode="happy"] .nav-lcd-eye-box,
+  #top-navbar[data-nav-lcd-mode="warn"] .nav-lcd-eye-box {
+    opacity: 0;
+    transform: scaleY(0.15);
+  }
+  #top-navbar[data-nav-lcd-mode="idle"][data-nav-idle-phase="smile"] .nav-lcd-eye-happy,
+  #top-navbar[data-nav-lcd-mode="talk"]:not([data-nav-lcd-tone="warn"]) .nav-lcd-eye-happy,
+  #top-navbar[data-nav-lcd-mode="happy"] .nav-lcd-eye-happy,
+  #top-navbar[data-nav-lcd-mode="idle"][data-nav-idle-phase="smile"] .nav-lcd-mouth-smile,
+  #top-navbar[data-nav-lcd-mode="happy"] .nav-lcd-mouth-smile {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  #top-navbar[data-nav-lcd-mode="talk"] .nav-lcd-mouth-talk {
+    opacity: 1;
+  }
+  #top-navbar[data-nav-lcd-mode="happy"] .nav-lcd-eyes-svg,
+  #top-navbar[data-nav-lcd-mode="talk"][data-nav-lcd-tone="happy"] .nav-lcd-eyes-svg {
+    color: #6ee7b7;
+  }
+  #top-navbar[data-nav-lcd-mode="warn"] .nav-lcd-eyes-svg,
+  #top-navbar[data-nav-lcd-mode="talk"][data-nav-lcd-tone="warn"] .nav-lcd-eyes-svg {
+    color: #fcd34d;
+  }
+  #top-navbar[data-nav-lcd-mode="warn"] .nav-lcd-eye-warn,
+  #top-navbar[data-nav-lcd-mode="talk"][data-nav-lcd-tone="warn"] .nav-lcd-eye-warn {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes navLcdBlink {
+      0%, 92%, 100% {
+        transform: scaleY(1);
+      }
+      95%, 97% {
+        transform: scaleY(0.08);
+      }
+    }
+    @keyframes navLcdLook {
+      0%, 20% {
+        transform: translate3d(0, 0, 0);
+      }
+      35%, 52% {
+        transform: translate3d(-9px, 0, 0);
+      }
+      66%, 82% {
+        transform: translate3d(9px, 0, 0);
+      }
+      92%, 100% {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+    @keyframes navLcdTalk {
+      0%, 100% {
+        transform: scale(0.85, 0.25);
+      }
+      22% {
+        transform: scale(1.04, 1);
+      }
+      45% {
+        transform: scale(0.92, 0.42);
+      }
+      72% {
+        transform: scale(1.02, 0.9);
+      }
+    }
+    #top-navbar .nav-lcd-blink {
+      animation: navLcdBlink 5.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    #top-navbar[data-nav-lcd-mode="idle"][data-nav-idle-phase="smile"] .nav-lcd-blink,
+    #top-navbar[data-nav-lcd-mode="talk"] .nav-lcd-blink,
+    #top-navbar[data-nav-lcd-mode="happy"] .nav-lcd-blink,
+    #top-navbar[data-nav-lcd-mode="warn"] .nav-lcd-blink {
+      animation: none;
+    }
+    #top-navbar[data-nav-lcd-mode="idle"][data-nav-idle-phase="look"] .nav-lcd-look {
+      animation: navLcdLook 6.5s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+    }
+    #top-navbar[data-nav-lcd-mode="talk"] .nav-lcd-mouth-talk {
+      animation: navLcdTalk 1.45s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+    }
+  }
+</style>
 
 <script>
   function updateNavbarDate() {
@@ -161,12 +405,17 @@ const { title } = Astro.props;
     const logoutBtn = document.getElementById("navbar-logout-btn");
     const logoutText = document.getElementById("navbar-logout-text");
 
-    const hasAuthCookie = document.cookie.split(';').some(c => c.trim().startsWith('auth_session=') && !c.trim().endsWith('='));
+    const sessionCookiePair = document.cookie
+      .split(";")
+      .map((c) => c.trim())
+      .find((c) => c.startsWith("auth_session=") && !c.endsWith("="));
+    const authSessionCookie = sessionCookiePair ? sessionCookiePair.split("=")[1] : "";
+    const hasAuthCookie = Boolean(authSessionCookie);
 
     if (authRaw || authRole || hasAuthCookie) {
-      let civ: any = { name: "Admin", role: "admin", tag: "" };
+      let civ: any = {};
       try {
-        if (authRaw) civ = JSON.parse(authRaw);
+        if (authRaw) civ = JSON.parse(authRaw) || {};
       } catch {}
 
       // Sembunyikan tombol login, tampilkan tombol Logout hijau di sebelah kanan (Mobile & Desktop)
@@ -179,44 +428,396 @@ const { title } = Astro.props;
           logoutText.textContent = `Logout`;
         }
         logoutBtn.title = `Klik untuk Logout (${civ.name || "User"})`;
-        logoutBtn.onclick = () => {
-          if (typeof (window as any).performLogout === 'function') {
-            (window as any).performLogout();
+        logoutBtn.onclick = async () => {
+          try {
+            sessionStorage.removeItem("student_lcd_summary");
+          } catch {}
+          if (typeof (window as any).performLogout === "function") {
+            await (window as any).performLogout();
           } else {
             localStorage.removeItem("auth_civitas");
             localStorage.removeItem("auth_role");
             sessionStorage.removeItem("auth_active");
             sessionStorage.removeItem("bypass_login");
             document.cookie = "auth_session=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+            document.cookie = "auth_tag=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+            await Promise.race([
+              fetch("/api/auth/logout", { method: "POST", keepalive: true }),
+              new Promise((r) => setTimeout(r, 800)),
+            ]).catch(() => {});
             window.location.replace("/login");
           }
         };
       }
 
       const isKepsekOrWaka = civ.tag === "kepsek" || civ.tag === "waka";
+      const resolvedRole =
+        civ.role || authRole || (authSessionCookie === "siswa" ? "siswa" : "");
+      const isSiswaUser = !isKepsekOrWaka && resolvedRole === "siswa";
 
-      if (civ.role === "siswa") {
+      if (isSiswaUser) {
         const breadcrumbLink = document.getElementById(
           "navbar-breadcrumb-link",
         );
+        const breadcrumbSep = document.getElementById("navbar-breadcrumb-sep");
+        const pageTitle = document.getElementById("navbar-page-title");
         if (breadcrumbLink) {
           breadcrumbLink.removeAttribute("href");
           breadcrumbLink.textContent = "Portal Siswa";
           breadcrumbLink.className =
-            "text-slate-400 font-semibold cursor-default";
+            "text-slate-700 font-bold cursor-default shrink-0";
         }
-      } else if (
-        !isKepsekOrWaka &&
-        (civ.role === "guru" || authRole === "guru")
-      ) {
-        const breadcrumbLink = document.getElementById(
-          "navbar-breadcrumb-link",
-        );
-        if (breadcrumbLink) {
-          breadcrumbLink.removeAttribute("href");
-          breadcrumbLink.textContent = "Portal Guru";
-          breadcrumbLink.className =
-            "text-slate-400 font-semibold cursor-default";
+        breadcrumbSep?.classList.add("hidden", "sm:inline");
+        pageTitle?.classList.add("hidden", "sm:block");
+
+        const topNav = document.getElementById("top-navbar");
+        const lcdWrap = document.getElementById("student-navbar-lcd");
+        const lcdTrigger = document.getElementById("student-lcd-trigger");
+        const lcdPopover = document.getElementById("student-lcd-popover");
+        const lcdInlineText = document.getElementById("student-lcd-inline-text");
+        const lcdBadge = document.getElementById("student-lcd-badge");
+        const lcdTyped = document.getElementById("student-lcd-typed");
+        const lcdCaret = document.getElementById("student-lcd-caret");
+        const lcdSr = document.getElementById("student-lcd-sr");
+
+        lcdWrap?.classList.remove("hidden");
+        lcdWrap?.classList.add("flex");
+
+        type LcdTone = "normal" | "happy" | "warn";
+        type StudentLcdSync = {
+          studentId?: string;
+          name?: string;
+          statusKey?: string;
+          badgeLabel?: string;
+          summaryText?: string;
+          inlineText?: string;
+          tone?: LcdTone;
+          points?: number;
+          spBadge?: string | null;
+          isLocked?: boolean;
+        };
+        type StudentLcdReact = {
+          text: string;
+          inlineText?: string;
+          badgeLabel?: string;
+          tone?: LcdTone;
+          durationMs?: number;
+          openPopover?: boolean;
+          autoCloseMs?: number;
+        };
+
+        let navIdleTimer: ReturnType<typeof setTimeout> | null = null;
+        let navTypeTimer: ReturnType<typeof setTimeout> | null = null;
+        let navReactTimer: ReturnType<typeof setTimeout> | null = null;
+        let navCalmTimer: ReturnType<typeof setTimeout> | null = null;
+        let navAutoCloseTimer: ReturnType<typeof setTimeout> | null = null;
+        let isPopoverOpen = false;
+        let lastAlertSig = "";
+        let syncedState: StudentLcdSync | null = null;
+
+        try {
+          const cachedRaw = sessionStorage.getItem("student_lcd_summary");
+          if (cachedRaw) {
+            const parsed = JSON.parse(cachedRaw);
+            if (!civ.id || !parsed.studentId || parsed.studentId === civ.id) {
+              syncedState = parsed;
+            }
+          }
+        } catch {}
+
+        const clearTimers = () => {
+          if (navIdleTimer) clearTimeout(navIdleTimer);
+          if (navTypeTimer) clearTimeout(navTypeTimer);
+          if (navReactTimer) clearTimeout(navReactTimer);
+          if (navCalmTimer) clearTimeout(navCalmTimer);
+          if (navAutoCloseTimer) clearTimeout(navAutoCloseTimer);
+          navIdleTimer = null;
+          navTypeTimer = null;
+          navReactTimer = null;
+          navCalmTimer = null;
+          navAutoCloseTimer = null;
+        };
+
+        const getIdleInlineText = () => {
+          if (syncedState?.inlineText) return syncedState.inlineText;
+          const first = civ.name ? String(civ.name).split(" ")[0] : "Siswa";
+          return `Halo, ${first} • Siap memandu`;
+        };
+
+        const applyBadge = (label: string, tone: LcdTone = "normal") => {
+          if (!lcdBadge) return;
+          lcdBadge.textContent = label || "Ringkasan Siswa";
+          const colorCls =
+            tone === "warn"
+              ? "text-amber-300"
+              : tone === "happy"
+                ? "text-emerald-300"
+                : "text-sky-200";
+          lcdBadge.className = `inline-block text-[10px] font-mono font-bold uppercase tracking-wider ${colorCls}`;
+        };
+
+        const setNavIdlePhase = (phase: "look" | "smile") => {
+          if (
+            document.hidden ||
+            !topNav ||
+            topNav.getAttribute("data-nav-lcd-mode") !== "idle"
+          ) {
+            return;
+          }
+          topNav.setAttribute("data-nav-idle-phase", phase);
+          navIdleTimer = setTimeout(
+            () => setNavIdlePhase(phase === "look" ? "smile" : "look"),
+            phase === "look" ? 6500 : 2400,
+          );
+        };
+
+        const startNavIdle = () => {
+          if (navIdleTimer) clearTimeout(navIdleTimer);
+          topNav?.setAttribute("data-nav-lcd-tone", "normal");
+          topNav?.setAttribute("data-nav-lcd-mode", "idle");
+          if (lcdInlineText && !isPopoverOpen) {
+            lcdInlineText.textContent = getIdleInlineText();
+          }
+          if (!document.hidden) setNavIdlePhase("look");
+        };
+
+        const typeNavSpeech = (text: string, onDone?: () => void) => {
+          if (navTypeTimer) clearTimeout(navTypeTimer);
+          if (lcdInlineText) lcdInlineText.textContent = text;
+          if (lcdSr) lcdSr.textContent = text;
+          if (!lcdTyped) {
+            onDone?.();
+            return;
+          }
+
+          const reduceMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
+          if (reduceMotion) {
+            lcdTyped.textContent = text;
+            lcdCaret?.classList.add("hidden");
+            onDone?.();
+            return;
+          }
+
+          let idx = 0;
+          lcdTyped.textContent = "";
+          lcdCaret?.classList.remove("hidden");
+          const step = () => {
+            idx += 1;
+            lcdTyped.textContent = text.slice(0, idx);
+            if (idx >= text.length) {
+              lcdCaret?.classList.add("hidden");
+              navTypeTimer = null;
+              onDone?.();
+              return;
+            }
+            navTypeTimer = setTimeout(step, 30);
+          };
+          navTypeTimer = setTimeout(step, 30);
+        };
+
+        const setPopoverOpen = (open: boolean, custom?: StudentLcdReact) => {
+          isPopoverOpen = open;
+          lcdPopover?.classList.toggle("hidden", !open);
+          lcdTrigger?.setAttribute("aria-expanded", open ? "true" : "false");
+          if (navAutoCloseTimer) clearTimeout(navAutoCloseTimer);
+          if (navCalmTimer) clearTimeout(navCalmTimer);
+
+          if (open) {
+            if (navIdleTimer) clearTimeout(navIdleTimer);
+            if (navReactTimer) clearTimeout(navReactTimer);
+            const first = civ.name ? String(civ.name).split(" ")[0] : "Siswa";
+            const msg =
+              custom?.text ||
+              syncedState?.summaryText ||
+              `Halo, ${first}! Ketuk lagi untuk menutup.`;
+            const tone: LcdTone =
+              custom?.tone || syncedState?.tone || "normal";
+            const badge =
+              custom?.badgeLabel ||
+              syncedState?.badgeLabel ||
+              "Ringkasan Siswa";
+
+            applyBadge(badge, tone);
+            topNav?.setAttribute("data-nav-lcd-tone", tone);
+            topNav?.setAttribute("data-nav-lcd-mode", "talk");
+
+            typeNavSpeech(msg, () => {
+              if (!isPopoverOpen) return;
+              // Selesai bicara: tampilkan ekspresi tenang sejenak lalu kembali ke idle
+              const settleMode =
+                tone === "warn" ? "warn" : tone === "happy" ? "happy" : "idle";
+              topNav?.setAttribute("data-nav-lcd-mode", settleMode);
+              navCalmTimer = setTimeout(() => {
+                topNav?.setAttribute("data-nav-lcd-tone", "normal");
+                topNav?.setAttribute("data-nav-lcd-mode", "idle");
+                if (!document.hidden) setNavIdlePhase("look");
+              }, 1100);
+            });
+
+            if (custom?.autoCloseMs && custom.autoCloseMs > 0) {
+              navAutoCloseTimer = setTimeout(() => {
+                if (isPopoverOpen) setPopoverOpen(false);
+              }, custom.autoCloseMs);
+            }
+          } else {
+            if (navTypeTimer) clearTimeout(navTypeTimer);
+            lcdCaret?.classList.add("hidden");
+            startNavIdle();
+          }
+        };
+
+        const syncStudentLcd = (detail: StudentLcdSync) => {
+          if (!detail || typeof detail !== "object") return;
+          syncedState = { ...(syncedState || {}), ...detail };
+          try {
+            sessionStorage.setItem(
+              "student_lcd_summary",
+              JSON.stringify(syncedState),
+            );
+          } catch {}
+
+          if (isPopoverOpen) {
+            applyBadge(
+              syncedState.badgeLabel || "Ringkasan Siswa",
+              syncedState.tone || "normal",
+            );
+          } else {
+            if (lcdInlineText) lcdInlineText.textContent = getIdleInlineText();
+            if (lcdSr) {
+              lcdSr.textContent =
+                syncedState.summaryText || syncedState.inlineText || "";
+            }
+          }
+
+          const isUrgent = Boolean(
+            syncedState.isLocked ||
+              syncedState.spBadge ||
+              syncedState.statusKey === "bolos" ||
+              syncedState.statusKey === "alpa",
+          );
+          const alertSig = `${syncedState.studentId || ""}:${syncedState.statusKey || ""}:${syncedState.points ?? ""}:${syncedState.spBadge || ""}`;
+          if (isUrgent && alertSig !== lastAlertSig && !isPopoverOpen) {
+            lastAlertSig = alertSig;
+            reactStudentLcd({
+              text: syncedState.summaryText || "Periksa status poin dan kehadiranmu.",
+              inlineText: syncedState.inlineText,
+              badgeLabel: syncedState.badgeLabel,
+              tone: "warn",
+              durationMs: 2600,
+            });
+          }
+        };
+
+        const reactStudentLcd = (detail: StudentLcdReact) => {
+          if (!detail || !detail.text) return;
+          if (detail.openPopover) {
+            setPopoverOpen(true, detail);
+            return;
+          }
+
+          if (navIdleTimer) clearTimeout(navIdleTimer);
+          if (navReactTimer) clearTimeout(navReactTimer);
+          if (navCalmTimer) clearTimeout(navCalmTimer);
+
+          const tone: LcdTone = detail.tone || "normal";
+          if (lcdSr) lcdSr.textContent = detail.text;
+
+          if (isPopoverOpen) {
+            setPopoverOpen(true, detail);
+            return;
+          }
+
+          if (lcdInlineText) {
+            lcdInlineText.textContent = detail.inlineText || detail.text;
+          }
+          const reactMode =
+            tone === "warn" ? "warn" : tone === "happy" ? "happy" : "talk";
+          topNav?.setAttribute("data-nav-lcd-tone", tone);
+          topNav?.setAttribute("data-nav-lcd-mode", reactMode);
+
+          navReactTimer = setTimeout(
+            () => {
+              navReactTimer = null;
+              startNavIdle();
+            },
+            detail.durationMs || 2600,
+          );
+        };
+
+        lcdTrigger?.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setPopoverOpen(!isPopoverOpen);
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!isPopoverOpen) return;
+          const target = e.target as Node | null;
+          if (
+            target &&
+            !lcdWrap?.contains(target) &&
+            !lcdPopover?.contains(target)
+          ) {
+            setPopoverOpen(false);
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && isPopoverOpen) {
+            setPopoverOpen(false);
+            lcdTrigger?.focus();
+          }
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            if (navIdleTimer) clearTimeout(navIdleTimer);
+          } else if (
+            !isPopoverOpen &&
+            topNav?.getAttribute("data-nav-lcd-mode") === "idle"
+          ) {
+            setNavIdlePhase("look");
+          }
+        });
+
+        window.addEventListener("beforeunload", clearTimers);
+        window.addEventListener("student-lcd:sync", (e: Event) => {
+          syncStudentLcd((e as CustomEvent<StudentLcdSync>).detail);
+        });
+        window.addEventListener("student-lcd:react", (e: Event) => {
+          reactStudentLcd((e as CustomEvent<StudentLcdReact>).detail);
+        });
+        (window as any).__studentNavLcd = {
+          sync: syncStudentLcd,
+          react: reactStudentLcd,
+        };
+
+        if ((window as any).__pendingStudentLcdState) {
+          syncStudentLcd((window as any).__pendingStudentLcdState);
+          delete (window as any).__pendingStudentLcdState;
+        } else if (syncedState) {
+          if (lcdInlineText) lcdInlineText.textContent = getIdleInlineText();
+        }
+
+        startNavIdle();
+      } else {
+        try {
+          sessionStorage.removeItem("student_lcd_summary");
+        } catch {}
+        if (
+          !isKepsekOrWaka &&
+          (civ.role === "guru" || authRole === "guru")
+        ) {
+          const breadcrumbLink = document.getElementById(
+            "navbar-breadcrumb-link",
+          );
+          if (breadcrumbLink) {
+            breadcrumbLink.removeAttribute("href");
+            breadcrumbLink.textContent = "Portal Guru";
+            breadcrumbLink.className =
+              "text-slate-400 font-semibold cursor-default";
+          }
         }
       }
     } else {

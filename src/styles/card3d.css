@@ -1,0 +1,64 @@
+/**
+ * @file src/styles/card3d.css
+ * @description Hardware-Accelerated CSS 3D Cuboids, Page Background & Machine Vault Animations
+ */
+
+/* 1. Global Page Base for Registration */
+html {
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.daftar-page {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  background-color: #0a38b8;
+  background-image:
+    radial-gradient(
+      circle at 15% 15%,
+      rgba(56, 189, 248, 0.22) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 85% 85%,
+      rgba(14, 165, 233, 0.22) 0%,
+      transparent 45%
+    ),
+    linear-gradient(135deg, #0a38b8 0%, #1d4ed8 50%, #0284c7 100%);
+  background-size: cover;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* 2. Floating Stepper Glass Bar (Ringan di GPU Android tanpa blur berat) */
+.floating-stepper-glass {
+  background: rgba(13, 38, 107, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.35);
+}
+
+/* 3. Hardware 3D Transformations */
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.perspective-1000 {
+  perspective: 1200px;
+}
+
+.perspective-800 {
+  perspective: 800px;
+}
+
+/* 4. 3D Card Hover & Flip Properties */
+.card-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
