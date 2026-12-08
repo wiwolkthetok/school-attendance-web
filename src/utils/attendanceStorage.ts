@@ -1,16 +1,11 @@
 import { turso, initDatabase, ensureAdminsTable } from './tursoClient';
-import { getSettings, getSchedulerState, saveSchedulerState, getAlpaTriggerTime } from './settingsStorage';
+import { getSettings, getSchedulerStateAsync, saveSchedulerStateAsync, getAlpaTriggerTime } from './settingsStorage';
 import {
   getAlpaPointValue,
   buildAlpaDeductionRecord,
   getAlpaDeductedKeysForDate,
   removeAttendanceDeductionsForDates,
 } from './pointsStorage';
-import fs from 'node:fs';
-import path from 'node:path';
-
-const studentsPath = path.resolve('src/data/students.json');
-const logsPath = path.resolve('src/data/attendanceLogs.json');
 
 export interface Student {
   id: string;
@@ -57,11 +52,9 @@ function formatHolidayLabel(dateStr: string, customLabel?: string): string {
   }
 }
 
-const historyPath = path.resolve('src/data/attendanceHistory.json');
-
 import { savePointDeduction } from './pointsStorage';
 import { attendanceEmitter } from './attendanceEvents';
-import { getPermissions, archiveExpiredPermissions, updatePermissionStatus, type Permission } from './permissionStorage';
+import { getPermissions, archiveExpiredPermissions, invalidatePermissionsCache, type Permission } from './permissionStorage';
 import { getHolidays, isHolidayDate, eachDateInRange } from './holidayStorage';
 
 function buildApprovedPermissionKeys(permissions: Permission[], students: Student[], dateStr: string): Set<string> {
@@ -124,19 +117,20 @@ attendanceEmitter.on('attendance', (evt: any) => {
 
 function mapCivitasRow(r: any, forcedRole?: 'siswa' | 'guru' | 'admin'): Student {
   const role = (forcedRole || r.role || 'siswa') as 'siswa' | 'guru' | 'admin';
+  const isStaff = role === 'admin' || role === 'guru';
   return {
     id: String(r.id),
     rfidUid: String(r.rfid_uid),
     name: String(r.name),
     identifier: String(r.identifier || ''),
     role,
-    category: String(r.category || (role === 'admin' ? 'admin' : (role === 'guru' ? 'guru' : 'rpl'))),
+    category: String(r.category || (role === 'admin' ? 'admin' : (role === 'guru' ? 'guru' : ''))),
     className: String(r.class_name || (role === 'admin' ? 'Administrator Sekolah' : '')),
-    address: String(r.address || 'Padang Ratu, Lampung'),
-    email: String(r.email || (r.name ? `${String(r.name).toLowerCase().replace(/[^a-z0-9]/g, '.')}@smkmaarif.sch.id` : '')),
-    phone: String(r.phone || (role === 'admin' ? '+62 812-3456-7890' : (role === 'guru' ? '+62 813-6901-4432' : '+62 821-7788-9900'))),
-    birthDate: String(r.birth_date || (role === 'admin' ? '10 Januari 1980' : (role === 'guru' ? '15 Maret 1984' : '12 Mei 2007'))),
-    gender: String(r.gender || 'L'),
+    address: String(r.address || (isStaff ? 'Padang Ratu, Lampung' : '')),
+    email: String(r.email || (isStaff && r.name ? `${String(r.name).toLowerCase().replace(/[^a-z0-9]/g, '.')}@smkmaarif.sch.id` : '')),
+    phone: String(r.phone || (role === 'admin' ? '+62 812-3456-7890' : (role === 'guru' ? '+62 813-6901-4432' : ''))),
+    birthDate: String(r.birth_date || (role === 'admin' ? '10 Januari 1980' : (role === 'guru' ? '15 Maret 1984' : ''))),
+    gender: String(r.gender || (isStaff ? 'L' : '')),
     tag: String(r.tag || (role === 'admin' ? 'admin' : '')),
   };
 }
@@ -159,36 +153,120 @@ export async function getStudents(forceRefresh = false): Promise<Student[]> {
     cachedStudentsTime = Date.now();
     return result;
   } catch (err) {
-    console.error('Turso getStudents error, fallback ke local JSON:', err);
-    try {
-      if (fs.existsSync(studentsPath)) {
-        const raw = JSON.parse(fs.readFileSync(studentsPath, 'utf-8'));
-        cachedStudents = raw;
-        cachedStudentsTime = Date.now();
-        return raw;
-      }
-      return [];
-    } catch {
-      return [];
-    }
+    console.error('Turso getStudents error:', err);
+    return cachedStudents || [];
   }
 }
 
-export async function saveStudent(studentData: Partial<Student>): Promise<Student> {
+export async function getStudentById(id: string): Promise<Student | null> {
+  const targetId = (id || '').trim();
+  if (!targetId) return null;
+  if (cachedStudents && Date.now() - cachedStudentsTime < STUDENTS_CACHE_TTL) {
+    const cached = cachedStudents.find((s) => s.id === targetId);
+    if (cached) return cached;
+  }
+
+  await Promise.all([initDatabase(), ensureAdminsTable()]);
+  try {
+    const [adminRes, studentRes] = await Promise.all([
+      turso.execute({ sql: 'SELECT * FROM admins WHERE id = ? LIMIT 1;', args: [targetId] }),
+      turso.execute({ sql: 'SELECT * FROM students WHERE id = ? LIMIT 1;', args: [targetId] }),
+    ]);
+    if (adminRes.rows.length > 0) return mapCivitasRow(adminRes.rows[0], 'admin');
+    if (studentRes.rows.length > 0) return mapCivitasRow(studentRes.rows[0]);
+    return null;
+  } catch (err) {
+    console.error('Turso getStudentById error:', err);
+    return cachedStudents?.find((s) => s.id === targetId) || null;
+  }
+}
+
+export async function findStudentByRfid(rawUid: string): Promise<Student | null> {
+  const uid = (rawUid || '').trim().toUpperCase();
+  if (!uid) return null;
+  const uidNoZero = uid.replace(/^0+/, '');
+  if (cachedStudents && Date.now() - cachedStudentsTime < STUDENTS_CACHE_TTL) {
+    const cached = cachedStudents.find((s) => {
+      const sUid = (s.rfidUid || '').trim().toUpperCase();
+      if (!sUid) return false;
+      return sUid === uid || (uidNoZero !== '' && sUid.replace(/^0+/, '') === uidNoZero);
+    });
+    if (cached) return cached;
+  }
+
+  await Promise.all([initDatabase(), ensureAdminsTable()]);
+  try {
+    const [adminRes, studentRes] = await Promise.all([
+      turso.execute({ sql: 'SELECT * FROM admins WHERE UPPER(rfid_uid) = ? LIMIT 1;', args: [uid] }),
+      turso.execute({ sql: 'SELECT * FROM students WHERE UPPER(rfid_uid) = ? LIMIT 1;', args: [uid] }),
+    ]);
+    if (adminRes.rows.length > 0) return mapCivitasRow(adminRes.rows[0], 'admin');
+    if (studentRes.rows.length > 0) return mapCivitasRow(studentRes.rows[0]);
+
+    if (uidNoZero && uidNoZero !== uid) {
+      const [adminFallback, studentFallback] = await Promise.all([
+        turso.execute({ sql: "SELECT * FROM admins WHERE LTRIM(UPPER(rfid_uid), '0') = ? LIMIT 1;", args: [uidNoZero] }),
+        turso.execute({ sql: "SELECT * FROM students WHERE LTRIM(UPPER(rfid_uid), '0') = ? LIMIT 1;", args: [uidNoZero] }),
+      ]);
+      if (adminFallback.rows.length > 0) return mapCivitasRow(adminFallback.rows[0], 'admin');
+      if (studentFallback.rows.length > 0) return mapCivitasRow(studentFallback.rows[0]);
+    }
+    return null;
+  } catch (err) {
+    console.error('Turso findStudentByRfid error:', err);
+    return null;
+  }
+}
+
+export async function findStudentByName(rawName: string): Promise<Student | null> {
+  const nameLower = (rawName || '').trim().toLowerCase();
+  if (!nameLower) return null;
+  if (cachedStudents && Date.now() - cachedStudentsTime < STUDENTS_CACHE_TTL) {
+    const cached = cachedStudents.find((s) => (s.name || '').trim().toLowerCase() === nameLower);
+    if (cached) return cached;
+  }
+
+  await Promise.all([initDatabase(), ensureAdminsTable()]);
+  try {
+    const [adminRes, studentRes] = await Promise.all([
+      turso.execute({ sql: 'SELECT * FROM admins WHERE LOWER(TRIM(name)) = ? LIMIT 1;', args: [nameLower] }),
+      turso.execute({ sql: 'SELECT * FROM students WHERE LOWER(TRIM(name)) = ? LIMIT 1;', args: [nameLower] }),
+    ]);
+    if (adminRes.rows.length > 0) return mapCivitasRow(adminRes.rows[0], 'admin');
+    if (studentRes.rows.length > 0) return mapCivitasRow(studentRes.rows[0]);
+    return null;
+  } catch (err) {
+    console.error('Turso findStudentByName error:', err);
+    return null;
+  }
+}
+
+export async function saveStudent(studentData: Partial<Student> & { quickRegister?: boolean }): Promise<Student> {
   await Promise.all([initDatabase(), ensureAdminsTable()]);
   const prefix = studentData.role === 'admin' ? 'ADM' : (studentData.role === 'guru' ? 'GUR' : 'STD');
   const id = studentData.id || `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   const rfidUid = (studentData.rfidUid || '').toUpperCase().trim();
   const name = studentData.name || 'Nama Civitas';
-  const identifier = studentData.identifier || '0000000000';
   const role = (studentData.role || 'siswa') as 'siswa' | 'guru' | 'admin';
-  const category = studentData.category || (role === 'admin' ? 'admin' : (role === 'guru' ? 'guru' : 'rpl'));
-  const className = studentData.className || (role === 'admin' ? 'Administrator Sekolah' : (role === 'guru' ? 'Dewan Guru' : 'X RPL'));
-  const address = studentData.address || 'Padang Ratu, Lampung';
-  const email = studentData.email || '';
-  const phone = studentData.phone || '';
-  const birthDate = studentData.birthDate || '';
-  const gender = studentData.gender || 'L';
+  const isBlankAllowed = role === 'siswa' && (Boolean(studentData.quickRegister) || Boolean(studentData.id));
+  const identifier = studentData.identifier !== undefined
+    ? String(studentData.identifier).trim()
+    : (isBlankAllowed ? '' : '0000000000');
+  const category = studentData.category !== undefined
+    ? String(studentData.category).trim()
+    : (role === 'admin' ? 'admin' : (role === 'guru' ? 'guru' : (isBlankAllowed ? '' : 'rpl')));
+  const className = studentData.className !== undefined
+    ? String(studentData.className).trim()
+    : (role === 'admin' ? 'Administrator Sekolah' : (role === 'guru' ? 'Dewan Guru' : (isBlankAllowed ? '' : 'X RPL')));
+  const address = studentData.address !== undefined
+    ? String(studentData.address).trim()
+    : (isBlankAllowed ? '' : 'Padang Ratu, Lampung');
+  const email = (studentData.email ?? '').trim();
+  const phone = (studentData.phone ?? '').trim();
+  const birthDate = (studentData.birthDate ?? '').trim();
+  const gender = studentData.gender !== undefined
+    ? String(studentData.gender).trim()
+    : (isBlankAllowed ? '' : 'L');
   const tag = studentData.tag || (role === 'admin' ? 'admin' : '');
 
   if (role === 'admin') {
@@ -312,18 +390,8 @@ export async function getLogs(forceRefresh = false, targetDate?: string): Promis
     }
     return result;
   } catch (err) {
-    console.error('Turso getLogs error, fallback ke local JSON:', err);
-    try {
-      if (fs.existsSync(logsPath)) {
-        const raw = JSON.parse(fs.readFileSync(logsPath, 'utf-8'));
-        cachedLogs = raw;
-        cachedLogsTime = Date.now();
-        return raw;
-      }
-      return [];
-    } catch {
-      return [];
-    }
+    console.error('Turso getLogs error:', err);
+    return !targetDate && cachedLogs ? cachedLogs : [];
   }
 }
 
@@ -342,10 +410,17 @@ export async function deleteStudentAlpaLogsForDate(studentId: string, rfidUid: s
     const cleanId = `ATT-ALPA-${studentId}-${dateStr}`;
     const cleanPulangId = `ATT-ALPA-PULANG-${studentId}-${dateStr}`;
     const cleanRfid = (rfidUid || '').trim();
-    await turso.execute({
-      sql: `DELETE FROM attendance_logs WHERE date = ? AND status = 'Alpa' AND (id = ? OR id = ? OR UPPER(rfid_uid) = UPPER(?));`,
-      args: [dateStr, cleanId, cleanPulangId, cleanRfid],
-    });
+    if (cleanRfid) {
+      await turso.execute({
+        sql: `DELETE FROM attendance_logs WHERE date = ? AND status = 'Alpa' AND (id = ? OR id = ? OR UPPER(rfid_uid) = UPPER(?));`,
+        args: [dateStr, cleanId, cleanPulangId, cleanRfid],
+      });
+    } else {
+      await turso.execute({
+        sql: `DELETE FROM attendance_logs WHERE date = ? AND status = 'Alpa' AND (id = ? OR id = ?);`,
+        args: [dateStr, cleanId, cleanPulangId],
+      });
+    }
     await removeAttendanceDeductionsForDates(studentId, cleanRfid, [dateStr], ['DED-ALPA-']);
     invalidateLogsCache();
   } catch (err) {
@@ -388,13 +463,12 @@ export async function checkAndApplyAlpa(targetDate?: string): Promise<{
     return { date: dateStr, evaluatedCount: 0, alpaCount: 0, alpaStudents: [] };
   }
 
-  const [students, allLogs, permissions, alpaDeductedKeys] = await Promise.all([
+  const [students, dateLogs, permissions, alpaDeductedKeys] = await Promise.all([
     getStudents(),
-    getLogs(true),
+    getLogs(true, dateStr),
     getPermissions(true),
     getAlpaDeductedKeysForDate(dateStr),
   ]);
-  const dateLogs = allLogs.filter((l) => l.date === dateStr);
 
   const morningUids = new Set<string>();
   const alreadyAlpaUids = new Set<string>();
@@ -518,11 +592,10 @@ export async function checkAndApplyBolos(targetDate?: string, targetStudentId?: 
   const dateStr = targetDate || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
   const timeStr = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' });
 
-  const [allLogs, students] = await Promise.all([
-    getLogs(true),
+  const [dateLogs, students] = await Promise.all([
+    getLogs(true, dateStr),
     getStudents(),
   ]);
-  const dateLogs = allLogs.filter((l) => l.date === dateStr);
 
   // Pengaman Hari Libur: Pada hari libur (Minggu / Nasional / Semester), evaluasi massal bolos ditiadakan
   const holidayCheck = await isHolidayDate(dateStr);
@@ -746,9 +819,8 @@ export async function archiveAndResetDailyLogs(targetDate?: string): Promise<{
   // Step 1: Eksekusi evaluasi bolos terlebih dahulu
   const bolosResult = await checkAndApplyBolos(dateStr);
 
-    // Step 2: Ambil seluruh log presensi hari ini
-  const allLogs = await getLogs(true);
-  const logsToArchive = allLogs.filter((l) => l.date === dateStr);
+  // Step 2: Ambil seluruh log presensi hari ini
+  const logsToArchive = await getLogs(true, dateStr);
 
   if (logsToArchive.length > 0) {
     // Step 3 & 4: Salin log tap kartu ke tabel arsip permanen dan bersihkan log aktif (1 batch)
@@ -816,8 +888,15 @@ export async function archiveAndResetDailyLogs(targetDate?: string): Promise<{
       await turso.batch(permStatements, 'write');
       permArchivedCount = permStatements.length;
     }
-    for (const pId of permsToFinish) {
-      await updatePermissionStatus(pId, 'Selesai');
+    if (permsToFinish.length > 0) {
+      await turso.batch(
+        permsToFinish.map((pId) => ({
+          sql: "UPDATE permissions SET status = 'Selesai' WHERE id = ?;",
+          args: [pId],
+        })),
+        'write',
+      );
+      invalidatePermissionsCache();
     }
   } catch (err) {
     console.error('Gagal memproses arsip izin harian:', err);
@@ -946,6 +1025,14 @@ declare global {
  * 4. Mencatat rekaman presensi 'Izin' resmi di attendance_history untuk setiap izin lampau.
  * 5. Menjalankan reset jam 23:00 jika waktu sudah mencapai/melewati 23:00 WIB.
  */
+let activeSyncPromise: Promise<{
+  status: string;
+  today: string;
+  staleDatesProcessed: string[];
+  permissionsArchivedCount: number;
+  message: string;
+}> | null = null;
+
 export async function syncDailyAttendanceAndPermissions(forcedDate?: string): Promise<{
   status: string;
   today: string;
@@ -953,34 +1040,37 @@ export async function syncDailyAttendanceAndPermissions(forcedDate?: string): Pr
   permissionsArchivedCount: number;
   message: string;
 }> {
-  await initDatabase();
-  const now = new Date();
-  const todayWib = forcedDate || now.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
-  const hour = parseInt(new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', hour12: false }).format(now), 10) % 24;
+  if (!forcedDate && activeSyncPromise) return activeSyncPromise;
+  const run = async () => {
+    await initDatabase();
+    const now = new Date();
+    const todayWib = forcedDate || now.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const hour = parseInt(new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', hourCycle: 'h23' }).format(now), 10) % 24;
 
-  const staleDatesProcessed: string[] = [];
+    const staleDatesProcessed: string[] = [];
 
-  // A. Deteksi log tanggal lampau (date < todayWib) di attendance_logs
-  const allLogs = await getLogs();
-  const staleDates = Array.from(new Set(allLogs.filter((l) => l.date < todayWib).map((l) => l.date))).sort();
+    // A. Deteksi log tanggal lampau (date < todayWib) di attendance_logs
+    const allLogs = await getLogs();
+    const staleDates = Array.from(new Set(allLogs.filter((l) => l.date < todayWib).map((l) => l.date))).sort();
 
-  for (const sDate of staleDates) {
-    console.log(`[SELF-HEALING SCAN] Mengarsip log presensi tanggal lampau (${sDate})...`);
-    await archiveAndResetDailyLogs(sDate);
-    staleDatesProcessed.push(sDate);
-  }
+    for (const sDate of staleDates) {
+      console.log(`[SELF-HEALING SCAN] Mengarsip log presensi tanggal lampau (${sDate})...`);
+      await archiveAndResetDailyLogs(sDate);
+      staleDatesProcessed.push(sDate);
+    }
 
   // A2 & B: Pastikan hari libur 7 hari terakhir terarsip & filter libur pada arsip izin kedaluwarsa
   const allHolidays = await getHolidays(true);
   try {
     const staleSet = new Set(staleDatesProcessed);
+    const holidayStatements: Array<{ sql: string; args: (string | number)[] }> = [];
     for (let i = 1; i <= 7; i++) {
       const d = new Date(now);
       d.setDate(d.getDate() - i);
       const pastDate = d.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
       const pastHoliday = await isHolidayDate(pastDate, allHolidays);
       if (pastHoliday.isHoliday && !staleSet.has(pastDate)) {
-        await turso.execute({
+        holidayStatements.push({
           sql: `
             INSERT OR IGNORE INTO attendance_history (id, rfid_uid, name, class_name, role, date, time, type, status)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
@@ -998,6 +1088,9 @@ export async function syncDailyAttendanceAndPermissions(forcedDate?: string): Pr
           ],
         });
       }
+    }
+    if (holidayStatements.length > 0) {
+      await turso.batch(holidayStatements, 'write');
     }
   } catch (err) {
     console.error('[SELF-HEALING HOLIDAY ARCHIVE ERROR]:', err);
@@ -1043,54 +1136,68 @@ export async function syncDailyAttendanceAndPermissions(forcedDate?: string): Pr
     }
   }
 
-  // C. Evaluasi Alpa jika waktu sudah >= waktu eksekusi Alpa (jamToleransi + 1m) dan belum dieksekusi hari ini
-  const currentSettings = await getSettings();
-  const alpaTrigger = getAlpaTriggerTime(currentSettings.jamToleransi);
-  const alpaMinutes = alpaTrigger.minutes;
-  const [bolosH, bolosM] = (currentSettings.jamTutupPulang || '15:00').split(':').map(Number);
-  const bolosMinutes = bolosH * 60 + bolosM;
+    // C. Evaluasi Alpa jika waktu sudah >= waktu eksekusi Alpa (jamToleransi + 1m) dan belum dieksekusi hari ini
+    const currentSettings = await getSettings();
+    const alpaTrigger = getAlpaTriggerTime(currentSettings.jamToleransi);
+    const alpaMinutes = alpaTrigger.minutes;
+    const [bolosH, bolosM] = (currentSettings.jamTutupPulang || '15:00').split(':').map(Number);
+    const bolosMinutes = bolosH * 60 + bolosM;
 
-  const minute = parseInt(new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', minute: '2-digit' }).format(now), 10);
-  const curMinutes = hour * 60 + minute;
-  const schedulerState = getSchedulerState();
+    const minute = parseInt(new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', minute: '2-digit' }).format(now), 10);
+    const curMinutes = hour * 60 + minute;
+    let schedulerState = await getSchedulerStateAsync(true);
 
-  if (curMinutes >= alpaMinutes && schedulerState.lastAlpaDate !== todayWib) {
-    console.log(`[SELF-HEALING ${alpaTrigger.timeStr} WIB] Menjalankan penetapan Alpa otomatis untuk ${todayWib}...`);
-    const alpaRes = await checkAndApplyAlpa(todayWib);
-    saveSchedulerState({
-      lastAlpaDate: todayWib,
-      lastStatusMessage: `Sukses Evaluasi Alpa: ${alpaRes.alpaCount} siswa dicatat Alpa.`,
-    });
-  }
+    if (staleDatesProcessed.length > 0) {
+      const latestStale = staleDatesProcessed[staleDatesProcessed.length - 1];
+      if (!schedulerState.lastArchivedDate || schedulerState.lastArchivedDate < latestStale) {
+        schedulerState = await saveSchedulerStateAsync({ lastArchivedDate: latestStale });
+      }
+    }
 
-  // D. Evaluasi Bolos jika waktu sudah >= jamTutupPulang WIB dan belum dieksekusi hari ini
-  if (curMinutes >= bolosMinutes && schedulerState.lastBolosDate !== todayWib) {
-    console.log(`[SELF-HEALING ${currentSettings.jamTutupPulang || '15:00'} WIB] Menjalankan evaluasi Bolos kepulangan untuk ${todayWib}...`);
-    const bolosRes = await checkAndApplyBolos(todayWib);
-    saveSchedulerState({
-      lastBolosDate: todayWib,
-      lastStatusMessage: `Sukses Evaluasi Bolos: ${bolosRes.bolosCount} siswa bolos ditindaklanjuti.`,
-    });
-  }
+    if (curMinutes >= alpaMinutes && schedulerState.lastAlpaDate !== todayWib) {
+      console.log(`[SELF-HEALING ${alpaTrigger.timeStr} WIB] Menjalankan penetapan Alpa otomatis untuk ${todayWib}...`);
+      const alpaRes = await checkAndApplyAlpa(todayWib);
+      schedulerState = await saveSchedulerStateAsync({
+        lastAlpaDate: todayWib,
+        lastStatusMessage: `Sukses Evaluasi Alpa: ${alpaRes.alpaCount} siswa dicatat Alpa.`,
+      });
+    }
 
-  // E. Eksekusi reset 23:00 jika waktu sudah >= 23:00 WIB dan belum dieksekusi hari ini
-  if (hour >= 23 && schedulerState.lastArchivedDate !== todayWib) {
-    console.log(`[AUTO-RESET 23:00 WIB] Menjalankan arsip otomatis & reset harian untuk tanggal ${todayWib}...`);
-    await archiveAndResetDailyLogs(todayWib);
-    saveSchedulerState({
-      lastArchivedDate: todayWib,
-      lastStatusMessage: `Sukses Arsip Otomatis: ${todayWib}`,
-    });
-    staleDatesProcessed.push(todayWib);
-  }
+    // D. Evaluasi Bolos jika waktu sudah >= jamTutupPulang WIB dan belum dieksekusi hari ini
+    if (curMinutes >= bolosMinutes && schedulerState.lastBolosDate !== todayWib) {
+      console.log(`[SELF-HEALING ${currentSettings.jamTutupPulang || '15:00'} WIB] Menjalankan evaluasi Bolos kepulangan untuk ${todayWib}...`);
+      const bolosRes = await checkAndApplyBolos(todayWib);
+      schedulerState = await saveSchedulerStateAsync({
+        lastBolosDate: todayWib,
+        lastStatusMessage: `Sukses Evaluasi Bolos: ${bolosRes.bolosCount} siswa bolos ditindaklanjuti.`,
+      });
+    }
 
-  return {
-    status: 'success',
-    today: todayWib,
-    staleDatesProcessed,
-    permissionsArchivedCount: permArchiveResult.archivedCount,
-    message: `Pemindaian instan selesai: ${staleDatesProcessed.length} tanggal lampau direset, ${permArchiveResult.archivedCount} izin kedaluwarsa diarsipkan.`,
+    // E. Eksekusi reset 23:00 jika waktu sudah >= 23:00 WIB dan belum dieksekusi hari ini
+    if (hour >= 23 && schedulerState.lastArchivedDate !== todayWib) {
+      console.log(`[AUTO-RESET 23:00 WIB] Menjalankan arsip otomatis & reset harian untuk tanggal ${todayWib}...`);
+      await archiveAndResetDailyLogs(todayWib);
+      await saveSchedulerStateAsync({
+        lastArchivedDate: todayWib,
+        lastStatusMessage: `Sukses Arsip Otomatis: ${todayWib}`,
+      });
+      staleDatesProcessed.push(todayWib);
+    }
+
+    return {
+      status: 'success',
+      today: todayWib,
+      staleDatesProcessed,
+      permissionsArchivedCount: permArchiveResult.archivedCount,
+      message: `Pemindaian instan selesai: ${staleDatesProcessed.length} tanggal lampau direset, ${permArchiveResult.archivedCount} izin kedaluwarsa diarsipkan.`,
+    };
   };
+
+  if (forcedDate) return run();
+  activeSyncPromise = run().finally(() => {
+    activeSyncPromise = null;
+  });
+  return activeSyncPromise;
 }
 
 /**
@@ -1149,12 +1256,31 @@ export async function getAttendanceHistory(options?: {
     if (options?.rfidUid) {
       conditions.push('UPPER(rfid_uid) = UPPER(?)');
       args.push(options.rfidUid);
+    } else if (options?.studentId) {
+      const targetStd = await getStudentById(options.studentId);
+      if (!targetStd) return [];
+      const stdRfid = (targetStd.rfidUid || '').trim();
+      const stdName = (targetStd.name || '').trim();
+      if (stdRfid && stdName) {
+        conditions.push('(UPPER(rfid_uid) = UPPER(?) OR LOWER(TRIM(name)) = LOWER(?))');
+        args.push(stdRfid, stdName);
+      } else if (stdRfid) {
+        conditions.push('UPPER(rfid_uid) = UPPER(?)');
+        args.push(stdRfid);
+      } else if (stdName) {
+        conditions.push('LOWER(TRIM(name)) = LOWER(?)');
+        args.push(stdName);
+      }
     }
 
     if (conditions.length > 0) {
       sql += ' WHERE ' + conditions.join(' AND ');
     }
-    sql += ' ORDER BY date DESC, time DESC;';
+    sql += ' ORDER BY date DESC, time DESC';
+    if (!options?.rfidUid && !options?.studentId && filter === 'all') {
+      sql += ' LIMIT 1500';
+    }
+    sql += ';';
 
     const res = await turso.execute({ sql, args });
     return res.rows.map((r: any) => ({
@@ -1169,22 +1295,8 @@ export async function getAttendanceHistory(options?: {
       status: r.status as AttendanceLog['status'],
     }));
   } catch (err) {
-    console.error('Turso getAttendanceHistory error, fallback lokal:', err);
-    try {
-      const activeLogs = await getLogs();
-      let archivedLogs: AttendanceLog[] = [];
-      if (fs.existsSync(historyPath)) {
-        archivedLogs = JSON.parse(fs.readFileSync(historyPath, 'utf-8'));
-      }
-      const combined = [...activeLogs, ...archivedLogs];
-      return combined.filter((l) => {
-        if (minDate && l.date < minDate) return false;
-        if (options?.rfidUid && l.rfidUid.toUpperCase() !== options.rfidUid.toUpperCase()) return false;
-        return true;
-      });
-    } catch {
-      return [];
-    }
+    console.error('Turso getAttendanceHistory error:', err);
+    return [];
   }
 }
 

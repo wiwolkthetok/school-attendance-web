@@ -25,33 +25,29 @@ import Layout from "../layouts/Layout.astro";
   >
     <!-- KARTU 1: Siswa Hadir Tepat Waktu -->
     <div
-      class="rounded-xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-xs flex flex-col justify-between min-h-[135px] sm:min-h-[145px]"
+      class="rounded-xl bg-[#266210] border border-slate-200/80 p-4 sm:p-5 shadow-xs flex flex-col justify-between min-h-[135px] sm:min-h-[145px]"
     >
       <div>
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-semibold text-slate-600">Siswa Hadir</h3>
-          <span class="text-[10px] font-mono font-bold tracking-wider uppercase text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded">
-            HADIR
-          </span>
+          <h3 class="text-xs font-semibold text-white">Siswa Hadir</h3>
         </div>
         <div class="mt-2.5 flex items-baseline gap-2">
           <span
             id="metric-hadir-pct"
-            class="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-mono"
+            class="text-3xl sm:text-4xl font-semibold tracking-tight text-white font-mono"
             >0%</span
           >
           <span
             id="metric-hadir-count"
-            class="text-xs font-medium text-slate-500 font-mono"
+            class="text-xs font-medium text-white font-mono"
             >0 / 0 Siswa</span
           >
         </div>
       </div>
-      <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-        <span class="text-[11px] text-slate-400">Presensi tepat waktu</span>
+      <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-end">
         <a
           href="/siswa-guru"
-          class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 transition"
+          class="inline-flex items-center gap-1 text-xs font-semibold text-white hover:text-[#90B800] transition"
         >
           <span>Detail</span>
           <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
@@ -61,33 +57,29 @@ import Layout from "../layouts/Layout.astro";
 
     <!-- KARTU 2: Siswa Terlambat -->
     <div
-      class="rounded-xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-xs flex flex-col justify-between min-h-[135px] sm:min-h-[145px]"
+      class="rounded-xl bg-[#FF9100] border border-slate-200/80 p-4 sm:p-5 shadow-xs flex flex-col justify-between min-h-[135px] sm:min-h-[145px]"
     >
       <div>
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-semibold text-slate-600">Terlambat</h3>
-          <span class="text-[10px] font-mono font-bold tracking-wider uppercase text-amber-700 bg-amber-50 border border-amber-200/70 px-2 py-0.5 rounded">
-            TERLAMBAT
-          </span>
+          <h3 class="text-xs font-semibold text-white">Terlambat</h3>
         </div>
         <div class="mt-2.5 flex items-baseline gap-2">
           <span
             id="metric-terlambat-pct"
-            class="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-mono"
+            class="text-3xl sm:text-4xl font-semibold tracking-tight text-white font-mono"
             >0%</span
           >
           <span
             id="metric-terlambat-count"
-            class="text-xs font-medium text-slate-500 font-mono"
+            class="text-xs font-medium text-white font-mono"
             >0 / 0 Siswa</span
           >
         </div>
       </div>
-      <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-        <span class="text-[11px] text-slate-400">Lewat batas jam masuk</span>
+      <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-end">
         <a
           href="/siswa-guru"
-          class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 transition"
+          class="inline-flex items-center gap-1 text-xs font-semibold text-white hover:text-[#FFCC4D] transition"
         >
           <span>Detail</span>
           <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
@@ -97,35 +89,31 @@ import Layout from "../layouts/Layout.astro";
 
     <!-- KARTU 3: Belum Hadir / Alpa -->
     <div
-      class="rounded-xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-xs flex flex-col justify-between min-h-[135px] sm:min-h-[145px]"
+      class="rounded-xl bg-[#830000] border border-slate-200/80 p-4 sm:p-5 shadow-xs flex flex-col justify-between min-h-[135px] sm:min-h-[145px]"
     >
       <div>
         <div class="flex items-center justify-between">
-          <h3 id="metric-card3-title" class="text-xs font-semibold text-slate-600">
+          <h3 id="metric-card3-title" class="text-xs font-semibold text-white">
             Belum Hadir
           </h3>
-          <span class="text-[10px] font-mono font-bold tracking-wider uppercase text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
-            STATUS
-          </span>
         </div>
         <div class="mt-2.5 flex items-baseline gap-2">
           <span
             id="metric-belum-pct"
-            class="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-mono"
+            class="text-3xl sm:text-4xl font-semibold tracking-tight text-white font-mono"
             >100%</span
           >
           <span
             id="metric-belum-count"
-            class="text-xs font-medium text-slate-500 font-mono"
+            class="text-xs font-medium text-white font-mono"
             >0 / 0 Siswa</span
           >
         </div>
       </div>
-      <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-        <span class="text-[11px] text-slate-400">Menunggu scan RFID</span>
+      <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-end">
         <a
           href="/siswa-guru"
-          class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 transition"
+          class="inline-flex items-center gap-1 text-xs font-semibold text-white hover:text-[#FF0000] transition"
         >
           <span>Detail</span>
           <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
@@ -148,9 +136,9 @@ import Layout from "../layouts/Layout.astro";
           <h2
             class="text-sm sm:text-base font-semibold text-slate-900 tracking-tight"
           >
-            Statistik Kehadiran
+            Trafik Kehadiran
           </h2>
-          <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Presensi siswa hari ini</p>
+          <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Absensi Hari Ini</p>
         </div>
         <div>
           <a
@@ -168,23 +156,9 @@ import Layout from "../layouts/Layout.astro";
         class="rounded-lg border border-slate-200/80 bg-slate-50/60 p-3 sm:p-4 space-y-2.5"
       >
         <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="relative flex h-2 w-2">
-              <span
-                class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 ring-2 ring-emerald-500/20"
-              ></span>
-            </span>
-            <h3
-              class="text-xs font-semibold text-slate-800"
-            >
-              Absen Terbaru
-            </h3>
-          </div>
-          <span
-            class="text-[10px] font-mono font-medium text-slate-500"
-          >
-            Live Monitor
-          </span>
+          <h3 class="text-xs font-semibold text-slate-800">
+            Absen Terbaru
+          </h3>
         </div>
 
         <div
@@ -200,59 +174,46 @@ import Layout from "../layouts/Layout.astro";
         </div>
       </div>
 
-      <!-- 4 Grid Circular Donut Statistics (Native High-Performance Interactive SVG) -->
+      <!-- 4 Grid Visual Statistik Kehadiran (Opsi 2: Sesuai Jenis Data) -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
-        <!-- DIAGRAM 1: Rasio Kehadiran Siswa -->
+        <!-- DIAGRAM 1: Rasio Kehadiran Siswa (Segmented Stacked Bar) -->
         <div class="rounded-xl border border-slate-200/80 p-4 sm:p-5 bg-white shadow-xs flex flex-col justify-between transition-all">
           <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                Rasio Kehadiran Siswa
-              </h3>
-              <p id="d1-subtitle" class="text-[11px] text-slate-500 mt-0.5">Presensi siswa hari ini</p>
-            </div>
-            <span id="d1-badge" class="text-[10px] font-mono font-bold tracking-wider uppercase border border-slate-200 text-slate-600 bg-slate-100 px-2 py-0.5 rounded">0 Scan</span>
+            <h3 class="text-xs sm:text-sm font-semibold text-slate-900">
+              Rasio Kehadiran Siswa
+            </h3>
+            <span id="d1-badge" class="text-[11px] font-mono font-bold text-slate-600">0 Scan</span>
           </div>
+          <p id="d1-subtitle" class="hidden"></p>
 
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 my-2">
-            <div class="relative w-36 h-36 sm:w-40 sm:h-40 shrink-0 flex items-center justify-center">
-              <svg id="d1-svg" class="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="10"></circle>
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                <span id="d1-center-pct" class="text-2xl font-semibold tracking-tight text-slate-900 font-mono leading-none">0.0%</span>
-                <span class="text-[9px] font-medium text-slate-400 mt-1 uppercase tracking-wider">Kehadiran</span>
-              </div>
+          <div class="space-y-4 my-1">
+            <div class="flex items-baseline gap-2.5">
+              <span id="d1-center-pct" class="text-3xl font-semibold tracking-tight text-slate-900 font-mono leading-none">0.0%</span>
+              <span class="text-xs font-medium text-slate-500">Tingkat kehadiran</span>
             </div>
 
-            <div class="space-y-1.5 w-full max-w-xs sm:max-w-[280px] text-xs">
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 border border-slate-100/90 hover:bg-slate-100/70 transition">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
-                  <span class="text-slate-600 font-medium">Hadir Tepat</span>
-                </div>
+            <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden flex">
+              <div id="d1-seg-hadir" class="h-full bg-blue-600 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+              <div id="d1-seg-terlambat" class="h-full bg-cyan-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+              <div id="d1-seg-izin" class="h-full bg-amber-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+              <div id="d1-seg-sakit-alpa" class="h-full bg-rose-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+            </div>
+
+            <div class="divide-y divide-slate-100 text-xs">
+              <div class="flex items-center justify-between py-1.5">
+                <span class="border-l-2 border-blue-600 pl-2.5 text-slate-700 font-medium">Hadir Tepat</span>
                 <span id="d1-tepat-waktu" class="font-mono font-semibold text-slate-900">0 (0.0%)</span>
               </div>
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 border border-slate-100/90 hover:bg-slate-100/70 transition">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-cyan-500 shrink-0"></span>
-                  <span class="text-slate-600 font-medium">Terlambat</span>
-                </div>
+              <div class="flex items-center justify-between py-1.5">
+                <span class="border-l-2 border-cyan-500 pl-2.5 text-slate-700 font-medium">Terlambat</span>
                 <span id="d1-terlambat" class="font-mono font-semibold text-slate-900">0 (0.0%)</span>
               </div>
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 border border-slate-100/90 hover:bg-slate-100/70 transition">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-                  <span class="text-slate-600 font-medium">Izin / Disp</span>
-                </div>
+              <div class="flex items-center justify-between py-1.5">
+                <span class="border-l-2 border-amber-500 pl-2.5 text-slate-700 font-medium">Izin / Disp</span>
                 <span id="d1-izin" class="font-mono font-semibold text-slate-900">0 (0.0%)</span>
               </div>
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 border border-slate-100/90 hover:bg-slate-100/70 transition">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
-                  <span class="text-slate-600 font-medium">Sakit, Alpa & Bolos</span>
-                </div>
+              <div class="flex items-center justify-between py-1.5">
+                <span class="border-l-2 border-rose-500 pl-2.5 text-slate-700 font-medium">Sakit, Alpa & Bolos</span>
                 <span id="d1-sakit-alpa" class="font-mono font-semibold text-slate-900">0 (0.0%)</span>
               </div>
             </div>
@@ -264,44 +225,39 @@ import Layout from "../layouts/Layout.astro";
           </div>
         </div>
 
-        <!-- DIAGRAM 2: Kehadiran Jurusan -->
+        <!-- DIAGRAM 2: Kehadiran Jurusan (Comparison Bars) -->
         <div class="rounded-xl border border-slate-200/80 p-4 sm:p-5 bg-white shadow-xs flex flex-col justify-between transition-all">
           <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-                Kehadiran Jurusan
-              </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">Persentase RPL & AKL</p>
-            </div>
-            <span class="text-[10px] font-mono font-bold tracking-wider uppercase border border-blue-200 text-blue-700 bg-blue-50 px-2 py-0.5 rounded">2 Jurusan</span>
+            <h3 class="text-xs sm:text-sm font-semibold text-slate-900">
+              Kehadiran Jurusan
+            </h3>
           </div>
 
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 my-2">
-            <div class="relative w-36 h-36 sm:w-40 sm:h-40 shrink-0 flex items-center justify-center">
-              <svg id="d2-svg" class="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="10"></circle>
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                <span id="d2-center-pct" class="text-2xl font-semibold tracking-tight text-slate-900 font-mono leading-none">0.0%</span>
-                <span class="text-[9px] font-medium text-slate-400 mt-1 uppercase tracking-wider">Rata-rata</span>
-              </div>
+          <div class="space-y-5 my-1">
+            <div class="flex items-baseline gap-2.5">
+              <span id="d2-center-pct" class="text-3xl font-semibold tracking-tight text-slate-900 font-mono leading-none">0.0%</span>
+              <span class="text-xs font-medium text-slate-500">Rata-rata jurusan</span>
             </div>
 
-            <div class="space-y-1.5 w-full max-w-xs sm:max-w-[280px] text-xs">
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 border border-slate-100/90 hover:bg-slate-100/70 transition">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
-                  <span class="text-slate-600 font-medium">RPL</span>
+            <div class="space-y-4 text-xs">
+              <div class="space-y-2 border-l-2 border-blue-600 pl-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-800 font-semibold">Rekayasa Perangkat Lunak (RPL)</span>
+                  <span id="d2-rpl-val" class="font-mono font-semibold text-slate-900">0.0%</span>
                 </div>
-                <span id="d2-rpl-val" class="font-mono font-semibold text-slate-900">0.0%</span>
+                <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden">
+                  <div id="d2-rpl-bar" class="h-full w-0 rounded-full bg-blue-600 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"></div>
+                </div>
               </div>
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 border border-slate-100/90 hover:bg-slate-100/70 transition">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span>
-                  <span class="text-slate-600 font-medium">AKL</span>
+
+              <div class="space-y-2 border-l-2 border-purple-600 pl-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-800 font-semibold">Akuntansi & Keuangan (AKL)</span>
+                  <span id="d2-akl-val" class="font-mono font-semibold text-slate-900">0.0%</span>
                 </div>
-                <span id="d2-akl-val" class="font-mono font-semibold text-slate-900">0.0%</span>
+                <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden">
+                  <div id="d2-akl-bar" class="h-full w-0 rounded-full bg-purple-600 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -312,58 +268,44 @@ import Layout from "../layouts/Layout.astro";
           </div>
         </div>
 
-        <!-- DIAGRAM 3: Izin & Sakit -->
+        <!-- DIAGRAM 3: Izin & Sakit (KPI + Segmented Breakdown) -->
         <div class="rounded-xl border border-slate-200/80 p-4 sm:p-5 bg-white shadow-xs flex flex-col justify-between transition-all">
           <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                Izin & Sakit
-              </h3>
-              <p id="d3-subtitle" class="text-[11px] text-slate-500 mt-0.5">Rincian perizinan siswa</p>
-            </div>
-            <span id="d3-badge" class="text-[10px] font-mono font-bold tracking-wider uppercase border border-rose-200 text-rose-700 bg-rose-50 px-2 py-0.5 rounded">0 Berkas</span>
+            <h3 class="text-xs sm:text-sm font-semibold text-slate-900">
+              Izin & Sakit
+            </h3>
+            <span id="d3-badge" class="text-[11px] font-mono font-bold text-slate-600">0 Berkas</span>
           </div>
+          <p id="d3-subtitle" class="hidden"></p>
 
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 my-2">
-            <div class="relative w-36 h-36 sm:w-40 sm:h-40 shrink-0 flex items-center justify-center">
-              <svg id="d3-svg" class="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="10"></circle>
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                <span id="d3-center-pct" class="text-2xl font-semibold tracking-tight text-slate-900 font-mono leading-none">100%</span>
-                <span class="text-[9px] font-medium text-slate-400 mt-1 uppercase tracking-wider">Izin Sah</span>
-              </div>
+          <div class="space-y-4 my-1">
+            <div class="flex items-baseline gap-2.5">
+              <span id="d3-center-pct" class="text-3xl font-semibold tracking-tight text-slate-900 font-mono leading-none">0%</span>
+              <span class="text-xs font-medium text-slate-500">Disetujui</span>
             </div>
 
-            <div class="space-y-1.5 w-full max-w-xs sm:max-w-[280px] text-xs">
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 border border-slate-100/90 hover:bg-slate-100/70 transition">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                  <span class="text-slate-600 font-medium">Sakit</span>
-                </div>
+            <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden flex">
+              <div id="d3-seg-sakit" class="h-full bg-emerald-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+              <div id="d3-seg-disp" class="h-full bg-blue-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+              <div id="d3-seg-keluarga" class="h-full bg-amber-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+            </div>
+
+            <div class="divide-y divide-slate-100 text-xs">
+              <div class="flex items-center justify-between py-1.5">
+                <span class="border-l-2 border-emerald-500 pl-2.5 text-slate-700 font-medium">Sakit</span>
                 <span id="d3-sakit" class="font-mono font-semibold text-slate-900">0 (0%)</span>
               </div>
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 border border-slate-100/90 hover:bg-slate-100/70 transition">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
-                  <span class="text-slate-600 font-medium">Dispensasi</span>
-                </div>
+              <div class="flex items-center justify-between py-1.5">
+                <span class="border-l-2 border-blue-500 pl-2.5 text-slate-700 font-medium">Dispensasi</span>
                 <span id="d3-dispensasi" class="font-mono font-semibold text-slate-900">0 (0%)</span>
               </div>
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 border border-slate-100/90 hover:bg-slate-100/70 transition">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-                  <span class="text-slate-600 font-medium">Izin</span>
-                </div>
+              <div class="flex items-center justify-between py-1.5">
+                <span class="border-l-2 border-amber-500 pl-2.5 text-slate-700 font-medium">Izin</span>
                 <span id="d3-keluarga" class="font-mono font-semibold text-slate-900">0 (0%)</span>
               </div>
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 border border-slate-100/90 hover:bg-slate-100/70 transition">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
-                  <span class="text-slate-600 font-medium">Alpa</span>
-                </div>
-                <span id="d3-alpa" class="font-mono font-semibold text-rose-600">0 (0%)</span>
+              <div class="flex items-center justify-between py-1.5">
+                <span class="border-l-2 border-slate-400 pl-2.5 text-slate-700 font-medium">Menunggu / Ditolak</span>
+                <span id="d3-pending-reject" class="font-mono font-semibold text-slate-700">0</span>
               </div>
             </div>
           </div>
@@ -371,63 +313,57 @@ import Layout from "../layouts/Layout.astro";
           <a href="/izin-dispensasi" class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 hover:text-blue-600 transition group">
             <span id="d3-footer-verifikasi">Valid: <strong id="d3-verifikasi-count" class="text-slate-700 font-mono">0 / 0</strong></span>
             <span id="d3-footer-pending" class="text-blue-600 font-medium group-hover:underline flex items-center gap-1">
-              0 Perlu Dicek <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+              <span id="d3-footer-pending-text">0 Perlu Dicek</span> <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
             </span>
           </a>
         </div>
 
-        <!-- DIAGRAM 4: Jam Kedatangan -->
+        <!-- DIAGRAM 4: Jam Kedatangan (Histogram 3 Kolom) -->
         <div class="rounded-xl border border-slate-200/80 p-4 sm:p-5 bg-white shadow-xs flex flex-col justify-between transition-all">
           <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                Jam Kedatangan
-              </h3>
-              <p id="d4-subtitle" class="text-[11px] text-slate-500 mt-0.5">Ketepatan waktu siswa</p>
-            </div>
-            <span id="d4-badge" class="text-[10px] font-mono font-bold tracking-wider uppercase border border-slate-200 text-slate-600 bg-slate-100 px-2 py-0.5 rounded">Grade -</span>
+            <h3 class="text-xs sm:text-sm font-semibold text-slate-900">
+              Jam Kedatangan
+            </h3>
+            <span id="d4-badge" class="text-[11px] font-mono font-bold text-slate-600">Menunggu</span>
           </div>
+          <p id="d4-subtitle" class="hidden"></p>
 
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 my-2">
-            <div class="relative w-36 h-36 sm:w-40 sm:h-40 shrink-0 flex items-center justify-center">
-              <svg id="d4-svg" class="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="10"></circle>
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                <span id="d4-center-pct" class="text-2xl font-semibold tracking-tight text-slate-900 font-mono leading-none">0.0%</span>
-                <span class="text-[9px] font-medium text-slate-400 mt-1 uppercase tracking-wider">Tepat Waktu</span>
-              </div>
+          <div class="space-y-4 my-1">
+            <div class="flex items-baseline gap-2.5">
+              <span id="d4-center-pct" class="text-3xl font-semibold tracking-tight text-slate-900 font-mono leading-none">0.0%</span>
+              <span class="text-xs font-medium text-slate-500">Tepat waktu</span>
             </div>
 
-            <div class="space-y-1.5 w-full max-w-xs sm:max-w-[280px] text-xs">
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 border border-slate-100/90 hover:bg-slate-100/70 transition">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                  <span class="text-slate-600 font-medium">&lt; 07:00 WIB</span>
+            <div class="grid grid-cols-3 gap-3 items-end pt-1">
+              <div class="space-y-1.5 text-center">
+                <p id="d4-awal" class="text-[11px] font-mono font-semibold text-slate-900">0 (0.0%)</p>
+                <div class="h-24 w-full rounded-lg bg-slate-100 flex items-end overflow-hidden">
+                  <div id="d4-bar-awal" class="w-full rounded-t-md bg-emerald-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="height: 0%"></div>
                 </div>
-                <span id="d4-awal" class="font-mono font-semibold text-slate-900">0 (0.0%)</span>
+                <p id="d4-lbl-awal" class="text-[11px] font-medium text-slate-600">&lt; 07:15 WIB</p>
               </div>
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 border border-slate-100/90 hover:bg-slate-100/70 transition">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
-                  <span class="text-slate-600 font-medium">07:00 - 07:15</span>
+
+              <div class="space-y-1.5 text-center">
+                <p id="d4-standar" class="text-[11px] font-mono font-semibold text-slate-900">0 (0.0%)</p>
+                <div class="h-24 w-full rounded-lg bg-slate-100 flex items-end overflow-hidden">
+                  <div id="d4-bar-standar" class="w-full rounded-t-md bg-blue-600 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="height: 0%"></div>
                 </div>
-                <span id="d4-standar" class="font-mono font-semibold text-slate-900">0 (0.0%)</span>
+                <p id="d4-lbl-standar" class="text-[11px] font-medium text-slate-600">07:15 - 07:30</p>
               </div>
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 border border-slate-100/90 hover:bg-slate-100/70 transition">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-                  <span class="text-slate-600 font-medium">&gt; 07:15 WIB</span>
+
+              <div class="space-y-1.5 text-center">
+                <p id="d4-lewat" class="text-[11px] font-mono font-semibold text-slate-900">0 (0.0%)</p>
+                <div class="h-24 w-full rounded-lg bg-slate-100 flex items-end overflow-hidden">
+                  <div id="d4-bar-lewat" class="w-full rounded-t-md bg-amber-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="height: 0%"></div>
                 </div>
-                <span id="d4-lewat" class="font-mono font-semibold text-slate-900">0 (0.0%)</span>
+                <p id="d4-lbl-lewat" class="text-[11px] font-medium text-slate-600">&gt; 07:30 WIB</p>
               </div>
             </div>
           </div>
 
           <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>Puncak: <strong id="d4-puncak-range" class="text-slate-700 font-mono">-</strong></span>
-            <span id="d4-footer-rata" class="text-slate-600 font-medium font-mono">Rata-rata -</span>
+            <span id="d4-footer-rata" class="text-slate-600 font-medium font-mono">Rata-rata: -</span>
           </div>
         </div>
       </div>
@@ -435,28 +371,16 @@ import Layout from "../layouts/Layout.astro";
   </section>
 
   <script>
+    import { findCivitasByRef, renderDefaultAvatarHtml } from "../utils/studentProfile";
+    import { renderRectStamp } from "../utils/statusStamp";
     let cachedIndexSettings: any = null;
-    function renderDonutSvg(
-      svgEl: SVGSVGElement | null,
-      segments: { count: number; color: string }[],
-    ) {
-      if (!svgEl) return;
-      const C = 238.76;
-      const total = segments.reduce((sum, s) => sum + s.count, 0);
-      if (total <= 0) {
-        svgEl.innerHTML = `<circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="10"></circle>`;
-        return;
-      }
-      let offset = 0;
-      let html = `<circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="10"></circle>`;
-      segments.forEach((seg) => {
-        if (seg.count <= 0) return;
-        const arc = (seg.count / total) * C;
-        html += `<circle cx="50" cy="50" r="38" fill="none" stroke="${seg.color}" stroke-width="10" stroke-dasharray="${arc.toFixed(2)} ${C}" stroke-dashoffset="${(-offset).toFixed(2)}" stroke-linecap="round"></circle>`;
-        offset += arc;
-      });
-      svgEl.innerHTML = html;
-    }
+    const escapeHtml = (str: unknown) =>
+      String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 
     function renderDashboardData(students: any[], logs: any[], permissions: any[]) {
       try {
@@ -477,12 +401,12 @@ import Layout from "../layouts/Layout.astro";
           if (s.id) studentIdMap.set(s.id, s);
         });
 
-        // Log presensi masuk siswa hari ini
+        // Log presensi masuk siswa aktif hari ini
         const siswaMasukLogs = logs.filter((l: any) => {
           const u = cleanUid(l.rfidUid);
           return (
             l.type === "masuk" &&
-            ((u && studentUidMap.has(u)) || l.role === "siswa")
+            ((u && studentUidMap.has(u)) || (l.studentId && studentIdMap.has(l.studentId)))
           );
         });
 
@@ -585,7 +509,7 @@ import Layout from "../layouts/Layout.astro";
           const cat = (s.category || "").toLowerCase();
           if (cat.includes("rpl")) return "rpl";
           if (cat.includes("akl")) return "akl";
-          return "akl";
+          return "";
         };
 
         const rplStudents = studentList.filter((s: any) => getJurusan(s) === "rpl");
@@ -604,11 +528,11 @@ import Layout from "../layouts/Layout.astro";
           } else if (hadirSet.has(u)) {
             hadirCount++;
             if (jur === "rpl") rplHadir++;
-            else aklHadir++;
+            else if (jur === "akl") aklHadir++;
           } else if (terlambatSet.has(u)) {
             terlambatCount++;
             if (jur === "rpl") rplHadir++;
-            else aklHadir++;
+            else if (jur === "akl") aklHadir++;
           } else if (izinDispPermStudentIds.has(s.id) || izinLogSet.has(u)) {
             totalIzinDisp++;
           } else if (sakitPermStudentIds.has(s.id) || sakitLogSet.has(u)) {
@@ -686,48 +610,39 @@ import Layout from "../layouts/Layout.astro";
               </div>
             `;
           } else {
-            const authRole = localStorage.getItem("auth_role");
-            const isAdminUser = authRole === "admin";
+            const authRole =
+              document.body.dataset.sessionRole ||
+              localStorage.getItem("auth_role") ||
+              "";
+            const isAdminUser =
+              document.body.dataset.sessionIsAdmin === "true" ||
+              authRole === "admin";
 
             feedContainer.innerHTML = logs
               .slice(0, 5)
               .map((log: any) => {
-                const isLate = log.status === "Terlambat";
-                const isBolos = log.status === "Bolos";
-                const isAlpa = log.status === "Alpa";
-                const badgeClass = isBolos
-                  ? "bg-rose-50 text-rose-700 border-rose-200"
-                  : isAlpa
-                    ? "bg-purple-50 text-purple-700 border-purple-200"
-                    : isLate
-                      ? "bg-amber-50 text-amber-700 border-amber-200"
-                      : "bg-emerald-50 text-emerald-700 border-emerald-200";
-
                 const showUid =
                   isAdminUser && log.role !== "admin" && Boolean(log.rfidUid);
+                const clsLabel = log.className || "-";
                 const subInfo = showUid
-                  ? `${log.className} • UID: ${log.rfidUid}`
-                  : log.className;
+                  ? `${escapeHtml(clsLabel)} • UID: ${escapeHtml(log.rfidUid)}`
+                  : escapeHtml(clsLabel);
+                const matchedCiv = findCivitasByRef(
+                  { rfidUid: log.rfidUid, studentId: log.studentId, name: log.name },
+                  students,
+                );
                 return `
                 <div class="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200/80 shadow-2xs gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-7 h-7 rounded bg-slate-100 border border-slate-200/80 text-slate-700 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">
-                      ${(log.name || "Siswa")
-                        .split(" ")
-                        .map((n: string) => n[0])
-                        .slice(0, 2)
-                        .join("")}
-                    </div>
+                    ${renderDefaultAvatarHtml(log.name || "Siswa", matchedCiv?.gender || log.gender, "w-7 h-7 rounded")}
                     <div class="min-w-0">
-                      <p class="font-medium text-xs text-slate-900 truncate">${log.name || "Siswa"}</p>
+                      <p class="font-medium text-xs text-slate-900 truncate">${escapeHtml(log.name || "Siswa")}</p>
                       <p class="text-[10px] text-slate-500 font-mono truncate">${subInfo}</p>
                     </div>
                   </div>
-                  <div class="text-right flex items-center gap-2 shrink-0">
-                    <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase ${badgeClass} shrink-0">
-                      ${log.status}
-                    </span>
-                    <span class="text-xs font-mono text-slate-500">${log.time ? log.time.slice(0, 5) : "-"} WIB</span>
+                  <div class="text-right flex items-center gap-2.5 shrink-0">
+                    ${renderRectStamp(log.status || "Hadir", log.status)}
+                    <span class="text-xs font-mono text-slate-500">${escapeHtml(log.time ? log.time.slice(0, 5) : "-")} WIB</span>
                   </div>
                 </div>
               `;
@@ -744,13 +659,16 @@ import Layout from "../layouts/Layout.astro";
         // DIAGRAM 1: Rasio Kehadiran Keseluruhan
         const d1Sub = document.getElementById("d1-subtitle");
         const d1Badge = document.getElementById("d1-badge");
-        const d1Svg = document.getElementById("d1-svg") as SVGSVGElement | null;
         const d1Center = document.getElementById("d1-center-pct");
         const d1Tepat = document.getElementById("d1-tepat-waktu");
         const d1Terlambat = document.getElementById("d1-terlambat");
         const d1Izin = document.getElementById("d1-izin");
         const d1SakitAlpa = document.getElementById("d1-sakit-alpa");
         const d1Status = document.getElementById("d1-footer-status");
+        const d1SegHadir = document.getElementById("d1-seg-hadir") as HTMLElement | null;
+        const d1SegTerlambat = document.getElementById("d1-seg-terlambat") as HTMLElement | null;
+        const d1SegIzin = document.getElementById("d1-seg-izin") as HTMLElement | null;
+        const d1SegSakitAlpa = document.getElementById("d1-seg-sakit-alpa") as HTMLElement | null;
 
         const tepatPct =
           totalStudents > 0
@@ -786,19 +704,19 @@ import Layout from "../layouts/Layout.astro";
           const numKehadiran = parseFloat(kehadiranPct);
           if (totalHadir === 0) {
             d1Badge.className =
-              "text-[10px] font-mono font-bold tracking-wider uppercase text-slate-600 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded";
+              "text-[11px] font-mono font-bold tracking-wider uppercase text-slate-600";
             d1Badge.textContent = "0 Scan";
           } else if (numKehadiran >= 90) {
             d1Badge.className =
-              "text-[10px] font-mono font-bold tracking-wider uppercase text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded";
+              "text-[11px] font-mono font-bold tracking-wider uppercase text-emerald-700";
             d1Badge.textContent = "Sangat Baik";
           } else if (numKehadiran >= 75) {
             d1Badge.className =
-              "text-[10px] font-mono font-bold tracking-wider uppercase text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded";
+              "text-[11px] font-mono font-bold tracking-wider uppercase text-blue-700";
             d1Badge.textContent = "Baik";
           } else {
             d1Badge.className =
-              "text-[10px] font-mono font-bold tracking-wider uppercase text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded";
+              "text-[11px] font-mono font-bold tracking-wider uppercase text-amber-700";
             d1Badge.textContent = "Rendah";
           }
         }
@@ -818,12 +736,10 @@ import Layout from "../layouts/Layout.astro";
           }
         }
 
-        renderDonutSvg(d1Svg, [
-          { count: hadirCount, color: "#2563eb" },
-          { count: terlambatCount, color: "#06b6d4" },
-          { count: totalIzinDisp, color: "#f59e0b" },
-          { count: sakitAlpaCount, color: "#ef4444" },
-        ]);
+        if (d1SegHadir) d1SegHadir.style.width = `${tepatPct}%`;
+        if (d1SegTerlambat) d1SegTerlambat.style.width = `${terlambatPct}%`;
+        if (d1SegIzin) d1SegIzin.style.width = `${izinPct}%`;
+        if (d1SegSakitAlpa) d1SegSakitAlpa.style.width = `${sakitAlpaPct}%`;
 
         // DIAGRAM 2: Distribusi Kehadiran per Jurusan (HANYA 2 JURUSAN: RPL & AKL)
         const rplPct =
@@ -846,18 +762,22 @@ import Layout from "../layouts/Layout.astro";
           avgJurusan = aklPct;
         }
 
-        const d2Svg = document.getElementById("d2-svg") as SVGSVGElement | null;
         const d2Center = document.getElementById("d2-center-pct");
         const d2Rpl = document.getElementById("d2-rpl-val");
         const d2Akl = document.getElementById("d2-akl-val");
         const d2Best = document.getElementById("d2-best-jurusan");
         const d2Status = document.getElementById("d2-footer-status");
 
+        const d2RplBar = document.getElementById("d2-rpl-bar") as HTMLElement | null;
+        const d2AklBar = document.getElementById("d2-akl-bar") as HTMLElement | null;
+
         if (d2Center) d2Center.textContent = `${avgJurusan}%`;
         if (d2Rpl)
           d2Rpl.textContent = `${rplPct}% (${rplHadir}/${rplStudents.length})`;
         if (d2Akl)
           d2Akl.textContent = `${aklPct}% (${aklHadir}/${aklStudents.length})`;
+        if (d2RplBar) d2RplBar.style.width = `${Math.min(100, parseFloat(rplPct) || 0)}%`;
+        if (d2AklBar) d2AklBar.style.width = `${Math.min(100, parseFloat(aklPct) || 0)}%`;
 
         if (d2Best) {
           if (totalHadir === 0) d2Best.textContent = "-";
@@ -880,86 +800,110 @@ import Layout from "../layouts/Layout.astro";
           }
         }
 
-        renderDonutSvg(d2Svg, [
-          { count: rplHadir, color: "#3b82f6" },
-          { count: aklHadir, color: "#a855f7" },
-        ]);
-
-        // DIAGRAM 3: Analisis Ketidakhadiran & Alasan
-        const dispPerms = approvedSiswaPerms.filter(
+        // DIAGRAM 3: Analisis Perizinan Siswa (murni berkas Sakit, Dispensasi, Izin tanpa dicampur Alpa)
+        const sakitPerms = todaySiswaPerms.filter(
+          (p: any) => p.category === "sakit",
+        );
+        const dispPerms = todaySiswaPerms.filter(
           (p: any) => p.category === "dispensasi",
         );
-        const keluargaPerms = approvedSiswaPerms.filter(
+        const keluargaPerms = todaySiswaPerms.filter(
           (p: any) => p.category === "keluarga" || p.category === "izin",
         );
         const totalBerkas = todaySiswaPerms.length;
-        const totalKasus = totalBerkas + alpaCount;
-        const izinSahCount = approvedSiswaPerms.length;
-        const izinSahPct =
-          totalKasus > 0 ? Math.round((izinSahCount / totalKasus) * 100) : 100;
-
-        const sakitCasePct =
-          totalKasus > 0 ? Math.round((totalSakit / totalKasus) * 100) : 0;
-        const dispCasePct =
-          totalKasus > 0
-            ? Math.round((dispPerms.length / totalKasus) * 100)
-            : 0;
-        const keluargaCasePct =
-          totalKasus > 0
-            ? Math.round((keluargaPerms.length / totalKasus) * 100)
-            : 0;
-        const alpaCasePct =
-          totalKasus > 0 ? Math.round((alpaCount / totalKasus) * 100) : 0;
-
-        const d3Sub = document.getElementById("d3-subtitle");
-        const d3Badge = document.getElementById("d3-badge");
-        const d3Svg = document.getElementById("d3-svg") as SVGSVGElement | null;
-        const d3Center = document.getElementById("d3-center-pct");
-        const d3Sakit = document.getElementById("d3-sakit");
-        const d3Disp = document.getElementById("d3-dispensasi");
-        const d3Keluarga = document.getElementById("d3-keluarga");
-        const d3Alpa = document.getElementById("d3-alpa");
-        const d3VerifCount = document.getElementById("d3-verifikasi-count");
-        const d3Pending = document.getElementById("d3-footer-pending");
-
-        if (d3Sub) d3Sub.textContent = "Rincian perizinan siswa.";
-        if (d3Badge) d3Badge.textContent = `${totalBerkas} Berkas`;
-        if (d3Center) d3Center.textContent = `${izinSahPct}%`;
-        if (d3Sakit) d3Sakit.textContent = `${totalSakit} (${sakitCasePct}%)`;
-        if (d3Disp)
-          d3Disp.textContent = `${dispPerms.length} (${dispCasePct}%)`;
-        if (d3Keluarga)
-          d3Keluarga.textContent = `${keluargaPerms.length} (${keluargaCasePct}%)`;
-        if (d3Alpa) d3Alpa.textContent = `${alpaCount} (${alpaCasePct}%)`;
-
         const disetujuiCount = approvedSiswaPerms.length;
         const pendingCount = todaySiswaPerms.filter(
           (p: any) => p.status === "Menunggu" || p.status === "Pending",
         ).length;
+        const rejectedCount = todaySiswaPerms.filter(
+          (p: any) => p.status === "Ditolak",
+        ).length;
+        const approvedPct =
+          totalBerkas > 0 ? Math.round((disetujuiCount / totalBerkas) * 100) : 0;
+
+        const sakitPermPct =
+          totalBerkas > 0 ? Math.round((sakitPerms.length / totalBerkas) * 100) : 0;
+        const dispPermPct =
+          totalBerkas > 0 ? Math.round((dispPerms.length / totalBerkas) * 100) : 0;
+        const keluargaPermPct =
+          totalBerkas > 0 ? Math.round((keluargaPerms.length / totalBerkas) * 100) : 0;
+
+        const d3Sub = document.getElementById("d3-subtitle");
+        const d3Badge = document.getElementById("d3-badge");
+        const d3Center = document.getElementById("d3-center-pct");
+        const d3SegSakit = document.getElementById("d3-seg-sakit") as HTMLElement | null;
+        const d3SegDisp = document.getElementById("d3-seg-disp") as HTMLElement | null;
+        const d3SegKeluarga = document.getElementById("d3-seg-keluarga") as HTMLElement | null;
+        const d3Sakit = document.getElementById("d3-sakit");
+        const d3Disp = document.getElementById("d3-dispensasi");
+        const d3Keluarga = document.getElementById("d3-keluarga");
+        const d3PendingReject = document.getElementById("d3-pending-reject");
+        const d3VerifCount = document.getElementById("d3-verifikasi-count");
+
+        if (d3Sub) d3Sub.textContent = "Rincian perizinan siswa.";
+        if (d3Badge) {
+          d3Badge.textContent = `${totalBerkas} Berkas`;
+          d3Badge.className =
+            totalBerkas > 0
+              ? "text-[11px] font-mono font-bold tracking-wider uppercase text-blue-700"
+              : "text-[11px] font-mono font-bold tracking-wider uppercase text-slate-600";
+        }
+        if (d3Center) d3Center.textContent = `${approvedPct}%`;
+        if (d3Sakit) d3Sakit.textContent = `${sakitPerms.length} (${sakitPermPct}%)`;
+        if (d3Disp) d3Disp.textContent = `${dispPerms.length} (${dispPermPct}%)`;
+        if (d3Keluarga)
+          d3Keluarga.textContent = `${keluargaPerms.length} (${keluargaPermPct}%)`;
+        if (d3PendingReject) {
+          d3PendingReject.textContent =
+            rejectedCount > 0
+              ? `${pendingCount} / ${rejectedCount}`
+              : String(pendingCount);
+        }
+
         if (d3VerifCount)
           d3VerifCount.textContent = `${disetujuiCount}/${totalBerkas}`;
-        if (d3Pending) d3Pending.textContent = `${pendingCount} Perlu Dicek`;
+        const d3PendingText = document.getElementById("d3-footer-pending-text");
+        if (d3PendingText) d3PendingText.textContent = `${pendingCount} Perlu Dicek`;
 
-        renderDonutSvg(d3Svg, [
-          { count: totalSakit, color: "#10b981" },
-          { count: dispPerms.length, color: "#3b82f6" },
-          { count: keluargaPerms.length, color: "#f59e0b" },
-          { count: alpaCount, color: "#ef4444" },
-        ]);
+        if (d3SegSakit) d3SegSakit.style.width = `${sakitPermPct}%`;
+        if (d3SegDisp) d3SegDisp.style.width = `${dispPermPct}%`;
+        if (d3SegKeluarga) d3SegKeluarga.style.width = `${keluargaPermPct}%`;
 
-        // DIAGRAM 4: Disiplin Jam Kedatangan (Hanya evaluasi tap fisik gerbang: Hadir & Terlambat)
+        // DIAGRAM 4: Disiplin Jam Kedatangan (Sinkron dengan jamMasuk di Pengaturan Sekolah)
         const d4Badge = document.getElementById("d4-badge");
-        const d4Svg = document.getElementById("d4-svg") as SVGSVGElement | null;
         const d4Center = document.getElementById("d4-center-pct");
+        const d4BarAwal = document.getElementById("d4-bar-awal") as HTMLElement | null;
+        const d4BarStandar = document.getElementById("d4-bar-standar") as HTMLElement | null;
+        const d4BarLewat = document.getElementById("d4-bar-lewat") as HTMLElement | null;
         const d4Awal = document.getElementById("d4-awal");
         const d4Standar = document.getElementById("d4-standar");
         const d4Lewat = document.getElementById("d4-lewat");
+        const d4LblAwal = document.getElementById("d4-lbl-awal");
+        const d4LblStandar = document.getElementById("d4-lbl-standar");
+        const d4LblLewat = document.getElementById("d4-lbl-lewat");
         const d4Puncak = document.getElementById("d4-puncak-range");
         const d4Rata = document.getElementById("d4-footer-rata");
 
-        const gateTapLogs = siswaMasukLogs.filter(
-          (l: any) => l.status === "Hadir" || l.status === "Terlambat",
-        );
+        const jamMasukStr = cachedIndexSettings?.jamMasuk || "07:30";
+        const [jmH, jmM] = jamMasukStr.split(":").map(Number);
+        const masukMin = (Number.isFinite(jmH) ? jmH : 7) * 60 + (Number.isFinite(jmM) ? jmM : 30);
+        const earlyMin = Math.max(0, masukMin - 15);
+        const fmtMin = (m: number) =>
+          `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+        const earlyLabel = fmtMin(earlyMin);
+        const masukLabel = fmtMin(masukMin);
+
+        if (d4LblAwal) d4LblAwal.textContent = `< ${earlyLabel} WIB`;
+        if (d4LblStandar) d4LblStandar.textContent = `${earlyLabel} - ${masukLabel}`;
+        if (d4LblLewat) d4LblLewat.textContent = `> ${masukLabel} WIB`;
+
+        const gateTapLogsMap = new Map<string, any>();
+        siswaMasukLogs.forEach((l: any) => {
+          if (l.status !== "Hadir" && l.status !== "Terlambat") return;
+          const key = cleanUid(l.rfidUid) || (l.name || "").trim().toUpperCase();
+          if (key && !gateTapLogsMap.has(key)) gateTapLogsMap.set(key, l);
+        });
+        const gateTapLogs = Array.from(gateTapLogsMap.values());
         const totalScan = gateTapLogs.length;
         let awalCount = 0;
         let standarCount = 0;
@@ -968,9 +912,9 @@ import Layout from "../layouts/Layout.astro";
         gateTapLogs.forEach((l: any) => {
           const [h, m] = (l.time || "00:00").split(":").map(Number);
           const totalM = (h || 0) * 60 + (m || 0);
-          if (totalM < 7 * 60) {
+          if (totalM < earlyMin) {
             awalCount++;
-          } else if (totalM <= 7 * 60 + 15) {
+          } else if (totalM <= masukMin) {
             standarCount++;
           } else {
             lewatCount++;
@@ -998,23 +942,23 @@ import Layout from "../layouts/Layout.astro";
           if (totalScan === 0) {
             d4Badge.textContent = "Menunggu";
             d4Badge.className =
-              "text-[10px] font-mono font-bold tracking-wider uppercase text-slate-600 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded";
+              "text-[11px] font-mono font-bold tracking-wider uppercase text-slate-600";
           } else if (numTepat >= 95) {
             d4Badge.textContent = "Grade A+";
             d4Badge.className =
-              "text-[10px] font-mono font-bold tracking-wider uppercase text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded";
+              "text-[11px] font-mono font-bold tracking-wider uppercase text-emerald-700";
           } else if (numTepat >= 85) {
             d4Badge.textContent = "Grade A";
             d4Badge.className =
-              "text-[10px] font-mono font-bold tracking-wider uppercase text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded";
+              "text-[11px] font-mono font-bold tracking-wider uppercase text-blue-700";
           } else if (numTepat >= 75) {
             d4Badge.textContent = "Grade B";
             d4Badge.className =
-              "text-[10px] font-mono font-bold tracking-wider uppercase text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded";
+              "text-[11px] font-mono font-bold tracking-wider uppercase text-amber-700";
           } else {
             d4Badge.textContent = "Grade C";
             d4Badge.className =
-              "text-[10px] font-mono font-bold tracking-wider uppercase text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded";
+              "text-[11px] font-mono font-bold tracking-wider uppercase text-rose-700";
           }
         }
 
@@ -1022,11 +966,11 @@ import Layout from "../layouts/Layout.astro";
           if (totalScan === 0) {
             d4Puncak.textContent = "-";
           } else if (awalCount >= standarCount && awalCount >= lewatCount) {
-            d4Puncak.textContent = "< 07:00";
+            d4Puncak.textContent = `< ${earlyLabel}`;
           } else if (standarCount >= awalCount && standarCount >= lewatCount) {
-            d4Puncak.textContent = "07:00 - 07:15";
+            d4Puncak.textContent = `${earlyLabel} - ${masukLabel}`;
           } else {
-            d4Puncak.textContent = "> 07:15";
+            d4Puncak.textContent = `> ${masukLabel}`;
           }
         }
 
@@ -1045,11 +989,15 @@ import Layout from "../layouts/Layout.astro";
           }
         }
 
-        renderDonutSvg(d4Svg, [
-          { count: awalCount, color: "#10b981" },
-          { count: standarCount, color: "#3b82f6" },
-          { count: lewatCount, color: "#f59e0b" },
-        ]);
+        if (d4BarAwal)
+          d4BarAwal.style.height =
+            awalCount > 0 ? `${Math.max(8, parseFloat(awalPct) || 0)}%` : "0%";
+        if (d4BarStandar)
+          d4BarStandar.style.height =
+            standarCount > 0 ? `${Math.max(8, parseFloat(standarPct) || 0)}%` : "0%";
+        if (d4BarLewat)
+          d4BarLewat.style.height =
+            lewatCount > 0 ? `${Math.max(8, parseFloat(lewatPct) || 0)}%` : "0%";
       } catch (err) {
         console.error("Error updating dashboard metrics:", err);
       }
@@ -1060,7 +1008,10 @@ import Layout from "../layouts/Layout.astro";
       try {
         const cached = localStorage.getItem("dashboard_metrics_cache");
         if (cached) {
-          const { students, logs, permissions } = JSON.parse(cached);
+          const { students, logs, permissions, settings } = JSON.parse(cached);
+          if (settings && typeof settings === "object") {
+            cachedIndexSettings = settings;
+          }
           if (Array.isArray(students) && Array.isArray(logs)) {
             renderDashboardData(students, logs, permissions || []);
           }
@@ -1069,33 +1020,54 @@ import Layout from "../layouts/Layout.astro";
     }
 
     // 2. Background Sync: Ambil data terbaru & simpan ke cache lokal
+    let activeMetricsAbort: AbortController | null = null;
+    let latestMetricsSeq = 0;
+
     async function updateDashboardMetrics() {
+      const seq = ++latestMetricsSeq;
+      if (activeMetricsAbort) {
+        activeMetricsAbort.abort();
+      }
+      const controller = new AbortController();
+      activeMetricsAbort = controller;
+
       try {
         const ts = Date.now();
         const [studentsRes, logsRes, permsRes, setRes] = await Promise.all([
-          fetch("/api/students?t=" + ts),
-          fetch("/api/attendance?t=" + ts),
-          fetch("/api/permissions?t=" + ts),
-          fetch("/api/settings?t=" + ts),
+          fetch("/api/students?t=" + ts, { signal: controller.signal }),
+          fetch("/api/attendance?t=" + ts, { signal: controller.signal }),
+          fetch("/api/permissions?t=" + ts, { signal: controller.signal }),
+          fetch("/api/settings?t=" + ts, { signal: controller.signal }),
         ]);
+        if (seq !== latestMetricsSeq) return;
+
         const students = studentsRes.ok ? await studentsRes.json().catch(() => null) : null;
         const logs = logsRes.ok ? await logsRes.json().catch(() => null) : null;
         const permissions = permsRes.ok ? await permsRes.json().catch(() => []) : [];
         if (setRes.ok) {
           cachedIndexSettings = await setRes.json().catch(() => cachedIndexSettings);
         }
+        if (seq !== latestMetricsSeq) return;
 
         if (Array.isArray(students) && Array.isArray(logs)) {
           const safePerms = Array.isArray(permissions) ? permissions : [];
           try {
-            localStorage.setItem("dashboard_metrics_cache", JSON.stringify({ students, logs, permissions: safePerms }));
+            localStorage.setItem(
+              "dashboard_metrics_cache",
+              JSON.stringify({ students, logs, permissions: safePerms, settings: cachedIndexSettings }),
+            );
             localStorage.setItem("civitas_data_cache", JSON.stringify({ students, logs, permissions: safePerms }));
           } catch (e) {}
 
           renderDashboardData(students, logs, safePerms);
         }
-      } catch (err) {
+      } catch (err: any) {
+        if (err?.name === "AbortError") return;
         console.error("Error updating dashboard metrics:", err);
+      } finally {
+        if (activeMetricsAbort === controller) {
+          activeMetricsAbort = null;
+        }
       }
     }
 

@@ -1,7 +1,9 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
 import { getVerifiedSession, isAuthorizedAdminOrCron, jsonAuthError } from '../../../utils/authSession';
-import { getAttendanceHistory, archiveAndResetDailyLogs, clearAttendanceHistory, syncDailyAttendanceAndPermissions, getStudents } from '../../../utils/attendanceStorage';
+import { getAttendanceHistory, archiveAndResetDailyLogs, clearAttendanceHistory, syncDailyAttendanceAndPermissions, getStudentById } from '../../../utils/attendanceStorage';
+import { saveSchedulerStateAsync } from '../../../utils/settingsStorage';
+import { evaluateCronGuard, getWibNow } from '../../../utils/cronWorker';
 
 export const GET: APIRoute = async ({ request, cookies }) => {
   try {
@@ -22,6 +24,35 @@ export const GET: APIRoute = async ({ request, cookies }) => {
       });
     }
 
+    if (action === 'archive' || action === 'nightly') {
+      if (!isAuthorizedAdminOrCron(request, cookies)) {
+        return new Response(JSON.stringify({ status: 'error', message: 'Akses Ditolak: Hanya Administrator atau Cron terotorisasi yang berhak mengarsipkan presensi.' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      const dateStr = url.searchParams.get('date') || getWibNow().dateStr;
+      const force = url.searchParams.get('force') === '1' || url.searchParams.get('force') === 'true';
+      const guard = await evaluateCronGuard('archive', dateStr, force);
+      if (!guard.shouldRun) {
+        return new Response(JSON.stringify({ status: 'skipped', reason: guard.reason, message: guard.message, data: guard }), {
+          headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+        });
+      }
+      const result = await archiveAndResetDailyLogs(dateStr);
+      if (action === 'nightly') {
+        await syncDailyAttendanceAndPermissions(dateStr).catch(() => {});
+      }
+      await saveSchedulerStateAsync({
+        lastBolosDate: dateStr,
+        lastArchivedDate: dateStr,
+        lastStatusMessage: `Sukses Arsip Cron: ${result.message} (${result.archivedCount} log, ${result.bolosCount} bolos)`,
+      });
+      return new Response(JSON.stringify(result), {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      });
+    }
+
     const session = getVerifiedSession(request, cookies);
     if (!session) {
       return jsonAuthError('Sesi login diperlukan untuk mengakses arsip presensi.', 401);
@@ -34,14 +65,13 @@ export const GET: APIRoute = async ({ request, cookies }) => {
     const history = await getAttendanceHistory({ filter, studentId, rfidUid });
     const safeHistory = history.map((h) => (h.role === 'admin' ? { ...h, rfidUid: '' } : h));
     if (!session.isStaff) {
-      const students = await getStudents();
-      const me = students.find((s) => s.id === session.id);
-      const myRfid = (me?.rfidUid || '').trim();
+      const me = await getStudentById(session.id);
+      const myRfidUpper = (me?.rfidUid || '').trim().toUpperCase();
       const myNameLower = (me?.name || '').trim().toLowerCase();
       const scopedHistory = safeHistory.filter(
         (h) =>
           h.status === 'Libur' ||
-          (myRfid !== '' && h.rfidUid === myRfid) ||
+          (myRfidUpper !== '' && (h.rfidUid || '').trim().toUpperCase() === myRfidUpper) ||
           (myNameLower !== '' && h.name.trim().toLowerCase() === myNameLower)
       );
       return new Response(JSON.stringify(scopedHistory), {
@@ -78,8 +108,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       });
     }
 
-    const dateStr = body.date || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const dateStr = body.date || getWibNow().dateStr;
     const result = await archiveAndResetDailyLogs(dateStr);
+    await saveSchedulerStateAsync({
+      lastArchivedDate: dateStr,
+      lastStatusMessage: `Trigger Manual Sukses: ${result.message} (${result.archivedCount} log, ${result.bolosCount} bolos)`,
+    });
     return new Response(JSON.stringify(result), {
       headers: { 'Content-Type': 'application/json' },
     });

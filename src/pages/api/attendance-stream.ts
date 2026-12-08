@@ -2,7 +2,7 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { attendanceEmitter } from '../../utils/attendanceEvents';
 import { getVerifiedSession, jsonAuthError } from '../../utils/authSession';
-import { getStudents } from '../../utils/attendanceStorage';
+import { getStudentById } from '../../utils/attendanceStorage';
 
 const PUBLIC_SSE_TYPES = new Set([
   'reset',
@@ -60,10 +60,20 @@ export const GET: APIRoute = async ({ request, cookies }) => {
     return jsonAuthError('Sesi login diperlukan untuk stream realtime.', 401);
   }
 
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return new Response(`event: serverless\ndata: "polling"\n\n`, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+      },
+    });
+  }
+
   let myRfidUpper = '';
   let myNameLower = '';
   if (!session.isStaff) {
-    const me = (await getStudents()).find((s) => s.id === session.id);
+    const me = await getStudentById(session.id);
     myRfidUpper = (me?.rfidUid || '').trim().toUpperCase();
     myNameLower = (me?.name || '').trim().toLowerCase();
   }
@@ -71,6 +81,16 @@ export const GET: APIRoute = async ({ request, cookies }) => {
   let onAttendance: (data: any) => void;
   let onSettings: (data: any) => void;
   let heartbeatInterval: ReturnType<typeof setInterval>;
+
+  const cleanupStream = () => {
+    if (heartbeatInterval) clearInterval(heartbeatInterval);
+    if (onAttendance) {
+      attendanceEmitter.off('attendance', onAttendance);
+    }
+    if (onSettings) {
+      attendanceEmitter.off('settings_updated', onSettings);
+    }
+  };
 
   const stream = new ReadableStream({
     start(controller) {
@@ -82,7 +102,7 @@ export const GET: APIRoute = async ({ request, cookies }) => {
         try {
           controller.enqueue(new TextEncoder().encode(`event: heartbeat\ndata: ${Date.now()}\n\n`));
         } catch {
-          clearInterval(heartbeatInterval);
+          cleanupStream();
         }
       }, 15000);
 
@@ -94,7 +114,7 @@ export const GET: APIRoute = async ({ request, cookies }) => {
           const payload = `event: attendance\ndata: ${JSON.stringify(data)}\n\n`;
           controller.enqueue(new TextEncoder().encode(payload));
         } catch {
-          // Stream controller mungkin sudah ditutup client
+          cleanupStream();
         }
       };
 
@@ -102,20 +122,16 @@ export const GET: APIRoute = async ({ request, cookies }) => {
         try {
           const payload = `event: attendance\ndata: ${JSON.stringify({ type: 'settings_updated', data: settingsData })}\n\n`;
           controller.enqueue(new TextEncoder().encode(payload));
-        } catch {}
+        } catch {
+          cleanupStream();
+        }
       };
 
       attendanceEmitter.on('attendance', onAttendance);
       attendanceEmitter.on('settings_updated', onSettings);
     },
     cancel() {
-      if (heartbeatInterval) clearInterval(heartbeatInterval);
-      if (onAttendance) {
-        attendanceEmitter.off('attendance', onAttendance);
-      }
-      if (onSettings) {
-        attendanceEmitter.off('settings_updated', onSettings);
-      }
+      cleanupStream();
     },
   });
 

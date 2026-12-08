@@ -11,12 +11,37 @@
   var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   window.isPwaStandalone = isStandalone;
 
-  // 1. Registrasi Service Worker & Pembaruan Otomatis
+  // 1. Registrasi Service Worker & Deteksi Pembaruan
+  function showUpdateBanner() {
+    if (document.getElementById('pwa-update-banner')) return;
+    var bar = document.createElement('div');
+    bar.id = 'pwa-update-banner';
+    bar.className = 'fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-[110] flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-medium shadow-lg border border-white/10';
+    bar.innerHTML = '<span>Versi baru tersedia</span><button type="button" id="pwa-reload-btn" class="px-3 py-1 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold cursor-pointer transition-transform active:scale-95">Muat Ulang</button>';
+    document.body.appendChild(bar);
+    var reloadBtn = document.getElementById('pwa-reload-btn');
+    if (reloadBtn) {
+      reloadBtn.addEventListener('click', function () {
+        if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+        window.location.reload();
+      });
+    }
+  }
+
   function registerServiceWorker() {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker
         .register('/sw.js', { scope: '/' })
         .then(function (reg) {
+          reg.addEventListener('updatefound', function () {
+            var newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', function () {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                showUpdateBanner();
+              }
+            });
+          });
           reg.update().catch(function () {});
         })
         .catch(function (err) {
@@ -184,4 +209,28 @@
     var navInstall = document.getElementById('navbar-pwa-container');
     if (navInstall) navInstall.classList.add('hidden');
   });
+
+  // 7. Banner Status Offline Real-time
+  function syncOfflineBanner() {
+    var existing = document.getElementById('pwa-offline-banner');
+    if (!navigator.onLine) {
+      if (!existing && document.body) {
+        var el = document.createElement('div');
+        el.id = 'pwa-offline-banner';
+        el.className = 'fixed top-3 left-1/2 -translate-x-1/2 z-[110] px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-md border border-white/10';
+        el.textContent = 'Koneksi terputus (Offline)';
+        document.body.appendChild(el);
+      }
+    } else if (existing) {
+      existing.remove();
+    }
+  }
+
+  window.addEventListener('offline', syncOfflineBanner);
+  window.addEventListener('online', syncOfflineBanner);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncOfflineBanner);
+  } else {
+    syncOfflineBanner();
+  }
 })();

@@ -1,9 +1,5 @@
 import { turso, initDatabase } from './tursoClient';
-import { readRawSettingsJson, type SchoolSettings } from './settingsStorage';
-import fs from 'node:fs';
-import path from 'node:path';
-
-const pointsPath = path.resolve('src/data/pointDeductions.json');
+import { DEFAULT_SETTINGS, type SchoolSettings } from './settingsStorage';
 
 export interface PointDeduction {
   id: string;
@@ -27,7 +23,7 @@ export function calculatePointDeduction(
   if (minutesLate <= 0) {
     return { pointsDeducted: 0, reason: 'Tepat Waktu (Tidak Ada Pengurangan)' };
   }
-  const src = settings || readRawSettingsJson();
+  const src = settings || DEFAULT_SETTINGS;
   const toPts = (val: any, fallback: number) => {
     const n = Number(val);
     return Number.isFinite(n) && n >= 0 ? n : fallback;
@@ -54,7 +50,7 @@ export function calculatePointDeduction(
 }
 
 export function getAlpaPointValue(settings?: Partial<SchoolSettings>): number {
-  const src = settings || readRawSettingsJson();
+  const src = settings || DEFAULT_SETTINGS;
   const n = Number(src.poinAlpa);
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 10;
 }
@@ -220,24 +216,8 @@ export async function getPointDeductions(studentId?: string, rfidUid?: string): 
       reason: String(r.reason),
     }));
   } catch (err) {
-    console.error('Turso getPointDeductions error, fallback local JSON:', err);
-    try {
-      if (!fs.existsSync(pointsPath)) return [];
-      const all: PointDeduction[] = JSON.parse(fs.readFileSync(pointsPath, 'utf-8'));
-      const cleanSid = (studentId || '').trim().toUpperCase();
-      const cleanRfid = (rfidUid || '').trim().toUpperCase().replace(/\s+/g, '');
-
-      if (cleanSid && cleanRfid) {
-        return all.filter((p) => (p.studentId && p.studentId.toUpperCase() === cleanSid) || (p.rfidUid && p.rfidUid.toUpperCase() === cleanRfid));
-      } else if (cleanSid) {
-        return all.filter((p) => p.studentId && p.studentId.toUpperCase() === cleanSid);
-      } else if (cleanRfid) {
-        return all.filter((p) => p.rfidUid && p.rfidUid.toUpperCase() === cleanRfid);
-      }
-      return all;
-    } catch {
-      return [];
-    }
+    console.error('Turso getPointDeductions error:', err);
+    return [];
   }
 }
 

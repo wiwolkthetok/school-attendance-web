@@ -24,8 +24,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pathname === '/manifest.webmanifest' ||
     pathname === '/manifest.json' ||
     pathname === '/pwa-init.js' ||
-    pathname === '/login' ||
-    pathname === '/daftar'
+    pathname === '/login'
   ) {
     return next();
   }

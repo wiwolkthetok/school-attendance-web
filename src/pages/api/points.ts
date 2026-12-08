@@ -1,7 +1,7 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
 import { getVerifiedSession, jsonAuthError } from '../../utils/authSession';
-import { getStudents } from '../../utils/attendanceStorage';
+import { getStudentById } from '../../utils/attendanceStorage';
 import { getStudentPointSummary, getPointDeductions, savePointDeduction, resetStudentPoints, type PointDeduction } from '../../utils/pointsStorage';
 import { attendanceEmitter } from '../../utils/attendanceEvents';
 
@@ -18,7 +18,7 @@ export const GET: APIRoute = async ({ request, cookies }) => {
   let targetStudentId = studentId;
   let targetRfid = rfidUid;
   if (!session.isStaff) {
-    const me = (await getStudents()).find((s) => s.id === session.id);
+    const me = await getStudentById(session.id);
     targetStudentId = session.id;
     targetRfid = me?.rfidUid || '';
     const summary = await getStudentPointSummary(targetStudentId, targetRfid);

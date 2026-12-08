@@ -1,9 +1,5 @@
-import { turso, initDatabase } from './tursoClient';
+import { turso, initDatabase, DEFAULT_SCHOOL_SETTINGS } from './tursoClient';
 import { attendanceEmitter } from './attendanceEvents';
-import fs from 'node:fs';
-import path from 'node:path';
-
-const settingsPath = path.resolve('src/data/settings.json');
 
 export interface SchoolSettings {
   jamBuka: string;
@@ -32,67 +28,91 @@ export interface SchedulerState {
   lastStatusMessage?: string;
 }
 
-export const DEFAULT_SETTINGS: SchoolSettings = {
-  jamBuka: '06:15',
-  jamMasuk: '07:30',
-  jamToleransi: '07:40',
-  jamPulang: '13:30',
-  jamTutupPulang: '15:00',
-  spWali: '3 Hari Terlambat Berturut-turut',
-  spBk: 'Akumulasi 3 Hari Alpa',
-  waTemplate: 'Yth. Bapak/Ibu Wali Murid dari {nama_siswa} ({kelas}).\nAnanda telah hadir di SMK pada pukul {jam_masuk} WIB dengan status: [{status}].',
-  poinAlpa: '10',
-  poinBolos: '10',
-  poinTelat1: '2',
-  poinTelat2: '3',
-  poinTelat3: '5',
-  poinTelat4: '30',
-  poinTelat5: '40',
+export const DEFAULT_SETTINGS: SchoolSettings = { ...DEFAULT_SCHOOL_SETTINGS };
+
+const DEFAULT_SCHEDULER_STATE: SchedulerState = {
+  lastAlpaDate: null,
+  lastBolosDate: null,
+  lastArchivedDate: null,
+  nextRunType: 'bolos',
+  nextRunTime: '17:00:00 WIB',
+  lastStatusMessage: 'Menunggu jadwal operasional',
 };
 
-export function readRawSettingsJson(): Record<string, any> {
-  try {
-    if (fs.existsSync(settingsPath)) {
-      return JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
-    }
-  } catch {}
-  return { ...DEFAULT_SETTINGS };
-}
-
 let cachedSchedulerState: SchedulerState | null = null;
+let cachedSchedulerStateTime = 0;
+const SCHEDULER_CACHE_TTL = 15 * 1000;
 
 export function getSchedulerState(): SchedulerState {
   if (cachedSchedulerState) return cachedSchedulerState;
-  const raw = readRawSettingsJson();
-  return raw.scheduler || {
-    lastBolosDate: null,
-    lastArchivedDate: null,
-    nextRunType: 'bolos',
-    nextRunTime: '17:00:00 WIB',
-    lastStatusMessage: 'Menunggu jadwal operasional',
+  return { ...DEFAULT_SCHEDULER_STATE };
+}
+
+export async function getSchedulerStateAsync(forceRefresh = false): Promise<SchedulerState> {
+  if (!forceRefresh && cachedSchedulerState && Date.now() - cachedSchedulerStateTime < SCHEDULER_CACHE_TTL) {
+    return cachedSchedulerState;
+  }
+
+  await initDatabase();
+  try {
+    const res = await turso.execute(`SELECT value FROM settings WHERE key = 'scheduler_state' LIMIT 1;`);
+    if (res.rows.length > 0 && res.rows[0].value) {
+      const parsed = JSON.parse(String(res.rows[0].value));
+      const state: SchedulerState = { ...DEFAULT_SCHEDULER_STATE, ...parsed };
+      cachedSchedulerState = state;
+      cachedSchedulerStateTime = Date.now();
+      return state;
+    }
+  } catch (err) {
+    console.error('Turso getSchedulerStateAsync error:', err);
+  }
+
+  const fallback = getSchedulerState();
+  cachedSchedulerState = fallback;
+  cachedSchedulerStateTime = Date.now();
+  return fallback;
+}
+
+function pickLatestIsoDate(currentVal?: string | null, nextVal?: string | null): string | null {
+  if (!nextVal) return currentVal ?? null;
+  if (!currentVal) return nextVal;
+  return nextVal >= currentVal ? nextVal : currentVal;
+}
+
+function buildNextSchedulerState(current: SchedulerState, patch: Partial<SchedulerState>): SchedulerState {
+  const updatedScheduler: SchedulerState = {
+    ...current,
+    ...patch,
+    lastAlpaDate: pickLatestIsoDate(current.lastAlpaDate, patch.lastAlpaDate),
+    lastBolosDate: pickLatestIsoDate(current.lastBolosDate, patch.lastBolosDate),
+    lastArchivedDate: pickLatestIsoDate(current.lastArchivedDate, patch.lastArchivedDate),
   };
+  cachedSchedulerState = updatedScheduler;
+  cachedSchedulerStateTime = Date.now();
+  return updatedScheduler;
 }
 
 export function saveSchedulerState(state: Partial<SchedulerState>): SchedulerState {
-  const raw = readRawSettingsJson();
-  const current = cachedSchedulerState || raw.scheduler || {
-    lastBolosDate: null,
-    lastArchivedDate: null,
-    nextRunType: 'bolos',
-    nextRunTime: '17:00:00 WIB',
-    lastStatusMessage: 'Menunggu jadwal operasional',
-  };
-  const updatedScheduler: SchedulerState = { ...current, ...state };
-  cachedSchedulerState = updatedScheduler;
-  raw.scheduler = updatedScheduler;
-  try {
-    fs.writeFileSync(settingsPath, JSON.stringify(raw, null, 2), 'utf-8');
-  } catch {}
-  // Persist scheduler state to Turso for Vercel Serverless consistency
+  const updatedScheduler = buildNextSchedulerState(getSchedulerState(), state);
   turso.execute({
     sql: `INSERT OR REPLACE INTO settings (key, value) VALUES ('scheduler_state', ?);`,
     args: [JSON.stringify(updatedScheduler)],
   }).catch(() => {});
+  return updatedScheduler;
+}
+
+export async function saveSchedulerStateAsync(state: Partial<SchedulerState>): Promise<SchedulerState> {
+  const current = await getSchedulerStateAsync(true).catch(() => getSchedulerState());
+  const updatedScheduler = buildNextSchedulerState(current, state);
+  try {
+    await initDatabase();
+    await turso.execute({
+      sql: `INSERT OR REPLACE INTO settings (key, value) VALUES ('scheduler_state', ?);`,
+      args: [JSON.stringify(updatedScheduler)],
+    });
+  } catch (err) {
+    console.error('Turso saveSchedulerStateAsync error:', err);
+  }
   return updatedScheduler;
 }
 
@@ -125,44 +145,27 @@ export async function getSettings(forceRefresh = false): Promise<SchoolSettings>
       const v = String(r.value);
       if (k === 'scheduler_state') {
         try {
-          cachedSchedulerState = JSON.parse(v);
+          cachedSchedulerState = { ...DEFAULT_SCHEDULER_STATE, ...JSON.parse(v) };
+          cachedSchedulerStateTime = Date.now();
         } catch {}
         continue;
       }
+      if (k === 'scheduler') continue;
       map[k] = v;
     }
     const result: SchoolSettings = { ...DEFAULT_SETTINGS, ...map };
 
-    // Sinkronkan ke file acuan JSON jika terdapat perubahan langsung di database Turso
-    try {
-      const raw = readRawSettingsJson();
-      let hasChanges = false;
-      for (const [k, v] of Object.entries(result)) {
-        if (raw[k] !== v) {
-          raw[k] = v;
-          hasChanges = true;
-        }
-      }
-      if (hasChanges) {
-        fs.writeFileSync(settingsPath, JSON.stringify(raw, null, 2), 'utf-8');
-        attendanceEmitter.emit('settings_updated', result);
-      }
-    } catch {}
-
+    // Pancarkan sinyal jika ada perubahan pengaturan di Turso dibanding cache sebelumnya
+    const prevSettings = cachedSettings;
     cachedSettings = result;
     cachedSettingsTime = Date.now();
+    if (prevSettings && Object.keys(result).some((k) => (prevSettings as any)[k] !== (result as any)[k])) {
+      attendanceEmitter.emit('settings_updated', result);
+    }
     return result;
   } catch (err) {
-    console.error('Turso getSettings error, fallback ke local JSON:', err);
-    try {
-      const raw = fs.readFileSync(settingsPath, 'utf-8');
-      const result: SchoolSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
-      cachedSettings = result;
-      cachedSettingsTime = Date.now();
-      return result;
-    } catch {
-      return DEFAULT_SETTINGS;
-    }
+    console.error('Turso getSettings error, fallback cache/default:', err);
+    return cachedSettings || DEFAULT_SETTINGS;
   }
 }
 
@@ -177,15 +180,6 @@ export async function saveSettings(newSettings: Partial<SchoolSettings>): Promis
       args: [k, String(v)],
     }));
     await turso.batch(statements, 'write');
-
-    // Perbarui file acuan JSON jika filesystem writable (lokal dev)
-    try {
-      const raw = readRawSettingsJson();
-      for (const [k, v] of Object.entries(updated)) {
-        raw[k] = v;
-      }
-      fs.writeFileSync(settingsPath, JSON.stringify(raw, null, 2), 'utf-8');
-    } catch {}
   } catch (err) {
     console.error('Turso saveSettings error:', err);
   }
@@ -205,14 +199,6 @@ export async function resetSettings(): Promise<SchoolSettings> {
       args: [k, String(v)],
     }));
     await turso.batch(statements, 'write');
-
-    try {
-      const raw = readRawSettingsJson();
-      for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
-        raw[k] = v;
-      }
-      fs.writeFileSync(settingsPath, JSON.stringify(raw, null, 2), 'utf-8');
-    } catch {}
   } catch (err) {
     console.error('Turso resetSettings error:', err);
   }

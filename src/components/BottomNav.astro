@@ -22,6 +22,7 @@ const { activeNav = "data-presensi" } = Astro.props;
 
 const session = getVerifiedSession(Astro.request, Astro.cookies);
 const isGuruSession = Boolean(session && session.role === "guru" && !session.isAdmin);
+const isSiswaSession = Boolean(session && session.role === "siswa" && !session.isAdmin);
 
 // Nav items terpadu untuk Admin / Waka / Kepsek (6 modul utama langsung 1-tap accessible)
 const adminNavItems = [
@@ -40,7 +41,15 @@ const guruNavItems = [
   { id: "logout", label: "Keluar", href: "#logout", icon: "logout", isLogout: true },
 ];
 
-const items = isGuruSession ? guruNavItems : adminNavItems;
+// Nav items ringkas untuk Siswa saat membuka halaman non-slot (seperti /rapor-siswa)
+const siswaNavItems = [
+  { id: "profil-siswa", label: "Profil", href: "/profil-siswa", icon: "badge" },
+  { id: "siswa-guru", label: "Rapor", href: "/rapor-siswa", icon: "analytics" },
+  { id: "logout", label: "Keluar", href: "#logout", icon: "logout", isLogout: true },
+];
+
+const isCompactRole = isGuruSession || isSiswaSession;
+const items = isGuruSession ? guruNavItems : isSiswaSession ? siswaNavItems : adminNavItems;
 ---
 
 <nav
@@ -48,7 +57,7 @@ const items = isGuruSession ? guruNavItems : adminNavItems;
   class="fixed bottom-0 inset-x-0 z-40 w-full bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] md:hidden select-none safe-bottom touch-manipulation"
   id="bottom-nav-root"
 >
-  <div class={`grid ${isGuruSession ? "grid-cols-3 max-w-sm mx-auto" : "grid-cols-6"} items-center px-1 py-1.5 w-full`}>
+  <div class={`grid ${isCompactRole ? "grid-cols-3 max-w-sm mx-auto" : "grid-cols-6"} items-center px-1 py-1.5 w-full`}>
     {
       items.map((item) => {
         const isActive = activeNav === item.id;

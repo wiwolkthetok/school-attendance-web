@@ -106,13 +106,13 @@ export function renderRaporBookshelf(data: RaporData): void {
   
   // Predikat Kedisiplinan
   let predikat = "A (Sangat Disiplin)";
-  let predikatBadge = "bg-emerald-50 text-emerald-700 border-emerald-200";
+  let predikatBadge = "text-emerald-700";
   if (points < 60 || ratio < 75) {
     predikat = "C (Perlu Pembinaan)";
-    predikatBadge = "bg-rose-50 text-rose-700 border-rose-200";
+    predikatBadge = "text-rose-700";
   } else if (points < 85 || ratio < 85) {
     predikat = "B (Cukup Baik)";
-    predikatBadge = "bg-amber-50 text-amber-700 border-amber-200";
+    predikatBadge = "text-amber-700";
   }
 
   // Definisi 4 Buku Berkarakter Fisik
@@ -209,7 +209,7 @@ export function renderRaporBookshelf(data: RaporData): void {
               <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
                 Portofolio Kedisiplinan
               </span>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${predikatBadge}">
+              <span class="text-[11px] font-bold ${predikatBadge}">
                 ${predikat}
               </span>
             </div>
@@ -239,7 +239,7 @@ export function renderRaporBookshelf(data: RaporData): void {
               </div>
               <div class="min-w-0">
                 <h4 class="font-bold text-sm text-slate-900 truncate">${escapeHtml(civitas?.name || "Siswa")}</h4>
-                <p class="text-xs text-slate-500 font-medium">${escapeHtml(civitas?.className || "Kelas")} • ${idLabel}: ${escapeHtml(civitas?.identifier || civitas?.id || "-")}</p>
+                <p class="text-xs text-slate-500 font-medium">${escapeHtml(civitas?.className || (isStaffRole ? (civitas?.role === "admin" ? "Administrator" : "Dewan Guru") : "Belum Diisi"))} • ${idLabel}: ${escapeHtml(civitas?.identifier || (isStaffRole ? civitas?.id || "-" : "-"))}</p>
                 <p class="text-[11px] font-mono font-semibold ${isStaffRole || points >= 85 ? "text-emerald-600" : points >= 60 ? "text-amber-600" : "text-rose-600"} mt-0.5">${isStaffRole ? "Rekam Kehadiran Aktif" : `Sisa Poin: ${points}/100 Poin`}</p>
               </div>
             </div>

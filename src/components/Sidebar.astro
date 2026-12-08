@@ -21,6 +21,8 @@ const { activeNav = "data-presensi" } = Astro.props;
 
 const session = getVerifiedSession(Astro.request, Astro.cookies);
 const isGuruSession = Boolean(session && session.role === "guru" && !session.isAdmin);
+const isSiswaSession = Boolean(session && session.role === "siswa" && !session.isAdmin);
+const isNonAdminSession = isGuruSession || isSiswaSession;
 
 const navItems = [
   { id: "data-presensi", label: "Data Presensi", href: "/", icon: "dashboard", adminOnly: true },
@@ -28,28 +30,28 @@ const navItems = [
     id: "jadwal-agenda",
     label: "Jadwal & Agenda",
     href: "/jadwal",
-    icon: "calendar",
+    icon: "calendar_month",
     adminOnly: false,
   },
   {
     id: "izin-dispensasi",
     label: "Kelola Izin & Dispensasi",
     href: "/izin-dispensasi",
-    icon: "document",
+    icon: "edit_document",
     adminOnly: true,
   },
   {
     id: "siswa-guru",
     label: "Data Siswa",
     href: "/siswa-guru",
-    icon: "users",
+    icon: "group",
     adminOnly: true,
   },
   {
     id: "rekap",
     label: "Rekapitulasi & PDF",
     href: "/rekapitulasi",
-    icon: "report",
+    icon: "analytics",
     adminOnly: true,
   },
   {
@@ -62,11 +64,8 @@ const navItems = [
 ];
 ---
 
-<!-- ================================================================================================================================
-komponen penting buat nampilin icon
-<!-- =============================================================================================================================================== -->
 <aside
-  class="hidden md:flex md:w-64 lg:w-68 bg-white text-slate-600 flex-col justify-between shrink-0 select-none border-r border-slate-200/80 overflow-y-auto min-h-screen md:min-h-[920px]"
+  class="hidden md:flex md:w-64 lg:w-68 md:h-full bg-white text-slate-600 flex-col justify-between shrink-0 select-none border-r border-slate-200/80 overflow-y-auto"
   aria-label="Sidebar Navigasi Presensi"
 >
   <div class="flex flex-col">
@@ -75,7 +74,7 @@ komponen penting buat nampilin icon
       class="h-14 sm:h-16 px-4 sm:px-5 flex items-center justify-between border-b border-slate-100"
     >
       <a
-        href="/"
+        href={isSiswaSession ? "/profil-siswa" : "/"}
         class="flex items-center gap-2.5 rounded-lg p-1 transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-blue-600/30"
       >
         <div
@@ -89,7 +88,7 @@ komponen penting buat nampilin icon
           >
             SMART ABSEN
           </h1>
-          <p class="text-[10px] text-slate-400 font-mono mt-0.5">SMK Ma'arif 1</p>
+          <p class="text-[10px] text-slate-600 font-mono font-medium mt-0.5">SMK Ma'arif 1</p>
         </div>
       </a>
     </div>
@@ -99,114 +98,49 @@ komponen penting buat nampilin icon
       {
         navItems.map((item) => {
           const isActive = activeNav === item.id;
-          const isHidden = isGuruSession && item.adminOnly;
+          const isHidden =
+            (isNonAdminSession && item.adminOnly) ||
+            (isSiswaSession && item.id === "jadwal-agenda");
+          const itemHref =
+            isNonAdminSession && item.id === "login"
+              ? "/profil-siswa"
+              : item.href;
+          const itemLabel =
+            isSiswaSession && item.id === "login"
+              ? "Profil Siswa"
+              : isGuruSession && item.id === "login"
+                ? "Profil Guru"
+                : item.label;
+          const navIconName =
+            isNonAdminSession && item.id === "login" ? "account_circle" : item.icon;
           return (
             <a
-              href={item.href}
+              href={itemHref}
               id={`sidebar-link-${item.id}`}
               data-admin-only={item.adminOnly ? "true" : undefined}
               class={`nav-item ${
                 isHidden ? "hidden" : "flex"
-              } items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600/30 ${
+              } items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600/30 ${
                 isActive
                   ? "bg-blue-50 text-blue-700 font-semibold border border-blue-100/80"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent"
               }`}
               aria-current={isActive ? "page" : undefined}
             >
-              <div class="flex items-center gap-2.5">
-                {item.icon === "dashboard" && (
-                  <svg
-                    class={`w-4 h-4 shrink-0 transition-colors ${isActive ? "text-blue-600" : "text-slate-400"}`}
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" />
-                    <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                )}
-                {item.icon === "calendar" && (
-                  <svg
-                    class={`w-4 h-4 shrink-0 transition-colors ${isActive ? "text-blue-600" : "text-slate-400"}`}
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <rect height="18" rx="2" ry="2" width="18" x="3" y="4" />
-                    <line x1="16" x2="16" y1="2" y2="6" />
-                    <line x1="8" x2="8" y1="2" y2="6" />
-                    <line x1="3" x2="21" y1="10" y2="10" />
-                  </svg>
-                )}
-                {item.icon === "document" && (
-                  <svg
-                    class={`w-4 h-4 shrink-0 transition-colors ${isActive ? "text-blue-600" : "text-slate-400"}`}
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                )}
-                {item.icon === "users" && (
-                  <svg
-                    class={`w-4 h-4 shrink-0 transition-colors ${isActive ? "text-blue-600" : "text-slate-400"}`}
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke-linecap="round" stroke-linejoin="round" />
-                    <circle cx="9" cy="7" r="4" />
-                    <path d="M23 21v-2a4 4 0 00-3-3.87" stroke-linecap="round" stroke-linejoin="round" />
-                    <path d="M16 3.13a4 4 0 010 7.75" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                )}
-                {item.icon === "report" && (
-                  <svg
-                    class={`w-4 h-4 shrink-0 transition-colors ${isActive ? "text-blue-600" : "text-slate-400"}`}
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke-linecap="round" stroke-linejoin="round" />
-                    <polyline points="14 2 14 8 20 8" stroke-linecap="round" stroke-linejoin="round" />
-                    <line x1="16" x2="8" y1="13" y2="13" stroke-linecap="round" stroke-linejoin="round" />
-                    <line x1="16" x2="8" y1="17" y2="17" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                )}
-                {item.icon === "login" && (
-                  <span class={`material-symbols-outlined text-base ${isActive ? "text-blue-600" : "text-slate-400"}`}>
-                    login
-                  </span>
-                )}
-                <span class="tracking-tight">{item.label}</span>
-              </div>
-
-              <div class="flex items-center gap-1.5" id={`sidebar-badge-${item.id}`}>
-                {isActive && (
-                  <span
-                    class="w-1.5 h-1.5 rounded-full bg-blue-600"
-                    aria-hidden="true"
-                  />
-                )}
-              </div>
+              <span
+                class={`material-symbols-outlined text-[19px] shrink-0 transition-colors ${isActive ? "text-blue-600" : "text-slate-500"}`}
+                aria-hidden="true"
+              >
+                {navIconName}
+              </span>
+              <span class="tracking-tight truncate">{itemLabel}</span>
             </a>
           );
         })
       }
 
       <!-- Divider: Konfigurasi -->
-      <div id="sidebar-divider-konfigurasi" class={`pt-4 pb-1 px-3 ${isGuruSession ? "hidden" : "block"}`}>
+      <div id="sidebar-divider-konfigurasi" class={`pt-4 pb-1 px-3 ${isNonAdminSession ? "hidden" : "block"}`}>
         <span
           class="text-[10px] uppercase font-mono font-semibold tracking-wider text-slate-500"
           >Konfigurasi Sistem</span
@@ -218,39 +152,21 @@ komponen penting buat nampilin icon
         id="sidebar-link-pengaturan"
         data-admin-only="true"
         class={`nav-item ${
-          isGuruSession ? "hidden" : "flex"
-        } items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600/30 ${
+          isNonAdminSession ? "hidden" : "flex"
+        } items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600/30 ${
           activeNav === "pengaturan"
             ? "bg-blue-50 text-blue-700 font-semibold border border-blue-100/80"
             : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent"
         }`}
         aria-current={activeNav === "pengaturan" ? "page" : undefined}
       >
-        <div class="flex items-center gap-2.5">
-          <svg
-            class={`w-4 h-4 shrink-0 transition-colors ${activeNav === "pengaturan" ? "text-blue-600" : "text-slate-400"}`}
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            viewBox="0 0 24 24"
-          >
-            <circle cx="12" cy="12" r="3"></circle>
-            <path
-              d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"
-            ></path>
-          </svg>
-          <span class="tracking-tight">Pengaturan Sistem</span>
-        </div>
-        <div class="flex items-center gap-1.5" id="sidebar-badge-pengaturan">
-          {
-            activeNav === "pengaturan" && (
-              <span
-                class="w-1.5 h-1.5 rounded-full bg-blue-600"
-                aria-hidden="true"
-              />
-            )
-          }
-        </div>
+        <span
+          class={`material-symbols-outlined text-[19px] shrink-0 transition-colors ${activeNav === "pengaturan" ? "text-blue-600" : "text-slate-500"}`}
+          aria-hidden="true"
+        >
+          settings
+        </span>
+        <span class="tracking-tight truncate">Pengaturan Sistem</span>
       </a>
     </nav>
   </div>
@@ -260,16 +176,13 @@ komponen penting buat nampilin icon
     class="p-3 m-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between"
   >
     <a href="/profil-siswa" id="sidebar-profile-link" class="flex items-center gap-2.5 cursor-pointer group min-w-0">
-      <div class="relative shrink-0">
-        <div
+      <div class="shrink-0">
+        <img
           id="sidebar-user-avatar"
-          class="w-8 h-8 rounded-lg bg-slate-200 border border-slate-300/80 text-slate-700 font-mono font-bold text-xs flex items-center justify-center shrink-0"
-        >
-          AP
-        </div>
-        <span
-          class="w-2 h-2 bg-emerald-500 ring-2 ring-white rounded-full absolute -bottom-0.5 -right-0.5"
-          title="Online"></span>
+          src="/assets/avatar_male.jpg"
+          alt="Foto Akun"
+          class="w-8 h-8 rounded-lg object-cover border border-slate-300/80 shrink-0 bg-slate-100"
+        />
       </div>
       <div class="min-w-0">
         <h4 id="sidebar-user-name" class="text-xs font-semibold text-slate-800 leading-tight truncate group-hover:text-blue-600 transition-colors">Admin Piket</h4>
@@ -280,6 +193,7 @@ komponen penting buat nampilin icon
 </aside>
 
 <script>
+  import { resolveDefaultAvatar } from '../utils/studentProfile';
   (window as any).sidebarLogout = async function() {
     if (typeof (window as any).performLogout === 'function') {
       await (window as any).performLogout();
@@ -300,17 +214,19 @@ komponen penting buat nampilin icon
 
   function updateSidebarAuth() {
     try {
+      const sessionRole = document.body.dataset.sessionRole || '';
+      const sessionIsAdmin = document.body.dataset.sessionIsAdmin === 'true';
       const authRaw = localStorage.getItem('auth_civitas');
-      const authRole = localStorage.getItem('auth_role');
-      if (!authRaw && !authRole) return;
+      const authRole = sessionRole || localStorage.getItem('auth_role') || '';
+      if (!authRaw && !authRole && !sessionRole) return;
 
       let civ: any = { name: 'Admin Sekolah', role: authRole || 'admin' };
       try { if (authRaw) civ = JSON.parse(authRaw); } catch {}
-      const role = civ.role || authRole;
+      const role = sessionRole || civ.role || authRole;
       const tag = civ.tag || '';
       const isWaka = tag === 'waka' || (civ.className && (civ.className.toLowerCase().includes('waka') || civ.className.toLowerCase().includes('wakil')));
       const isKepsek = !isWaka && (tag === 'kepsek' || (civ.className && civ.className.toLowerCase().includes('kepala sekolah')));
-      const isAllowedAdmin = role === 'admin' || isKepsek || isWaka;
+      const isAllowedAdmin = sessionIsAdmin || role === 'admin' || isKepsek || isWaka;
 
       const nameEl = document.getElementById('sidebar-user-name');
       const roleEl = document.getElementById('sidebar-user-role');
@@ -324,9 +240,9 @@ komponen penting buat nampilin icon
         else if (role === 'admin') roleEl.textContent = 'Administrator';
         else roleEl.textContent = 'Peserta Didik';
       }
-      if (avatarEl && civ.name) {
-        const initials = civ.name.split(' ').map((n: string) => n[0]).slice(0, 2).join('').toUpperCase();
-        avatarEl.textContent = initials || (role === 'guru' ? 'DG' : 'AP');
+      if (avatarEl && avatarEl instanceof HTMLImageElement) {
+        avatarEl.src = resolveDefaultAvatar(civ.gender);
+        if (civ.name) avatarEl.alt = `Foto ${civ.name}`;
       }
 
       if (!isAllowedAdmin) {
@@ -341,6 +257,14 @@ komponen penting buat nampilin icon
         if (divider) {
           divider.classList.add('hidden');
           divider.classList.remove('block');
+        }
+
+        if (role === 'siswa') {
+          const jadwalLink = document.getElementById('sidebar-link-jadwal-agenda');
+          if (jadwalLink) {
+            jadwalLink.classList.add('hidden');
+            jadwalLink.classList.remove('flex');
+          }
         }
 
         const loginLink = document.getElementById('sidebar-link-login') as HTMLAnchorElement;
@@ -365,5 +289,6 @@ komponen penting buat nampilin icon
 
   updateSidebarAuth();
   document.addEventListener('DOMContentLoaded', updateSidebarAuth);
+  window.addEventListener('auth-civitas-updated', updateSidebarAuth);
 </script>
 

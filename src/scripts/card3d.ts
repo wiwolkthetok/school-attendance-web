@@ -273,7 +273,7 @@ export function syncCardProfile(
       }
       if (cardMockupRoleBadge) {
         cardMockupRoleBadge.textContent = "RPL 13.56 MHz";
-        cardMockupRoleBadge.className = "text-[10px] font-mono font-bold text-blue-200 bg-blue-950/90 px-2.5 py-1 rounded-lg border border-blue-400/40 shadow-2xs whitespace-nowrap";
+        cardMockupRoleBadge.className = "text-[10px] font-mono font-bold text-blue-200 whitespace-nowrap";
       }
     } else if (theme === "akl") {
       cardFrontFace.className =
@@ -284,7 +284,7 @@ export function syncCardProfile(
       }
       if (cardMockupRoleBadge) {
         cardMockupRoleBadge.textContent = "AKL 13.56 MHz";
-        cardMockupRoleBadge.className = "text-[10px] font-mono font-bold text-emerald-200 bg-emerald-950/90 px-2.5 py-1 rounded-lg border border-emerald-400/40 shadow-2xs whitespace-nowrap";
+        cardMockupRoleBadge.className = "text-[10px] font-mono font-bold text-emerald-200 whitespace-nowrap";
       }
     } else if (theme === "guru") {
       cardFrontFace.className =
@@ -295,7 +295,7 @@ export function syncCardProfile(
       }
       if (cardMockupRoleBadge) {
         cardMockupRoleBadge.textContent = "GURU 13.56 MHz";
-        cardMockupRoleBadge.className = "text-[10px] font-mono font-bold text-amber-200 bg-rose-950/90 px-2.5 py-1 rounded-lg border border-amber-400/40 shadow-2xs whitespace-nowrap";
+        cardMockupRoleBadge.className = "text-[10px] font-mono font-bold text-amber-200 whitespace-nowrap";
       }
     } else {
       // Admin
@@ -307,7 +307,7 @@ export function syncCardProfile(
       }
       if (cardMockupRoleBadge) {
         cardMockupRoleBadge.textContent = "ADMIN 13.56 MHz";
-        cardMockupRoleBadge.className = "text-[10px] font-mono font-bold text-amber-300 bg-slate-950/90 px-2.5 py-1 rounded-lg border border-amber-500/50 shadow-2xs whitespace-nowrap";
+        cardMockupRoleBadge.className = "text-[10px] font-mono font-bold text-amber-300 whitespace-nowrap";
       }
     }
   }
@@ -315,18 +315,18 @@ export function syncCardProfile(
   // Baris Info Depan (Kelas • NISN/NIP)
   if (cardMockupMeta) {
     const idLabel = isAdmin ? "NIP Admin" : isGuru ? "NUPTK" : "NISN";
-    const idVal = civ.identifier || civ.nisn || civ.id || "-";
-    const classVal = civ.className || (isAdmin ? "Administrator" : isGuru ? "Dewan Guru" : "Siswa");
+    const idVal = civ.identifier || civ.nisn || (isAdmin || isGuru ? civ.id || "-" : "-");
+    const classVal = civ.className || (isAdmin ? "Administrator" : isGuru ? "Dewan Guru" : "Belum Diisi");
     cardMockupMeta.textContent = `${classVal} • ${idLabel}: ${idVal}`;
   }
 
   // Sinkronisasi Sisi Belakang Kartu
   if (cardBackNameSig) cardBackNameSig.textContent = civ.name;
   if (cardBackNisn) {
-    cardBackNisn.textContent = civ.identifier || civ.nisn || civ.id || "-";
+    cardBackNisn.textContent = civ.identifier || civ.nisn || (isAdmin || isGuru ? civ.id || "-" : "-");
   }
   if (cardBackClass) {
-    cardBackClass.textContent = civ.className || (isAdmin ? "Admin" : isGuru ? "Guru" : "Siswa");
+    cardBackClass.textContent = civ.className || (isAdmin ? "Admin" : isGuru ? "Guru" : "Belum Diisi");
   }
   if (cardBackUid) {
     cardBackUid.textContent = resolvedRawUid || resolvedFormattedUid || "-";

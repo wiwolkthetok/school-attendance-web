@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* 0. FONT GLOBAL HURUF LOUREND (ANGKA TETAP FALLBACK KE FONT BAWAAN) */
+@font-face {
+  font-family: 'Lourend';
+  src: url('/assets/font/LOUREND.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-024F;
+}
+
+@theme {
+  --font-sans: 'Lourend', "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
 /* 1. DEKLARASI FONT HOLIDAY (KHUSUS JUDUL) */
 @font-face {
   font-family: 'HolidayTogether';
@@ -44,6 +58,60 @@
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
+  }
+}
+
+/* 4. STEMPEL STATUS KEHADIRAN & IZIN (GARIS BERSIH TANPA LATAR BELAKANG) */
+.status-rect-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5px 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  outline: 0.75px solid currentColor;
+  outline-offset: -3.25px;
+  background: transparent;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+  user-select: none;
+}
+
+/* 5. PWA NATIVE APP FEEL (TOUCH, OVERSCROLL, SAFE-AREA) */
+html,
+body {
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+select,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+}
+
+@media (display-mode: standalone) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
   }
 }
 

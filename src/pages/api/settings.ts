@@ -2,6 +2,7 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { getVerifiedSession } from '../../utils/authSession';
 import { getSettings, saveSettings, resetSettings } from '../../utils/settingsStorage';
+import { attendanceEmitter } from '../../utils/attendanceEvents';
 
 export const GET: APIRoute = async () => {
   const settings = await getSettings();
@@ -25,6 +26,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     const body = await request.json().catch(() => ({}));
     const updated = await saveSettings(body);
+    attendanceEmitter.emit('settings_updated', updated);
     return new Response(
       JSON.stringify({ status: 'success', message: 'Pengaturan berhasil diperbarui', data: updated }),
       { headers: { 'Content-Type': 'application/json' } }
@@ -46,6 +48,7 @@ export const DELETE: APIRoute = async ({ request, cookies }) => {
     });
   }
   const defaults = await resetSettings();
+  attendanceEmitter.emit('settings_updated', defaults);
   return new Response(
     JSON.stringify({ status: 'success', message: 'Pengaturan berhasil direset ke default', data: defaults }),
     { headers: { 'Content-Type': 'application/json' } }

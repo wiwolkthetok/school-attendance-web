@@ -1,13 +1,14 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
-import { getStudents } from '../../../utils/attendanceStorage';
+import { findStudentByRfid } from '../../../utils/attendanceStorage';
 import { createAuthTokenCookieHeader } from '../../../utils/authSession';
+import { getStudentProfileCompletionStatus } from '../../../utils/studentProfile';
 
 // Helper pemfilter UID: Mengekstrak UID / ID kartu dari input tanpa memotong panjang digit
 function extractDecimalUid(raw: any): string {
   if (!raw) return '';
   const text = String(raw).trim();
-  const decMatch = text.match(/(?:UID\s*Decimal|Decimal|Dec)\s*[:=]?\s*([0-9]{6,14})/i);
+  const decMatch = text.match(/(?:UID\s*Decimal|Decimal|Dec)\s*[:=]?\s*([0-9]{6,15})/i);
   if (decMatch && decMatch[1]) return decMatch[1].trim();
   return text.trim();
 }
@@ -29,7 +30,7 @@ export const POST: APIRoute = async ({ request }) => {
       );
     }
 
-    const students = await getStudents();
+    const candidate = await findStudentByRfid(rawRfid);
 
     // Helper pencocokan data: MURNI HANYA KARTU RFID (Strict RFID Only)
     const cleanStr = (s: string) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -64,7 +65,10 @@ export const POST: APIRoute = async ({ request }) => {
     };
 
     // Cari civitas yang mencocokkan Nama dan ID Kartu RFID murni
-    const found = students.find((s) => matchRfid(s, rawRfid) && matchName(s, rawName));
+    const found =
+      candidate && matchRfid(candidate, rawRfid) && matchName(candidate, rawName)
+        ? candidate
+        : undefined;
 
     if (!found) {
       return new Response(
@@ -97,9 +101,15 @@ export const POST: APIRoute = async ({ request }) => {
     // 1. Waka Kesiswaan, Kepala Sekolah, & Administrator Sekolah -> Halaman Dashboard Utama (/)
     // 2. Dewan Guru (Reguler) -> Jadwal & Agenda KBM (/jadwal)
     // 3. Siswa / Peserta Didik -> Kartu & Profil Digital Siswa (/profil-siswa)
+    const completion = found.role === 'siswa'
+      ? getStudentProfileCompletionStatus(found)
+      : { needsCompletion: false, missingMandatory: [], missingFields: [] };
+    const baseStudentUrl = `/profil-siswa?id=${found.id}&auth=true`;
     const redirectUrl = canAccessDashboard
       ? '/'
-      : (found.role === 'guru' ? '/jadwal' : `/profil-siswa?id=${found.id}&auth=true`);
+      : (found.role === 'guru'
+        ? '/jadwal'
+        : (completion.needsCompletion ? `${baseStudentUrl}&onboarding=1` : baseStudentUrl));
 
     const userTag = found.tag || (isAdmin ? 'admin' : (isKepsek ? 'kepsek' : (isWaka ? 'waka' : '')));
     const sessionRole: 'admin' | 'guru' | 'siswa' = canAccessDashboard ? 'admin' : (found.role === 'guru' ? 'guru' : 'siswa');
@@ -119,6 +129,8 @@ export const POST: APIRoute = async ({ request }) => {
         role: found.role,
         roleLabel,
         canAccessDashboard,
+        needsProfileCompletion: completion.needsCompletion,
+        missingFields: completion.missingFields,
         redirectUrl,
       }),
       {

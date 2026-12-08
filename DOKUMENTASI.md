@@ -61,7 +61,7 @@ Aplikasi ini dibangun menggunakan arsitektur web modern yang dirancang untuk men
 
 ## 2. Arsitektur Database (Turso LibSQL Cloud)
 
-Sistem menggunakan database **Turso LibSQL Cloud** terintegrasi di edge region Singapore (`aws-ap-southeast-1`) dengan mekanisme **Hybrid Storage** (otomatis fallback ke JSON lokal di `src/data/` jika offline). Inisialisasi dan migrasi tabel dikelola melalui [`src/utils/tursoClient.ts`](file:///home/ubuntu/school-attendance-web/src/utils/tursoClient.ts).
+Sistem menggunakan database **Turso LibSQL Cloud** terintegrasi di edge region Singapore (`aws-ap-southeast-1`) sebagai penyimpanan tunggal dengan in-memory cache serta fallback nilai standar (`DEFAULT_SCHOOL_SETTINGS`) di memori. Inisialisasi dan migrasi tabel dikelola melalui [`src/utils/tursoClient.ts`](file:///home/ubuntu/school-attendance-web/src/utils/tursoClient.ts).
 
 ### Tabel-Tabel Database:
 

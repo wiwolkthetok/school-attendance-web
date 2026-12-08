@@ -2,26 +2,59 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { getVerifiedSession, isAuthorizedAdminOrCron, jsonAuthError } from '../../../utils/authSession';
 import { checkAndApplyBolos, getLogs, getStudents } from '../../../utils/attendanceStorage';
-import { getSettings } from '../../../utils/settingsStorage';
+import { getSettings, saveSchedulerStateAsync } from '../../../utils/settingsStorage';
+import { evaluateCronGuard, getWibNow } from '../../../utils/cronWorker';
 
 export const GET: APIRoute = async ({ request, cookies }) => {
   try {
+    const url = new URL(request.url);
+    const action = url.searchParams.get('action') || '';
+    if (action === 'run') {
+      if (!isAuthorizedAdminOrCron(request, cookies)) {
+        return new Response(JSON.stringify({ status: 'error', message: 'Akses Ditolak: Hanya Admin atau Cron terotorisasi yang berhak memicu evaluasi bolos.' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      const dateStr = url.searchParams.get('date') || getWibNow().dateStr;
+      const force = url.searchParams.get('force') === '1' || url.searchParams.get('force') === 'true';
+      const guard = await evaluateCronGuard('bolos', dateStr, force);
+      if (!guard.shouldRun) {
+        return new Response(JSON.stringify({ status: 'skipped', reason: guard.reason, message: guard.message, data: guard }), {
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      const result = await checkAndApplyBolos(dateStr);
+      await saveSchedulerStateAsync({
+        lastBolosDate: dateStr,
+        lastStatusMessage: `Sukses Evaluasi Bolos: ${result.bolosCount} siswa bolos ditindaklanjuti.`,
+      });
+      return new Response(JSON.stringify({
+        status: 'success',
+        message: `Evaluasi bolos selesai: ${result.bolosCount} siswa ditindaklanjuti.`,
+        data: result,
+      }), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     const session = getVerifiedSession(request, cookies);
     if (!session?.isStaff) {
       return jsonAuthError('Akses Ditolak: Hanya Guru atau Admin yang berhak melihat pemantauan bolos.', session ? 403 : 401);
     }
-    const url = new URL(request.url);
-    const dateStr = url.searchParams.get('date') || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const dateStr = url.searchParams.get('date') || getWibNow().dateStr;
 
-    const allLogs = await getLogs();
-    const dateLogs = allLogs.filter((l) => l.date === dateStr && l.role === 'siswa');
-    const students = await getStudents();
+    const [dateLogs, students] = await Promise.all([
+      getLogs(false, dateStr),
+      getStudents(),
+    ]);
 
     const morningMap = new Map<string, any>();
     const afternoonSet = new Set<string>();
     const bolosSet = new Set<string>();
 
     dateLogs.forEach((l) => {
+      if (l.role !== 'siswa') return;
       const u = (l.rfidUid || '').toUpperCase().trim();
       if (!u) return;
       if (l.type === 'masuk' && l.status !== 'Alpa') morningMap.set(u, l);
@@ -80,10 +113,16 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     const body = await request.json().catch(() => ({}));
-    const dateStr = body.date || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const dateStr = body.date || getWibNow().dateStr;
     const studentId = body.studentId || '';
 
     const result = await checkAndApplyBolos(dateStr, studentId);
+    if (!studentId) {
+      await saveSchedulerStateAsync({
+        lastBolosDate: dateStr,
+        lastStatusMessage: `Sukses Evaluasi Bolos: ${result.bolosCount} siswa bolos ditindaklanjuti.`,
+      });
+    }
     const rawBolos = Number((await getSettings()).poinBolos);
     const defaultBolosPts = Number.isFinite(rawBolos) && rawBolos >= 0 ? Math.floor(rawBolos) : 10;
     const bolosPts = result.penalizedStudents[0]?.pointsDeducted ?? defaultBolosPts;

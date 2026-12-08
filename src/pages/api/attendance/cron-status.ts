@@ -1,9 +1,12 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
 import { getCronStatus, runCronNow, initCronWorker } from '../../../utils/cronWorker';
-import { isAuthorizedAdminOrCron } from '../../../utils/authSession';
+import { isAuthorizedAdminOrCron, jsonAuthError } from '../../../utils/authSession';
 
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ request, cookies }) => {
+  if (!isAuthorizedAdminOrCron(request, cookies)) {
+    return jsonAuthError('Akses Ditolak: Hanya Administrator atau Cron resmi yang berhak melihat status scheduler.', 403);
+  }
   initCronWorker();
   const status = await getCronStatus();
   return new Response(JSON.stringify(status), {

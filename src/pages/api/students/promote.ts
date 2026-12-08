@@ -41,7 +41,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     await initDatabase();
-    const allStudents = await getStudents();
+    const allStudents = await getStudents(true);
     const validStudentIds = new Set(allStudents.filter((s) => s.role === 'siswa').map((s) => s.id));
     const targetCategory = targetClass.toLowerCase().includes('alumni') || targetClass.toLowerCase().includes('lulus')
       ? 'alumni'

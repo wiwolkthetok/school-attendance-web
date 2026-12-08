@@ -1,7 +1,7 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
 import { getVerifiedSession, jsonAuthError } from '../../utils/authSession';
-import { getStudents, getLogs, saveLog, clearLogs, deleteStudentAlpaLogsForDate, syncDailyAttendanceAndPermissions, type AttendanceLog } from '../../utils/attendanceStorage';
+import { getStudentById, findStudentByRfid, getLogs, saveLog, clearLogs, deleteStudentAlpaLogsForDate, syncDailyAttendanceAndPermissions, type AttendanceLog } from '../../utils/attendanceStorage';
 import { getSettings, timeToMinutes } from '../../utils/settingsStorage';
 import { attendanceEmitter } from '../../utils/attendanceEvents';
 import { getStudentPointSummary, calculatePointDeduction, savePointDeduction, applyAlpaPointDeductionOnce } from '../../utils/pointsStorage';
@@ -25,14 +25,13 @@ export const GET: APIRoute = async ({ request, cookies }) => {
   const logs = await getLogs();
   let visibleLogs = logs;
   if (!session.isStaff) {
-    const students = await getStudents();
-    const me = students.find((s) => s.id === session.id);
-    const myRfid = (me?.rfidUid || '').trim();
+    const me = await getStudentById(session.id);
+    const myRfidUpper = (me?.rfidUid || '').trim().toUpperCase();
     const myNameLower = (me?.name || '').trim().toLowerCase();
     visibleLogs = logs.filter(
       (l) =>
         l.status === 'Libur' ||
-        (myRfid !== '' && l.rfidUid === myRfid) ||
+        (myRfidUpper !== '' && (l.rfidUid || '').trim().toUpperCase() === myRfidUpper) ||
         (myNameLower !== '' && l.name.trim().toLowerCase() === myNameLower)
     );
   }
@@ -135,19 +134,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       return makeDeniedResponse('UID_EMPTY', 'ID/UID wajib dikirim', 'ID/UID KOSONG', 'TEMPEL KARTU', 2);
     }
 
-    // Step 1: Cek apakah ID terdaftar dengan pencocokan cerdas (toleransi leading zero 0xxxxxxxxx)
-    const students = await getStudents();
-    const cleanScanUid = uid.replace(/^0+/, '');
-    const student = students.find((s) => {
-      const sRfid = (s.rfidUid || '').toUpperCase().trim();
-      const sClean = sRfid.replace(/^0+/, '');
-      const sId = (s.id || '').toUpperCase().trim();
-      return (
-        sRfid === uid.toUpperCase() ||
-        (cleanScanUid && sClean === cleanScanUid) ||
-        sId === uid.toUpperCase()
-      );
-    });
+    // Step 1: Cek apakah ID terdaftar dengan lookup 1 baris (hemat kuota baca Turso)
+    const student = (await findStudentByRfid(uid)) || (await getStudentById(uid));
     if (!student) {
       console.warn(`[PRESENSI] UID [${uid}] belum terdaftar.`);
       return makeDeniedResponse('CARD_UNKNOWN', `ID/UID [${uid}] belum terdaftar di sistem`, 'KARTU TDK ADA', 'HUBUNGI PETUGAS', 3);
@@ -215,8 +203,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       const toleransiMinutes = timeToMinutes(settings.jamToleransi || '07:40');
       const tutupPulangMinutes = timeToMinutes(settings.jamTutupPulang || '15:00');
 
+      const studentRfidUpper = (student.rfidUid || '').trim().toUpperCase();
       const [currentLogs, allPermissions] = await Promise.all([
-        getLogs(),
+        getLogs(true, dateStr),
         getPermissions(true),
       ]);
 
@@ -230,7 +219,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       );
       const permitLog = currentLogs.find(
         (l) =>
-          l.rfidUid.toUpperCase() === student.rfidUid.toUpperCase() &&
+          studentRfidUpper !== '' &&
+          (l.rfidUid || '').trim().toUpperCase() === studentRfidUpper &&
           l.date === dateStr &&
           (l.status === 'Izin' || l.status === 'Dispensasi' || l.status === 'Sakit'),
       );
@@ -246,7 +236,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       }
 
       const hasMorningTap = currentLogs.some(
-        (l) => l.rfidUid.toUpperCase() === student.rfidUid.toUpperCase() && l.date === dateStr && l.type === 'masuk' && l.status !== 'Alpa'
+        (l) =>
+          studentRfidUpper !== '' &&
+          (l.rfidUid || '').trim().toUpperCase() === studentRfidUpper &&
+          l.date === dateStr &&
+          l.type === 'masuk' &&
+          l.status !== 'Alpa'
       );
 
       // Jika waktu berada di antara batas toleransi masuk dan jam buka kepulangan (misal 11:00 - 13:30 WIB)
@@ -280,9 +275,13 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     // Step 3: Cek Anti Double-Tap (Staff: hanya 1x sehari, Siswa: 1x per sesi)
-    const logs = await getLogs();
+    const studentRfidUpper = (student.rfidUid || '').trim().toUpperCase();
+    const logs = await getLogs(true, dateStr);
     const existing = logs.find((l) => {
-      const matchRfid = l.rfidUid.toUpperCase() === student.rfidUid.toUpperCase() && l.date === dateStr;
+      const matchRfid =
+        studentRfidUpper !== '' &&
+        (l.rfidUid || '').trim().toUpperCase() === studentRfidUpper &&
+        l.date === dateStr;
       if (!matchRfid) return false;
       if (isStaff) return true; // Guru & Admin hanya absen satu kali sehari
       // Abaikan tiket Alpa otomatis agar siswa yang tap tetap bisa masuk dan mengganti status jadi Hadir/Terlambat
@@ -336,7 +335,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         const { pointsDeducted, reason } = calculatePointDeduction(minutesLate, settings);
         if (pointsDeducted > 0) {
           const deductionRecord = {
-            id: `DED-${Date.now()}`,
+            id: `DED-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
             studentId: student.id,
             rfidUid: student.rfidUid,
             date: dateStr,
@@ -362,18 +361,24 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     } else {
       // Sesi Pulang / Siang
       // Periksa apakah siswa sudah melakukan presensi masuk di pagi hari
-      const allLogs = await getLogs();
-      const morningLog = allLogs.find((l) => l.rfidUid.toUpperCase() === student.rfidUid.toUpperCase() && l.date === dateStr && l.type === 'masuk');
+      const morningLog = logs.find(
+        (l) =>
+          studentRfidUpper !== '' &&
+          (l.rfidUid || '').trim().toUpperCase() === studentRfidUpper &&
+          l.date === dateStr &&
+          l.type === 'masuk'
+      );
 
       if (!morningLog || morningLog.status === 'Alpa') {
         // Siswa tidak hadir di waktu pagi -> status tetap Alpa dan gerbang ditolak (1 log pulang Alpa & 1x potong poin per hari)
         const pulangAlpaId = `ATT-ALPA-PULANG-${student.id}-${dateStr}`;
-        const existingPulangAlpa = allLogs.find(
+        const existingPulangAlpa = logs.find(
           (l) =>
             l.date === dateStr &&
             l.type === 'pulang' &&
             l.status === 'Alpa' &&
-            (l.id === pulangAlpaId || l.rfidUid.toUpperCase() === student.rfidUid.toUpperCase()),
+            (l.id === pulangAlpaId ||
+              (studentRfidUpper !== '' && (l.rfidUid || '').trim().toUpperCase() === studentRfidUpper)),
         );
         const alpaLog: AttendanceLog = existingPulangAlpa || {
           id: pulangAlpaId,
@@ -429,7 +434,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     const newLog: AttendanceLog = {
-      id: `ATT-${Date.now()}`,
+      id: `ATT-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
       rfidUid: student.rfidUid,
       name: student.name,
       className: student.className,

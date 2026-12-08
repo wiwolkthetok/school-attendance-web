@@ -1,6 +1,6 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
-import { getVerifiedSession, createAuthTokenCookieHeader, jsonAuthError } from '../../utils/authSession';
+import { getVerifiedSession, jsonAuthError } from '../../utils/authSession';
 import {
   getStudents,
   saveStudent,
@@ -13,6 +13,7 @@ import { getSettings, getAlpaTriggerTime } from '../../utils/settingsStorage';
 import { removeAttendanceDeductionsForDates } from '../../utils/pointsStorage';
 import { turso, initDatabase, ensureAdminsTable } from '../../utils/tursoClient';
 import { attendanceEmitter } from '../../utils/attendanceEvents';
+import { validateWhatsAppNumber } from '../../utils/studentProfile';
 
 export const GET: APIRoute = async ({ url, request, cookies }) => {
   const session = getVerifiedSession(request, cookies);
@@ -52,7 +53,7 @@ function extractDecimalUid(raw: any): string {
   if (!raw) return '';
   const text = String(raw).trim();
   if (text.toUpperCase().startsWith('ADM-') || /^(admin|piket)$/i.test(text)) return text.toUpperCase();
-  const decMatch = text.match(/(?:UID\s*Decimal|Decimal|Dec)\s*[:=]?\s*([0-9]{6,14})/i);
+  const decMatch = text.match(/(?:UID\s*Decimal|Decimal|Dec)\s*[:=]?\s*([0-9]{6,15})/i);
   if (decMatch && decMatch[1]) return decMatch[1].trim();
   // Bersihkan karakter pemisah seperti spasi, titik dua, enter, strip tanpa memotong digit
   return text.replace(/[:\s\-\.\r\n]/g, '').trim();
@@ -65,20 +66,19 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const name = (body.name || '').trim();
 
     const session = getVerifiedSession(request, cookies);
-    const hasAdminSession = Boolean(session?.isAdmin);
-    const isSelfRegistration = !body.id && (body.role === 'siswa' || !body.role);
-
-    if (!hasAdminSession && !isSelfRegistration) {
-      return new Response(
-        JSON.stringify({ status: 'error', message: 'Akses Ditolak: Hanya Administrator yang berhak mengedit civitas atau mendaftarkan guru/admin.' }),
-        { status: 403, headers: { 'Content-Type': 'application/json' } }
-      );
+    if (!session) {
+      return jsonAuthError('Sesi login diperlukan untuk mendaftarkan atau mengubah data civitas.', 401);
+    }
+    if (!session.isAdmin) {
+      return jsonAuthError('Akses Ditolak: Hanya Administrator yang berhak mendaftarkan atau mengedit data civitas.', 403);
     }
 
-    // Cek database untuk validasi & mempertahankan UID lama jika admin diedit
-    const students = await getStudents(isSelfRegistration);
+    // Cek database terbaru untuk validasi duplikat & mempertahankan UID lama jika admin diedit
+    const students = await getStudents(true);
     const existingById = body.id ? students.find((s) => s.id === body.id) : null;
-    const isTargetAdmin = (body.role || existingById?.role || 'siswa') === 'admin';
+    const requestedRole = body.role || (existingById ? existingById.role : 'siswa');
+    const isTargetAdmin = requestedRole === 'admin';
+    const isQuickRegister = Boolean(body.quickRegister) && requestedRole === 'siswa' && !body.id;
 
     // Pertahankan UID asli dari database jika admin diedit tanpa input UID baru
     if (existingById && (existingById.role === 'admin' || body.role === 'admin') && !rfidUid) {
@@ -105,13 +105,11 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     const rawPhone = (body.phone || body.parentPhone || '').trim().replace(/[\s\-\.]/g, '');
-    if (rawPhone) {
-      const is08 = rawPhone.startsWith('08') && rawPhone.length >= 10 && rawPhone.length <= 13;
-      const is628 = rawPhone.startsWith('628') && rawPhone.length >= 11 && rawPhone.length <= 14;
-      const isPlus628 = rawPhone.startsWith('+628') && rawPhone.length >= 12 && rawPhone.length <= 15;
-      if (!is08 && !is628 && !isPlus628) {
+    if (rawPhone && !isQuickRegister) {
+      const phoneCheck = validateWhatsAppNumber(rawPhone);
+      if (!phoneCheck.valid) {
         return new Response(
-          JSON.stringify({ status: 'error', message: 'Nomor WhatsApp tidak valid (harus 10-13 digit diawali 08 atau 628)' }),
+          JSON.stringify({ status: 'error', message: phoneCheck.message }),
           { status: 400, headers: { 'Content-Type': 'application/json' } }
         );
       }
@@ -127,7 +125,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       return new Response(
         JSON.stringify({
           status: 'error',
-          message: `UID Kartu ${rfidUid} sudah terdaftar atas nama ${existing.name} (${existing.className})`,
+          message: `UID Kartu ${rfidUid} sudah terdaftar atas nama ${existing.name} (${existing.className || 'Belum Pilih Kelas'})`,
         }),
         { status: 409, headers: { 'Content-Type': 'application/json' } }
       );
@@ -135,13 +133,13 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     // Cek apakah NISN sudah dipakai oleh siswa lain
     const cleanId = (body.identifier || body.nisn || '').trim();
-    if (cleanId && cleanId !== '0000000000' && (body.role === 'siswa' || !body.role)) {
+    if (cleanId && cleanId !== '0000000000' && requestedRole === 'siswa') {
       const existingId = students.find((s) => s.identifier === cleanId && s.id !== body.id && s.role === 'siswa');
       if (existingId) {
         return new Response(
           JSON.stringify({
             status: 'error',
-            message: `NISN ${cleanId} sudah terdaftar atas nama ${existingId.name} (${existingId.className})`,
+            message: `NISN ${cleanId} sudah terdaftar atas nama ${existingId.name} (${existingId.className || 'Belum Pilih Kelas'})`,
           }),
           { status: 409, headers: { 'Content-Type': 'application/json' } }
         );
@@ -151,6 +149,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     let targetId = body.id;
     const oldId = body.id;
     const targetRole = body.role || (existingById ? existingById.role : 'siswa');
+    let shouldCheckAlpaAfterSave = false;
     if (existingById && existingById.role !== targetRole && targetId) {
       const newPrefix = targetRole === 'admin' ? 'ADM' : (targetRole === 'guru' ? 'GUR' : 'STD');
       if (!targetId.startsWith(`${newPrefix}-`)) {
@@ -158,14 +157,19 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         const updatedId = `${newPrefix}-${numPart}`;
         await deleteStudent(targetId);
         targetId = updatedId;
-        await turso.execute({
-          sql: "UPDATE permissions SET student_id = ? WHERE student_id = ?;",
-          args: [updatedId, oldId],
-        }).catch(() => {});
-        await turso.execute({
-          sql: "UPDATE point_deductions SET student_id = ? WHERE student_id = ?;",
-          args: [updatedId, oldId],
-        }).catch(() => {});
+        await turso.batch(
+          [
+            {
+              sql: "UPDATE permissions SET student_id = ? WHERE student_id = ?;",
+              args: [updatedId, oldId],
+            },
+            {
+              sql: "UPDATE point_deductions SET student_id = ? WHERE student_id = ?;",
+              args: [updatedId, oldId],
+            },
+          ],
+          'write',
+        ).catch(() => {});
       }
       const todayWib = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
       if (targetRole === 'guru' || targetRole === 'admin') {
@@ -175,49 +179,52 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         }).catch(() => {});
         await removeAttendanceDeductionsForDates(targetId, rfidUid, [todayWib], ['DED-ALPA-']).catch(() => {});
         invalidateLogsCache();
-      } else if (targetRole === 'siswa' && !isSelfRegistration) {
-        const currentSettings = await getSettings();
-        const alpaTrigger = getAlpaTriggerTime(currentSettings.jamToleransi);
-        const now = new Date();
-        const wibH = parseInt(new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', hour12: false }).format(now), 10) % 24;
-        const wibM = parseInt(new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', minute: '2-digit' }).format(now), 10);
-        if (wibH * 60 + wibM >= alpaTrigger.minutes) {
-          checkAndApplyAlpa(todayWib).catch(() => {});
-        }
+      } else if (targetRole === 'siswa') {
+        shouldCheckAlpaAfterSave = true;
       }
     }
 
+    const preserveBlankSiswaFields = isQuickRegister || (Boolean(existingById) && targetRole === 'siswa');
+    const hasIdentifierInput = 'identifier' in body || 'nisn' in body;
+    const rawQuickCategory = String(body.category || '').trim().toLowerCase();
+    const quickCategory = rawQuickCategory === 'rpl' || rawQuickCategory === 'akl' ? rawQuickCategory : '';
     const saved = await saveStudent({
       id: targetId,
       rfidUid,
       name,
-      identifier: (body.identifier || body.nisn || '').trim() || '0000000000',
+      quickRegister: isQuickRegister,
+      identifier: isQuickRegister ? '' : (targetRole === 'siswa' && hasIdentifierInput ? cleanId : (cleanId || (preserveBlankSiswaFields ? '' : '0000000000'))),
       role: targetRole,
-      category: body.category || (targetRole === 'guru' ? 'guru' : (targetRole === 'admin' ? 'admin' : 'rpl')),
-      className: body.className || (targetRole === 'admin' ? 'Administrator Sekolah' : (targetRole === 'guru' ? 'Dewan Guru' : 'XII RPL')),
-      address: body.address || 'Padang Ratu, Lampung',
-      email: body.email || '',
-      phone: (body.phone || body.parentPhone || '').trim(),
-      birthDate: body.birthDate || '',
-      gender: body.gender || 'L',
+      category: isQuickRegister ? quickCategory : (body.category ?? (preserveBlankSiswaFields ? '' : (targetRole === 'guru' ? 'guru' : (targetRole === 'admin' ? 'admin' : 'rpl')))),
+      className: isQuickRegister ? '' : (body.className ?? (preserveBlankSiswaFields ? '' : (targetRole === 'admin' ? 'Administrator Sekolah' : (targetRole === 'guru' ? 'Dewan Guru' : 'XII RPL')))),
+      address: isQuickRegister ? '' : (body.address ?? (preserveBlankSiswaFields ? '' : 'Padang Ratu, Lampung')),
+      email: isQuickRegister ? '' : (body.email || ''),
+      phone: isQuickRegister ? '' : (body.phone || body.parentPhone || '').trim(),
+      birthDate: isQuickRegister ? '' : (body.birthDate || ''),
+      gender: isQuickRegister ? '' : (body.gender ?? (preserveBlankSiswaFields ? '' : 'L')),
       tag: body.tag || '',
     });
+
+    if (shouldCheckAlpaAfterSave) {
+      const currentSettings = await getSettings();
+      const alpaTrigger = getAlpaTriggerTime(currentSettings.jamToleransi);
+      const now = new Date();
+      const wibH = parseInt(new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', hourCycle: 'h23' }).format(now), 10) % 24;
+      const wibM = parseInt(new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', minute: '2-digit' }).format(now), 10);
+      if (wibH * 60 + wibM >= alpaTrigger.minutes) {
+        const todayWib = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+        await checkAndApplyAlpa(todayWib).catch(() => {});
+      }
+    }
 
     // Lindungi UID Admin agar tidak pernah bocor ke SSE broadcast atau respons API
     const safeSaved = saved.role === 'admin' ? { ...saved, rfidUid: '' } : saved;
 
     attendanceEmitter.emit('attendance', { type: 'students_updated' });
 
-    const headers = new Headers([['Content-Type', 'application/json']]);
-    if (isSelfRegistration && !hasAdminSession) {
-      headers.append('Set-Cookie', createAuthTokenCookieHeader({ id: safeSaved.id, role: 'siswa', tag: '' }));
-      headers.append('Set-Cookie', 'auth_session=siswa; Path=/; SameSite=Lax; Max-Age=86400');
-      headers.append('Set-Cookie', 'auth_tag=; Path=/; SameSite=Lax; Max-Age=86400');
-    }
-
     return new Response(
       JSON.stringify({ status: 'success', message: 'Data civitas dan kartu RFID berhasil disimpan', data: safeSaved }),
-      { headers }
+      { headers: { 'Content-Type': 'application/json' } }
     );
   } catch (err: any) {
     return new Response(

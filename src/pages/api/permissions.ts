@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 import { getVerifiedSession, jsonAuthError } from '../../utils/authSession';
 import { getPermissions, savePermission, updatePermissionStatus, updatePermission, deletePermission, clearPermissions, cleanupPermissionsTotal, type Permission } from '../../utils/permissionStorage';
 import { attendanceEmitter } from '../../utils/attendanceEvents';
-import { getStudents, getLogs, saveLog, invalidateLogsCache } from '../../utils/attendanceStorage';
+import { getStudentById, findStudentByName, getLogs, saveLog, invalidateLogsCache } from '../../utils/attendanceStorage';
 import { getSettings, getAlpaTriggerTime } from '../../utils/settingsStorage';
 import { getHolidays, isHolidayDate, eachDateInRange } from '../../utils/holidayStorage';
 import { applyAlpaPointDeductionOnce, removeAttendanceDeductionsForDates } from '../../utils/pointsStorage';
@@ -17,11 +17,11 @@ const PERMISSION_CATEGORY_LABELS: Record<string, string> = {
 
 async function syncApprovedPermissionEffects(updated: Permission, todayWib: string): Promise<void> {
   try {
-    const [students, allHolidays] = await Promise.all([
-      getStudents(),
+    const [stdById, allHolidays] = await Promise.all([
+      getStudentById(updated.studentId),
       getHolidays(true),
     ]);
-    const std = students.find((s) => s.id === updated.studentId || (s.name && updated.name && s.name.toLowerCase() === updated.name.toLowerCase()));
+    const std = stdById || (updated.name ? await findStudentByName(updated.name) : null);
     const studentUid = std?.rfidUid || updated.studentId;
     const studentRole: 'siswa' | 'guru' = std?.role === 'guru' ? 'guru' : 'siswa';
 
@@ -53,7 +53,7 @@ async function syncApprovedPermissionEffects(updated: Permission, todayWib: stri
         });
         invalidateLogsCache();
 
-        const currentLogs = await getLogs(true);
+        const currentLogs = await getLogs(true, todayWib);
         const alreadyLogged = currentLogs.some(
           (l) => l.date === todayWib && (l.rfidUid === studentUid || l.name === updated.name) && l.status !== 'Alpa' && l.status !== 'Bolos',
         );
@@ -91,8 +91,7 @@ export const GET: APIRoute = async ({ request, cookies }) => {
   const permissions = await getPermissions();
   let visiblePermissions = permissions;
   if (!session.isStaff) {
-    const students = await getStudents();
-    const me = students.find((s) => s.id === session.id);
+    const me = await getStudentById(session.id);
     const myNameLower = (me?.name || '').trim().toLowerCase();
     visiblePermissions = permissions.filter(
       (p) =>
@@ -254,12 +253,22 @@ export const POST: APIRoute = async ({ request, cookies }) => {
             const wibM = parseInt(new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', minute: '2-digit' }).format(now), 10);
             const curMinutes = wibH * 60 + wibM;
             if (curMinutes >= alpaTrigger.minutes) {
-              const currentLogs = await getLogs();
-              const hasMorning = currentLogs.some((l) => l.date === todayWib && (l.rfidUid === updated.studentId || l.name === updated.name) && l.type === 'masuk' && l.status !== 'Alpa');
-              if (!hasMorning) {
-                const students = await getStudents();
-                const std = students.find((s) => s.id === updated.studentId || s.name?.toLowerCase() === updated.name.toLowerCase());
-                if (std?.role === 'siswa') {
+              const [currentLogs, stdById] = await Promise.all([
+                getLogs(true, todayWib),
+                getStudentById(updated.studentId),
+              ]);
+              const std = stdById || (updated.name ? await findStudentByName(updated.name) : null);
+              const stdRfidUpper = (std?.rfidUid || '').trim().toUpperCase();
+              const updatedNameLower = (updated.name || '').trim().toLowerCase();
+              const hasMorning = currentLogs.some(
+                (l) =>
+                  l.date === todayWib &&
+                  l.type === 'masuk' &&
+                  l.status !== 'Alpa' &&
+                  ((stdRfidUpper !== '' && (l.rfidUid || '').trim().toUpperCase() === stdRfidUpper) ||
+                    (updatedNameLower !== '' && (l.name || '').trim().toLowerCase() === updatedNameLower)),
+              );
+              if (!hasMorning && std?.role === 'siswa') {
                   await saveLog({
                     id: `ATT-ALPA-${std.id}-${todayWib}`,
                     rfidUid: std.rfidUid || updated.studentId,
@@ -279,7 +288,6 @@ export const POST: APIRoute = async ({ request, cookies }) => {
                     'Alpa: Permohonan izin ditolak setelah batas jam masuk',
                   );
                 }
-              }
             }
           }
         } catch {}
@@ -359,9 +367,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     let officialStudentId = isStaff ? (body.studentId || '') : session.id;
     let officialName = body.name;
-    let officialClassName = body.className || 'XII RPL';
+    let officialClassName = body.className || '-';
     if (!isStaff) {
-      const std = (await getStudents()).find((s) => s.id === session.id);
+      const std = await getStudentById(session.id);
       if (!std) {
         return new Response(JSON.stringify({ status: 'error', message: 'Data akun siswa tidak ditemukan di sistem.' }), {
           status: 404,
@@ -369,7 +377,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         });
       }
       officialName = std.name;
-      officialClassName = std.className || 'XII RPL';
+      officialClassName = std.className || '-';
     }
 
     if (!officialName || !body.title) {

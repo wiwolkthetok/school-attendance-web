@@ -235,7 +235,7 @@ export function generateRekapPdfFile({
 
   runAutoTable({
     startY: tableStartY + 2.5,
-    margin: { left: 14, right: 14 },
+    margin: { left: 14, right: 14, bottom: 18 },
     theme: "grid",
     styles: {
       fontSize: 7.5,
@@ -299,19 +299,30 @@ export function generateRekapPdfFile({
   doc.setTextColor(71, 85, 105);
   doc.text(kNip, 135, sigY + 32);
 
-  // Footer Dokumen Formal
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7);
-  doc.setTextColor(148, 163, 184);
-  doc.text(REKAP_REPORT_TEMPLATE.footerText, 14, 287);
-  doc.text("Halaman 1 dari 1", 196, 287, { align: "right" });
+  // Footer Dokumen Formal pada setiap halaman
+  const pageCount =
+    typeof (doc as any).getNumberOfPages === "function"
+      ? (doc as any).getNumberOfPages()
+      : (doc as any).internal?.getNumberOfPages?.() || 1;
+  for (let pageIdx = 1; pageIdx <= pageCount; pageIdx++) {
+    doc.setPage(pageIdx);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.setTextColor(148, 163, 184);
+    doc.text(REKAP_REPORT_TEMPLATE.footerText, 14, 287);
+    doc.text(`Halaman ${pageIdx} dari ${pageCount}`, 196, 287, {
+      align: "right",
+    });
+  }
 
-  // Simpan Berkas PDF Vektor
+  // Simpan Berkas PDF Vektor (tanggal nama file standar WIB)
   const deptSlug = genDept.toUpperCase();
   const classSlug =
     genClass === "all" ? "Semua_Kelas" : genClass.replace(/\s+/g, "_");
   const timeSlug = genTime.toUpperCase();
-  const todayFileStr = new Date().toISOString().split("T")[0];
+  const todayFileStr = new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Jakarta",
+  });
   const filename = `${REKAP_REPORT_TEMPLATE.filePrefix}_${deptSlug}_${classSlug}_${timeSlug}_${todayFileStr}.pdf`;
 
   doc.save(filename);

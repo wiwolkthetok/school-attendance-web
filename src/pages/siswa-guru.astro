@@ -24,16 +24,11 @@ const guruCount = 0;
 
 <Layout title="Data Siswa" activeNav="siswa-guru">
   <div class="flex flex-col gap-6">
-    <!-- Top Action Bar & Dynamic Metrics Banner -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-xl shadow-xs border border-slate-200/80">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-          Data Siswa
-        </h1>
-        <p class="text-xs text-slate-500 mt-0.5">
-          Manajemen data siswa, dewan guru, dan kartu identitas RFID
-        </p>
-      </div>
+    <!-- Top Action Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl shadow-xs border border-slate-200/80">
+      <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+        Data Siswa
+      </h1>
 
       <!-- Quick Global Control -->
       <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
@@ -68,89 +63,33 @@ const guruCount = 0;
       </div>
     </div>
 
-    <!-- Category Stat Strip (Folder Meta Bar) -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-      <!-- Card AKL -->
+    <!-- Ringkasan Jumlah Civitas (Ringkas & Dapat Diklik) -->
+    <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
       <div
         id="card-filter-akl"
-        class="category-stat-card p-4 sm:p-5 rounded-xl bg-white hover:border-slate-300 border border-slate-200/80 transition-all shadow-xs flex items-center justify-between cursor-pointer group"
+        class="category-stat-card px-4 py-3 rounded-2xl bg-white hover:border-slate-300 border border-slate-200/80 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.99] shadow-xs flex items-center justify-between cursor-pointer"
       >
-        <div class="space-y-1.5">
-          <div class="flex items-center gap-2">
-            <span class="font-mono text-[10px] tracking-wider uppercase font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
-              AKL
-            </span>
-            <span class="text-xs text-slate-500 font-medium">
-              Akuntansi & Keuangan Lembaga
-            </span>
-          </div>
-          <div class="text-2xl sm:text-3xl font-semibold font-mono text-slate-900">
-            <span id="stat-count-akl">{aklCount}</span>
-            <span class="text-xs font-sans text-slate-500 font-normal ml-1">
-              Siswa
-            </span>
-          </div>
-        </div>
-        <div class="w-8 h-8 rounded-lg bg-slate-50 group-hover:bg-slate-100 border border-slate-200/60 flex items-center justify-center text-slate-500 group-hover:text-slate-700 transition-colors">
-          <span class="material-symbols-outlined text-lg">arrow_forward</span>
-        </div>
+        <span class="text-xs font-semibold text-blue-700">AKL</span>
+        <span class="text-lg sm:text-xl font-bold font-mono text-slate-900"><span id="stat-count-akl">{aklCount}</span></span>
       </div>
-
-      <!-- Card RPL -->
       <div
         id="card-filter-rpl"
-        class="category-stat-card p-4 sm:p-5 rounded-xl bg-white hover:border-slate-300 border border-slate-200/80 transition-all shadow-xs flex items-center justify-between cursor-pointer group"
+        class="category-stat-card px-4 py-3 rounded-2xl bg-white hover:border-slate-300 border border-slate-200/80 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.99] shadow-xs flex items-center justify-between cursor-pointer"
       >
-        <div class="space-y-1.5">
-          <div class="flex items-center gap-2">
-            <span class="font-mono text-[10px] tracking-wider uppercase font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded">
-              RPL
-            </span>
-            <span class="text-xs text-slate-600 font-medium">
-              Rekayasa Perangkat Lunak
-            </span>
-          </div>
-          <div class="text-2xl sm:text-3xl font-semibold font-mono text-slate-900">
-            <span id="stat-count-rpl">{rplCount}</span>
-            <span class="text-xs font-sans text-slate-500 font-normal ml-1">
-              Siswa
-            </span>
-          </div>
-        </div>
-        <div class="w-8 h-8 rounded-lg bg-slate-50 group-hover:bg-slate-100 border border-slate-200/60 flex items-center justify-center text-slate-500 group-hover:text-slate-700 transition-colors">
-          <span class="material-symbols-outlined text-lg">arrow_forward</span>
-        </div>
+        <span class="text-xs font-semibold text-sky-700">RPL</span>
+        <span class="text-lg sm:text-xl font-bold font-mono text-slate-900"><span id="stat-count-rpl">{rplCount}</span></span>
       </div>
-
-      <!-- Card Guru -->
       <div
         id="card-filter-guru"
-        class="category-stat-card p-4 sm:p-5 rounded-xl bg-white hover:border-slate-300 border border-slate-200/80 transition-all shadow-xs flex items-center justify-between cursor-pointer group"
+        class="category-stat-card px-4 py-3 rounded-2xl bg-white hover:border-slate-300 border border-slate-200/80 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.99] shadow-xs flex items-center justify-between cursor-pointer"
       >
-        <div class="space-y-1.5">
-          <div class="flex items-center gap-2">
-            <span class="font-mono text-[10px] tracking-wider uppercase font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-              GURU
-            </span>
-            <span class="text-xs text-slate-600 font-medium">
-              Dewan Pendidik
-            </span>
-          </div>
-          <div class="text-2xl sm:text-3xl font-semibold font-mono text-slate-900">
-            <span id="stat-count-guru">{guruCount}</span>
-            <span class="text-xs font-sans text-slate-500 font-normal ml-1">
-              Pendidik
-            </span>
-          </div>
-        </div>
-        <div class="w-8 h-8 rounded-lg bg-slate-50 group-hover:bg-slate-100 border border-slate-200/60 flex items-center justify-center text-slate-500 group-hover:text-slate-700 transition-colors">
-          <span class="material-symbols-outlined text-lg">arrow_forward</span>
-        </div>
+        <span class="text-xs font-semibold text-amber-800">Guru</span>
+        <span class="text-lg sm:text-xl font-bold font-mono text-slate-900"><span id="stat-count-guru">{guruCount}</span></span>
       </div>
     </div>
 
     <!-- Filters, Segmented Tabs & Instant Search with Accessible Ring-Focus -->
-    <div class="flex flex-col gap-3.5 sm:gap-4 bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-200/80">
+    <div class="flex flex-col gap-3.5 sm:gap-4 bg-white p-3.5 sm:p-4 rounded-2xl shadow-xs border border-slate-200/80">
       <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         <!-- Segmented Tabs -->
         <div class="inline-flex p-1 rounded-lg bg-slate-100 max-w-full overflow-x-auto gap-1 border border-slate-200/60 no-scrollbar select-none shrink-0">
@@ -171,6 +110,12 @@ const guruCount = 0;
             class="tab-civitas px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap cursor-pointer"
           >
             RPL
+          </button>
+          <button
+            data-filter="incomplete"
+            class="tab-civitas px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap cursor-pointer"
+          >
+            Belum Lengkap
           </button>
           <button
             data-filter="guru"
@@ -223,7 +168,7 @@ const guruCount = 0;
           </h2>
           <span
             id="header-total-count"
-            class="text-[11px] font-mono font-medium text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md"
+            class="text-[11px] font-mono font-semibold text-slate-600"
           >
             0 Terdaftar
           </span>
@@ -232,14 +177,14 @@ const guruCount = 0;
 
       <!-- Desktop View: Scrollable Table (hidden below md) -->
       <div class="hidden md:block overflow-x-auto max-h-[580px] overflow-y-auto">
-        <table class="w-full text-left text-xs min-w-[700px] table-fixed">
+        <table class="w-full text-left text-xs min-w-[760px] table-fixed">
           <!-- Sticky Header Locked at Top -->
           <thead class="sticky top-0 z-10 bg-slate-50 text-slate-500 font-mono text-[10px] uppercase tracking-wider border-b border-slate-200/80">
             <tr>
-              <th scope="col" class="py-2.5 px-4 w-[34%]">
+              <th scope="col" class="py-2.5 px-4 w-[31%]">
                 Nama & ID
               </th>
-              <th scope="col" class="py-2.5 px-3 w-[12%]">
+              <th scope="col" class="py-2.5 px-3 w-[10%]">
                 Tingkat
               </th>
               <th scope="col" class="py-2.5 px-3 w-[16%]">
@@ -248,7 +193,7 @@ const guruCount = 0;
               <th scope="col" class="py-2.5 px-3 w-[22%]">
                 Status
               </th>
-              <th scope="col" class="py-2.5 px-4 text-center w-[16%]">
+              <th scope="col" class="py-2.5 px-3 text-center w-[21%]">
                 Aksi
               </th>
             </tr>
@@ -285,9 +230,9 @@ const guruCount = 0;
   <!-- Modal Dialog: Pendaftaran & Pairing Kartu RFID (Gaya Desain Multi-Step Sesuai Referensi) -->
   <div
     id="student-modal"
-    class="fixed inset-0 z-50 bg-slate-900/60 hidden items-center justify-center p-4 overflow-y-auto"
+    class="fixed inset-0 z-50 bg-slate-900/60 hidden items-start sm:items-center justify-center p-4 overflow-y-auto"
   >
-    <div class="bg-white rounded-xl max-w-xl w-full p-6 sm:p-7 shadow-xl border border-slate-200/80 space-y-5 relative overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8">
+    <div class="bg-white rounded-xl max-w-xl w-full p-6 sm:p-7 shadow-xl border border-slate-200/80 space-y-5 relative overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-auto">
       <!-- Top Header & Sub-link -->
       <div class="flex items-center justify-between relative z-10 pb-3 border-b border-slate-100">
         <div>
@@ -329,7 +274,7 @@ const guruCount = 0;
           >
             <div
               id="step-badge-1"
-              class="w-7 h-7 rounded-full bg-blue-600 text-white font-black text-xs flex items-center justify-center shadow-md shadow-blue-500/30 transition-all"
+              class="w-7 h-7 rounded-full bg-blue-600 text-white font-black text-xs flex items-center justify-center transition-all"
             >
               1
             </div>
@@ -362,6 +307,7 @@ const guruCount = 0;
 
           <!-- Step 3 -->
           <div
+            id="step-indicator-3"
             class="step-indicator flex flex-col items-center gap-1 cursor-pointer"
             data-step="3"
           >
@@ -381,6 +327,7 @@ const guruCount = 0;
 
           <!-- Step 4 -->
           <div
+            id="step-indicator-4"
             class="step-indicator flex flex-col items-center gap-1 cursor-pointer"
             data-step="4"
           >
@@ -401,7 +348,7 @@ const guruCount = 0;
       </div>
 
       <!-- Form Container -->
-      <form id="student-form" class="relative z-10 space-y-5">
+      <form id="student-form" novalidate class="relative z-10 space-y-5">
         <input type="hidden" id="student-id-input" value="" />
 
         <!-- ================= TAHAP 1: PILIH PERAN CIVITAS (SISWA / GURU / ADMIN) ================= -->
@@ -437,7 +384,7 @@ const guruCount = 0;
                   <h4 class="text-xs font-black text-slate-900">
                     Siswa / Siswi
                   </h4>
-                  <span class="text-[8px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.2 rounded-full">
+                  <span class="text-[10px] font-semibold text-blue-700">
                     Reguler
                   </span>
                 </div>
@@ -470,7 +417,7 @@ const guruCount = 0;
               <div class="mt-3">
                 <div class="flex items-center gap-1 mb-1">
                   <h4 class="text-xs font-black text-slate-900">Guru Biasa</h4>
-                  <span class="text-[8px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded-full">
+                  <span class="text-[10px] font-semibold text-amber-800">
                     Pendidik
                   </span>
                 </div>
@@ -505,7 +452,7 @@ const guruCount = 0;
                   <h4 class="text-xs font-black text-slate-900">
                     Waka Kesiswaan
                   </h4>
-                  <span class="text-[8px] font-bold text-indigo-700 bg-indigo-100 px-1.5 py-0.2 rounded-full">
+                  <span class="text-[10px] font-semibold text-indigo-700">
                     Akses Admin
                   </span>
                 </div>
@@ -540,7 +487,7 @@ const guruCount = 0;
                   <h4 class="text-xs font-black text-slate-900">
                     Kepala Sekolah
                   </h4>
-                  <span class="text-[8px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.2 rounded-full">
+                  <span class="text-[10px] font-semibold text-purple-700">
                     Pimpinan
                   </span>
                 </div>
@@ -573,7 +520,7 @@ const guruCount = 0;
               <div class="mt-3">
                 <div class="flex items-center gap-1 mb-1">
                   <h4 class="text-xs font-black text-slate-900">Bendahara</h4>
-                  <span class="text-[8px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-full">
+                  <span class="text-[10px] font-semibold text-emerald-700">
                     Keuangan
                   </span>
                 </div>
@@ -608,7 +555,7 @@ const guruCount = 0;
                   <h4 class="text-xs font-black text-slate-900">
                     Administrator
                   </h4>
-                  <span class="text-[8px] font-bold text-slate-700 bg-slate-200 px-1.5 py-0.2 rounded-full">
+                  <span class="text-[10px] font-semibold text-slate-700">
                     Akses Penuh
                   </span>
                 </div>
@@ -619,11 +566,138 @@ const guruCount = 0;
             </div>
           </div>
 
+          <div id="quick-major-section" class="space-y-2.5 pt-1">
+            <div class="flex items-center justify-between">
+              <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                Pilih Jurusan Siswa *
+              </span>
+              <span class="text-[10px] text-slate-500">
+                Kelas & biodata lain diisi siswa saat login
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                id="quick-major-rpl"
+                data-major="rpl"
+                class="quick-major-card p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-left transition-all ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer flex items-center justify-between gap-3"
+              >
+                <div>
+                  <span class="block text-xs font-black text-slate-900">RPL</span>
+                  <span class="block text-[11px] text-slate-600 mt-0.5">Rekayasa Perangkat Lunak</span>
+                </div>
+                <span class="quick-major-check w-5 h-5 rounded-full border-2 border-slate-300 bg-white text-transparent flex items-center justify-center text-[10px] font-black shrink-0">✓</span>
+              </button>
+              <button
+                type="button"
+                id="quick-major-akl"
+                data-major="akl"
+                class="quick-major-card p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-left transition-all ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer flex items-center justify-between gap-3"
+              >
+                <div>
+                  <span class="block text-xs font-black text-slate-900">AKL</span>
+                  <span class="block text-[11px] text-slate-600 mt-0.5">Akuntansi & Keuangan Lembaga</span>
+                </div>
+                <span class="quick-major-check w-5 h-5 rounded-full border-2 border-slate-300 bg-white text-transparent flex items-center justify-center text-[10px] font-black shrink-0">✓</span>
+              </button>
+            </div>
+          </div>
+
           <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 text-[11px] text-slate-600 flex items-center gap-2">
             <span class="material-symbols-outlined text-blue-600 text-base">
               info
             </span>
-            <span>Formulir akan menyesuaikan otomatis berdasarkan peran.</span>
+            <span id="step-1-hint-text">Pilih siswa dan jurusan, lalu isi ID, RFID, dan nama.</span>
+          </div>
+        </div>
+
+        <!-- ================= TAHAP 2 KHUSUS DAFTAR SISWA BARU: ID, RFID & NAMA ================= -->
+        <div id="quick-student-panel" class="step-panel space-y-4 hidden">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 class="text-sm font-extrabold text-slate-900">
+              Data Awal Siswa
+            </h3>
+            <p class="text-[11px] text-slate-500">
+              Cukup isi RFID dan Nama. Kelas, NISN, dan biodata lainnya diisi siswa saat login pertama kali.
+            </p>
+          </div>
+
+          <div>
+            <label
+              for="quick-student-id-preview"
+              class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5"
+            >
+              ID Siswa (Otomatis)
+            </label>
+            <input
+              id="quick-student-id-preview"
+              type="text"
+              readonly
+              value="STD-OTOMATIS (Dibuat sistem saat disimpan)"
+              class="w-full text-xs font-mono font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-2xl px-4 py-3 cursor-default focus:outline-none"
+            />
+          </div>
+
+          <div class="p-4 bg-gradient-to-br from-blue-50/80 to-indigo-50/80 rounded-2xl border border-blue-200/70 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label
+                for="quick-student-uid"
+                class="text-xs font-bold text-blue-950 flex items-center gap-1.5"
+              >
+                <span class="material-symbols-outlined text-blue-600 text-base">
+                  contactless
+                </span>
+                <span>UID RFID *</span>
+              </label>
+              <button
+                type="button"
+                id="btn-quick-gen-uid"
+                class="text-[11px] font-bold text-blue-700 hover:text-blue-900 bg-white border border-blue-200 px-2.5 py-1 rounded-xl shadow-2xs hover:bg-blue-50 transition-all cursor-pointer"
+              >
+                Acak UID
+              </button>
+            </div>
+            <input
+              id="quick-student-uid"
+              type="text"
+              inputmode="numeric"
+              maxlength="10"
+              placeholder="Tempel kartu RFID atau ketik 9–10 digit"
+              class="w-full text-sm font-mono font-black tracking-widest text-blue-950 bg-white border-2 border-blue-300/80 rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-inner"
+            />
+            <p class="text-[11px] text-blue-900 font-medium">
+              Scanner siap membaca kartu fisik siswa.
+            </p>
+          </div>
+
+          <div>
+            <label
+              for="quick-student-name"
+              class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5"
+            >
+              Nama Lengkap Siswa *
+            </label>
+            <input
+              id="quick-student-name"
+              type="text"
+              placeholder="Ketik nama lengkap siswa..."
+              class="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200/90 rounded-2xl px-4 py-3 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all shadow-2xs"
+            />
+          </div>
+
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70 text-xs space-y-1.5 font-medium text-slate-700">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Tag:</span>
+              <span class="font-bold text-slate-900">Siswa / Siswi</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Jurusan:</span>
+              <span id="quick-summary-major" class="font-bold text-blue-700">-</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Kelas & Biodata:</span>
+              <span class="font-semibold text-slate-600">Dilengkapi siswa saat login</span>
+            </div>
           </div>
         </div>
 
@@ -934,8 +1008,7 @@ const guruCount = 0;
               placeholder="Nomor kartu RFID (9–10 digit)"
               class="w-full text-sm font-mono font-black uppercase tracking-widest text-blue-950 bg-white border-2 border-blue-300/80 rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-inner"
             />
-            <div class="flex items-center gap-2 text-[11px] text-blue-900 font-semibold">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <div class="text-[11px] text-blue-900 font-semibold">
               <span>Scanner siap membaca kartu</span>
             </div>
           </div>
@@ -960,10 +1033,6 @@ const guruCount = 0;
                 -
               </span>
             </div>
-            <div class="flex justify-between">
-              <span class="text-slate-400">Server:</span>
-              <span class="font-bold text-emerald-700">Turso Cloud</span>
-            </div>
           </div>
         </div>
 
@@ -986,14 +1055,14 @@ const guruCount = 0;
             <button
               type="button"
               id="btn-step-next"
-              class="w-full sm:w-auto px-8 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+              class="w-full sm:w-auto px-8 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs active:scale-[0.98] transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer"
             >
               Lanjut →
             </button>
             <button
               type="submit"
               id="btn-submit-student"
-              class="hidden w-full sm:w-auto px-8 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+              class="hidden w-full sm:w-auto px-8 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs active:scale-[0.98] transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer"
             >
               Simpan & Daftarkan ✓
             </button>
@@ -1011,19 +1080,9 @@ const guruCount = 0;
     <div class="bg-white rounded-xl max-w-xl w-full p-6 sm:p-7 shadow-xl border border-slate-200/80 space-y-5 relative overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8">
       <!-- Header Modal -->
       <div class="flex items-center justify-between relative z-10 pb-3 border-b border-slate-100">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center border border-blue-200">
-            <span class="material-symbols-outlined text-xl">school</span>
-          </div>
-          <div>
-            <h2 class="text-base font-bold text-slate-900 tracking-tight">
-              Kenaikan Kelas Siswa
-            </h2>
-            <p class="text-[11px] text-slate-400 font-medium">
-              Khusus Otorisasi Kepala Sekolah & Waka Kesiswaan
-            </p>
-          </div>
-        </div>
+        <h2 class="text-base font-bold text-slate-900 tracking-tight">
+          Kenaikan Kelas Siswa
+        </h2>
         <button
           id="btn-close-promote-modal"
           type="button"
@@ -1067,7 +1126,7 @@ const guruCount = 0;
               <option value="XII RPL">XII RPL</option>
               <option value="XI AKL">XI AKL</option>
               <option value="XII AKL">XII AKL</option>
-              <option value="Alumni (Lulus)">🎓 Alumni (Lulus Sekolah)</option>
+              <option value="Alumni (Lulus)">Alumni (Lulus Sekolah)</option>
             </select>
           </div>
         </div>
@@ -1134,7 +1193,7 @@ const guruCount = 0;
           <button
             type="button"
             id="btn-submit-promote"
-            class="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 active:scale-95 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            class="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs active:scale-[0.98] transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <span class="material-symbols-outlined text-sm">upgrade</span>
             <span>Terapkan Kenaikan Kelas</span>
@@ -1185,6 +1244,9 @@ const guruCount = 0;
   </div>
 
   <script>
+    import { needsStudentProfileCompletion, renderDefaultAvatarHtml } from "../utils/studentProfile";
+    import { renderRectStamp } from "../utils/statusStamp";
+
     let allStudents: any[] = [];
     let currentLogs: any[] = [];
     let currentPermissions: any[] = [];
@@ -1196,7 +1258,6 @@ const guruCount = 0;
     const modal = document.getElementById("student-modal");
     const btnOpenModal = document.getElementById("btn-open-student-modal");
     const btnCloseModal = document.getElementById("btn-close-student-modal");
-    const btnCancelModal = document.getElementById("btn-cancel-student-modal");
     const studentForm = document.getElementById(
       "student-form",
     ) as HTMLFormElement | null;
@@ -1304,8 +1365,6 @@ const guruCount = 0;
       }
     }
 
-    loadCachedData();
-
     function updateCategoryCounts() {
       const isAlumni = (s: any) =>
         s.category === "alumni" ||
@@ -1356,6 +1415,9 @@ const guruCount = 0;
 
         const matchFilter =
           activeFilter === "all" ||
+          (activeFilter === "incomplete" &&
+            s.role === "siswa" &&
+            needsStudentProfileCompletion(s)) ||
           (activeFilter === "alumni" && isAlumniStudent) ||
           (activeFilter === "guru" &&
             (s.role === "guru" || s.category === "guru")) ||
@@ -1395,17 +1457,14 @@ const guruCount = 0;
       let mobileHtml = "";
 
       filtered.forEach((item) => {
-        const initials = item.name
-          .split(" ")
-          .map((n: string) => n[0])
-          .slice(0, 2)
-          .join("");
         const tingkat =
           item.role === "admin"
             ? "ADMIN"
             : item.role === "guru"
               ? "GURU"
-              : item.className.split(" ")[0] || "X";
+              : item.className
+                ? item.className.split(" ")[0]
+                : "-";
 
         // Normalisasi pencocokan log ke siswa (kebal leading zero, huruf besar/kecil, atau kecocokan ID/Nama)
         const itemCleanUid = (item.rfidUid || "")
@@ -1466,10 +1525,8 @@ const guruCount = 0;
 
         if (activePerm) {
           statusBadgeHtml = `
-            <div class="inline-flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase bg-purple-50 text-purple-700 border-purple-200 shrink-0">
-                IZIN
-              </span>
+            <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 justify-end sm:justify-start">
+              ${renderRectStamp("IZIN", activePerm.category || "izin")}
               <span class="text-[11px] font-medium text-slate-600 whitespace-nowrap">
                 ${activePerm.categoryLabel || "Sah"}
               </span>
@@ -1477,10 +1534,8 @@ const guruCount = 0;
           `;
         } else if (pulangLog && pulangLog.status === "Bolos") {
           statusBadgeHtml = `
-            <div class="inline-flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase bg-rose-50 text-rose-700 border-rose-200 shrink-0">
-                BOLOS
-              </span>
+            <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 justify-end sm:justify-start">
+              ${renderRectStamp("BOLOS", "bolos")}
               <span class="text-[11px] font-mono text-slate-500 whitespace-nowrap">
                 ${masukTimeStr ? `Masuk ${masukTimeStr} • ` : ""}Tanpa Pulang
               </span>
@@ -1492,21 +1547,18 @@ const guruCount = 0;
             masukLog.status === "Alpa" || pulangLog.status === "Alpa";
           if (isAlpa) {
             statusBadgeHtml = `
-              <div class="inline-flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase bg-slate-100 text-slate-700 border-slate-300 shrink-0">
-                  ALPA
-                </span>
-                <span class="text-[11px] text-slate-400 whitespace-nowrap">
+              <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 justify-end sm:justify-start">
+                ${renderRectStamp("ALPA", "alpa")}
+                <span class="text-[11px] text-slate-500 whitespace-nowrap">
                   Tanpa Keterangan
                 </span>
               </div>
             `;
           } else {
+            const stText = isLate ? "TERLAMBAT" : "HADIR";
             statusBadgeHtml = `
-              <div class="inline-flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase ${isLate ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"} shrink-0">
-                  ${isLate ? "TERLAMBAT" : "HADIR"}
-                </span>
+              <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 justify-end sm:justify-start">
+                ${renderRectStamp(stText, stText)}
                 <span class="text-[11px] font-mono text-slate-600 whitespace-nowrap">
                   ${masukTimeStr} → ${pulangTimeStr}
                 </span>
@@ -1518,21 +1570,18 @@ const guruCount = 0;
           const isAlpa = masukLog.status === "Alpa";
           if (isAlpa) {
             statusBadgeHtml = `
-              <div class="inline-flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase bg-slate-100 text-slate-700 border-slate-300 shrink-0">
-                  ALPA
-                </span>
-                <span class="text-[11px] text-slate-400 whitespace-nowrap">
+              <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 justify-end sm:justify-start">
+                ${renderRectStamp("ALPA", "alpa")}
+                <span class="text-[11px] text-slate-500 whitespace-nowrap">
                   Tanpa Keterangan
                 </span>
               </div>
             `;
           } else {
+            const stText = isLate ? "TERLAMBAT" : "HADIR";
             statusBadgeHtml = `
-              <div class="inline-flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase ${isLate ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"} shrink-0">
-                  ${isLate ? "TERLAMBAT" : "HADIR"}
-                </span>
+              <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 justify-end sm:justify-start">
+                ${renderRectStamp(stText, stText)}
                 <span class="text-[11px] font-mono text-slate-600 whitespace-nowrap">
                   Masuk ${masukTimeStr}
                 </span>
@@ -1543,21 +1592,17 @@ const guruCount = 0;
           const isAlpa = pulangLog.status === "Alpa";
           if (isAlpa) {
             statusBadgeHtml = `
-              <div class="inline-flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase bg-slate-100 text-slate-700 border-slate-300 shrink-0">
-                  ALPA
-                </span>
-                <span class="text-[11px] text-slate-400 whitespace-nowrap">
+              <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 justify-end sm:justify-start">
+                ${renderRectStamp("ALPA", "alpa")}
+                <span class="text-[11px] text-slate-500 whitespace-nowrap">
                   Tanpa Hadir Pagi
                 </span>
               </div>
             `;
           } else {
             statusBadgeHtml = `
-              <div class="inline-flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase bg-sky-50 text-sky-700 border-sky-200 shrink-0">
-                  PULANG
-                </span>
+              <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 justify-end sm:justify-start">
+                ${renderRectStamp("PULANG", "pulang")}
                 <span class="text-[11px] font-mono text-slate-600 whitespace-nowrap">
                   Tap ${pulangTimeStr}
                 </span>
@@ -1572,36 +1617,26 @@ const guruCount = 0;
 
           if (isAlumni) {
             statusBadgeHtml = `
-              <div class="inline-flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase bg-slate-100 text-slate-600 border-slate-200 shrink-0">
-                  ALUMNI
-                </span>
-                <span class="text-[11px] text-slate-400 whitespace-nowrap">
+              <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 justify-end sm:justify-start">
+                ${renderRectStamp("ALUMNI", "alumni")}
+                <span class="text-[11px] text-slate-500 whitespace-nowrap">
                   Lulus
                 </span>
               </div>
             `;
           } else {
             const isSundayHol = typeof (window as any).isSchoolHoliday === "function" ? (window as any).isSchoolHoliday() : (new Date().getDay() === 0);
+            const stLabel = isSundayHol ? "LIBUR" : "BELUM";
             statusBadgeHtml = `
-              <div class="inline-flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider uppercase ${isSundayHol ? "bg-slate-100 text-slate-600 border-slate-200" : "bg-slate-50 text-slate-500 border-slate-200"} shrink-0">
-                  ${isSundayHol ? "LIBUR" : "BELUM"}
-                </span>
-                <span class="text-[11px] text-slate-400 whitespace-nowrap">
+              <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 justify-end sm:justify-start">
+                ${renderRectStamp(stLabel, stLabel)}
+                <span class="text-[11px] text-slate-500 whitespace-nowrap">
                   ${isSundayHol ? "Libur Sekolah" : "Belum Hadir"}
                 </span>
               </div>
             `;
           }
         }
-
-        const avatarClass =
-          item.role === "admin"
-            ? "bg-purple-100 text-purple-800 border-purple-200"
-            : item.role === "guru"
-              ? "bg-amber-100 text-amber-800 border-amber-200"
-              : "bg-blue-100 text-blue-800 border-blue-200";
 
         const roleLabel =
           item.role === "admin"
@@ -1612,13 +1647,19 @@ const guruCount = 0;
 
         const tagBadge =
           item.tag === "kepsek"
-            ? '<span class="ml-1.5 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-purple-100 text-purple-800 border border-purple-300 shadow-2xs">Kepala Sekolah</span>'
+            ? '<span class="ml-1.5 text-[11px] font-semibold text-purple-700">• Kepala Sekolah</span>'
             : item.tag === "waka"
-              ? '<span class="ml-1.5 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-blue-100 text-blue-800 border border-blue-300 shadow-2xs">Waka Kesiswaan</span>'
-              : "";
+              ? '<span class="ml-1.5 text-[11px] font-semibold text-blue-700">• Waka Kesiswaan</span>'
+              : item.tag === "bendahara"
+                ? '<span class="ml-1.5 text-[11px] font-semibold text-emerald-700">• Bendahara</span>'
+                : "";
 
-        const authRole = localStorage.getItem("auth_role");
-        const isAdminLoggedIn = authRole === "admin";
+        const authRole =
+          document.body.dataset.sessionRole ||
+          localStorage.getItem("auth_role") ||
+          "";
+        const isAdminLoggedIn =
+          document.body.dataset.sessionIsAdmin === "true" || authRole === "admin";
         const isItemAdmin = item.role === "admin";
 
         let rfidBadgeHtml = "";
@@ -1639,6 +1680,12 @@ const guruCount = 0;
             ? "true"
             : "false";
 
+        const isIncompleteSiswa =
+          item.role === "siswa" && needsStudentProfileCompletion(item);
+        const incompleteBadge = isIncompleteSiswa
+          ? '<span class="ml-1.5 text-[11px] font-semibold text-amber-700">• Belum Lengkap</span>'
+          : "";
+
         const isDesktop = window.innerWidth >= 768;
 
         // Desktop Table Row (hanya dibangun saat viewport desktop)
@@ -1647,9 +1694,7 @@ const guruCount = 0;
           <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-blue-50/40 transition-colors duration-150 group">
             <td class="py-3 px-4">
               <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg ${avatarClass} font-mono font-semibold flex items-center justify-center shrink-0 border text-xs">
-                  ${initials}
-                </div>
+                ${renderDefaultAvatarHtml(item.name, item.gender, "w-8 h-8 rounded-lg")}
                 <div class="truncate">
                   <a href="/profil-siswa?id=${item.id}" class="font-semibold text-xs text-slate-900 group-hover:text-blue-600 transition-colors truncate hover:underline block" title="Buka Profil ${roleLabel}">
                     ${escapeHtml(item.name)}
@@ -1664,44 +1709,48 @@ const guruCount = 0;
               <span class="font-mono text-xs font-medium text-slate-700">${tingkat}</span>
             </td>
             <td class="py-3 px-3 truncate">
-              <span class="text-xs font-medium text-slate-800">${escapeHtml(item.className)}</span>
-              ${tagBadge}
+              <span class="text-xs font-medium text-slate-800">${escapeHtml(item.className || (item.category ? item.category.toUpperCase() : "Belum Diisi"))}</span>
+              ${tagBadge}${incompleteBadge}
             </td>
             <td class="py-3 px-3">${statusBadgeHtml}</td>
-            <td class="py-3 px-4 text-center">
+            <td class="py-3 px-3 text-center">
               <div class="flex items-center justify-center gap-1">
                 <a
                   href="/profil-siswa?id=${item.id}"
-                  class="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200/80 shadow-2xs transition-colors inline-flex items-center justify-center"
+                  class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 active:scale-95 transition-all inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-blue-600"
                   title="Buka Halaman Profil ${roleLabel}"
+                  aria-label="Buka profil ${escapeHtml(item.name)}"
                 >
-                  <span class="material-symbols-outlined text-[15px]">badge</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">badge</span>
                 </a>
                 <button
                   type="button"
                   data-uid="${isItemAdmin ? "" : item.rfidUid}"
                   data-is-alumni="${isItemAlumni}"
-                  class="btn-row-tap p-1.5 rounded-lg bg-white hover:bg-blue-50 text-slate-500 hover:text-blue-600 border border-slate-200/80 shadow-2xs transition-colors cursor-pointer inline-flex items-center justify-center"
+                  class="btn-row-tap w-8 h-8 rounded-lg hover:bg-blue-50 text-slate-500 hover:text-blue-700 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-blue-600"
                   title="Simulasi Tap RFID"
+                  aria-label="Simulasi tap RFID ${escapeHtml(item.name)}"
                 >
-                  <span class="material-symbols-outlined text-[15px]">contactless</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">contactless</span>
                 </button>
                 <button
                   type="button"
                   data-id="${item.id}"
-                  class="btn-row-edit p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200/80 shadow-2xs transition-colors cursor-pointer inline-flex items-center justify-center"
+                  class="btn-row-edit w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-blue-600"
                   title="Edit Data & Pairing Kartu"
+                  aria-label="Edit data ${escapeHtml(item.name)}"
                 >
-                  <span class="material-symbols-outlined text-[15px]">edit</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
                 </button>
                 <button
                   type="button"
                   data-id="${item.id}"
                   data-name="${escapeHtml(item.name)}"
-                  class="btn-row-delete p-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200/80 shadow-2xs transition-colors cursor-pointer inline-flex items-center justify-center"
-                  title="Hapus Siswa"
+                  class="btn-row-delete w-8 h-8 rounded-lg hover:bg-rose-50 text-slate-500 hover:text-rose-700 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-rose-600"
+                  title="Hapus ${roleLabel}"
+                  aria-label="Hapus ${escapeHtml(item.name)}"
                 >
-                  <span class="material-symbols-outlined text-[15px]">delete</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
                 </button>
               </div>
             </td>
@@ -1713,9 +1762,7 @@ const guruCount = 0;
           <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-2.5">
             <div class="flex items-start justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg ${avatarClass} font-mono font-semibold flex items-center justify-center shrink-0 border text-xs">
-                  ${initials}
-                </div>
+                ${renderDefaultAvatarHtml(item.name, item.gender, "w-8 h-8 rounded-lg")}
                 <div class="min-w-0">
                   <a href="/profil-siswa?id=${item.id}" class="font-semibold text-slate-900 hover:text-blue-600 transition-colors block truncate text-xs" title="Buka Profil ${roleLabel}">
                     ${escapeHtml(item.name)}
@@ -1730,45 +1777,50 @@ const guruCount = 0;
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
-              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] border border-slate-200">${tingkat}</span>
-                <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium text-[10px] border border-blue-200/60 truncate max-w-[120px]">${escapeHtml(item.className)}</span>
-                ${tagBadge}
+            <div class="flex flex-wrap items-center justify-between pt-2 border-t border-slate-100 gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap min-w-0 text-[11px]">
+                <span class="font-mono font-semibold text-slate-600">${tingkat}</span>
+                <span class="text-slate-300">•</span>
+                <span class="text-blue-700 font-semibold truncate max-w-[140px]">${escapeHtml(item.className || (item.category ? item.category.toUpperCase() : "Belum Diisi"))}</span>
+                ${tagBadge}${incompleteBadge}
               </div>
-              <div class="flex items-center gap-1 shrink-0">
+              <div class="flex items-center gap-0.5 shrink-0 ml-auto">
                 <a
                   href="/profil-siswa?id=${item.id}"
-                  class="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200/80 shadow-2xs transition-colors inline-flex items-center justify-center"
+                  class="w-10 h-10 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-slate-900 active:scale-95 transition-all inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-blue-600"
                   title="Buka Profil ${roleLabel}"
+                  aria-label="Buka profil ${escapeHtml(item.name)}"
                 >
-                  <span class="material-symbols-outlined text-[15px]">badge</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">badge</span>
                 </a>
                 <button
                   type="button"
                   data-uid="${isItemAdmin ? "" : item.rfidUid}"
                   data-is-alumni="${isItemAlumni}"
-                  class="btn-row-tap p-1.5 rounded-lg bg-white hover:bg-blue-50 text-slate-500 hover:text-blue-600 border border-slate-200/80 shadow-2xs transition-colors cursor-pointer inline-flex items-center justify-center"
+                  class="btn-row-tap w-10 h-10 rounded-xl hover:bg-blue-50 text-slate-500 hover:text-blue-700 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-blue-600"
                   title="Simulasi Tap RFID"
+                  aria-label="Simulasi tap RFID ${escapeHtml(item.name)}"
                 >
-                  <span class="material-symbols-outlined text-[15px]">contactless</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">contactless</span>
                 </button>
                 <button
                   type="button"
                   data-id="${item.id}"
-                  class="btn-row-edit p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200/80 shadow-2xs transition-colors cursor-pointer inline-flex items-center justify-center"
+                  class="btn-row-edit w-10 h-10 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-slate-900 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-blue-600"
                   title="Edit Data"
+                  aria-label="Edit data ${escapeHtml(item.name)}"
                 >
-                  <span class="material-symbols-outlined text-[15px]">edit</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
                 </button>
                 <button
                   type="button"
                   data-id="${item.id}"
                   data-name="${escapeHtml(item.name)}"
-                  class="btn-row-delete p-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200/80 shadow-2xs transition-colors cursor-pointer inline-flex items-center justify-center"
-                  title="Hapus"
+                  class="btn-row-delete w-10 h-10 rounded-xl hover:bg-rose-50 text-slate-500 hover:text-rose-700 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-rose-600"
+                  title="Hapus ${roleLabel}"
+                  aria-label="Hapus ${escapeHtml(item.name)}"
                 >
-                  <span class="material-symbols-outlined text-[15px]">delete</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
                 </button>
               </div>
             </div>
@@ -1831,12 +1883,63 @@ const guruCount = 0;
     // Multi-Step Stepper & Avatar Elements
     let currentStep = 1;
     let selectedRole: "siswa" | "guru" | "admin" = "siswa";
+    let isEditingIncompleteSiswa = false;
+    let quickSelectedMajor: "" | "rpl" | "akl" = "";
 
     const stepPanel1 = document.getElementById("step-panel-1");
+    const quickMajorSection = document.getElementById("quick-major-section");
+    const quickStudentPanel = document.getElementById("quick-student-panel");
     const stepPanel2 = document.getElementById("step-panel-2");
     const stepPanel3 = document.getElementById("step-panel-3");
     const stepPanel4 = document.getElementById("step-panel-4");
     const stepperLine = document.getElementById("stepper-progress-line");
+    const stepIndicator3 = document.getElementById("step-indicator-3");
+    const stepIndicator4 = document.getElementById("step-indicator-4");
+    const stepLabel1 = document.getElementById("step-label-1");
+    const stepLabel2 = document.getElementById("step-label-2");
+    const step1HintText = document.getElementById("step-1-hint-text");
+
+    const quickUidInput = document.getElementById("quick-student-uid") as HTMLInputElement | null;
+    const quickNameInput = document.getElementById("quick-student-name") as HTMLInputElement | null;
+    const btnQuickGenUid = document.getElementById("btn-quick-gen-uid");
+    const quickSummaryMajor = document.getElementById("quick-summary-major");
+
+    function isQuickStudentMode(): boolean {
+      return !idInput?.value && selectedRole === "siswa";
+    }
+
+    function setQuickMajor(major: "" | "rpl" | "akl") {
+      quickSelectedMajor = major;
+      document.querySelectorAll(".quick-major-card").forEach((btn) => {
+        const el = btn as HTMLElement;
+        const isMatch = Boolean(major) && el.dataset.major === major;
+        const check = el.querySelector(".quick-major-check");
+        el.className = isMatch
+          ? "quick-major-card p-3.5 rounded-2xl border-2 border-blue-600 bg-blue-50/70 text-left transition-all ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer flex items-center justify-between gap-3 shadow-xs"
+          : "quick-major-card p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-left transition-all ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer flex items-center justify-between gap-3";
+        if (check) {
+          check.className = isMatch
+            ? "quick-major-check w-5 h-5 rounded-full border-2 border-blue-600 bg-blue-600 text-white flex items-center justify-center text-[10px] font-black shrink-0"
+            : "quick-major-check w-5 h-5 rounded-full border-2 border-slate-300 bg-white text-transparent flex items-center justify-center text-[10px] font-black shrink-0";
+        }
+      });
+      if (quickSummaryMajor) {
+        quickSummaryMajor.textContent =
+          major === "rpl"
+            ? "Rekayasa Perangkat Lunak (RPL)"
+            : major === "akl"
+              ? "Akuntansi & Keuangan Lembaga (AKL)"
+              : "-";
+      }
+      if (formError && major) formError.classList.add("hidden");
+    }
+
+    document.querySelectorAll(".quick-major-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const m = (btn as HTMLElement).dataset.major;
+        setQuickMajor(m === "akl" ? "akl" : "rpl");
+      });
+    });
 
     const btnStepPrev = document.getElementById("btn-step-prev");
     const btnStepNext = document.getElementById("btn-step-next");
@@ -1920,6 +2023,7 @@ const guruCount = 0;
     });
 
     let selectedTag = "";
+    let editingOrigRole: "siswa" | "guru" | "admin" | "" = "";
     function setRole(role: "siswa" | "guru" | "admin", tag: string = "") {
       selectedRole = role;
       selectedTag = tag;
@@ -1969,6 +2073,8 @@ const guruCount = 0;
           "bg-purple-50/60",
           "border-emerald-600",
           "bg-emerald-50/60",
+          "border-slate-600",
+          "bg-slate-50/60",
           "border-slate-800",
           "bg-slate-100",
           "shadow-sm",
@@ -2053,17 +2159,33 @@ const guruCount = 0;
       if (tagSelect) tagSelect.value = tag;
 
       // Sesuaikan batas digit UID / Kode Login (Admin: 6-15 digit, Siswa/Guru: 9-10 digit)
+      const isLockedExistingAdmin = Boolean(
+        idInput?.value && editingOrigRole === "admin" && role === "admin",
+      );
       if (uidInput) {
         if (role === "admin") {
           uidInput.maxLength = 15;
           uidInput.pattern = "[0-9]{6,15}";
-          uidInput.placeholder = "Kode login / UID Admin (6–15 digit)";
+          if (isLockedExistingAdmin) {
+            uidInput.value = "";
+            uidInput.placeholder =
+              "Terkunci di Database (Hanya bisa dicek via Turso)";
+            uidInput.disabled = true;
+          } else {
+            uidInput.disabled = false;
+            uidInput.placeholder = "Kode login / UID Admin (6–15 digit)";
+          }
         } else {
+          uidInput.disabled = false;
           uidInput.maxLength = 10;
           uidInput.pattern = "[0-9]{9,10}";
           uidInput.placeholder = "Nomor kartu RFID (9–10 digit)";
+          if (uidInput.value.length > 10) {
+            uidInput.value = uidInput.value.slice(0, 10);
+          }
         }
       }
+      if (btnGenUid) btnGenUid.classList.toggle("hidden", role === "admin");
 
       // Dynamic labels
       const step2Title = document.getElementById("step-2-title");
@@ -2089,8 +2211,10 @@ const guruCount = 0;
         if (labelCategory) labelCategory.textContent = "Keahlian *";
         if (catSelect) {
           catSelect.innerHTML = `
-            <option value="rpl" selected>Rekayasa Perangkat Lunak (RPL)</option>
+            <option value="">-- Belum Pilih Jurusan --</option>
+            <option value="rpl" ${isEditingIncompleteSiswa ? "" : "selected"}>Rekayasa Perangkat Lunak (RPL)</option>
             <option value="akl">Akuntansi & Keuangan Lembaga (AKL)</option>
+            <option value="alumni">Alumni (Lulus Sekolah)</option>
           `;
         }
         if (labelClass) labelClass.textContent = "Kelas Aktif *";
@@ -2145,6 +2269,21 @@ const guruCount = 0;
         } else {
           guruTagBox.classList.add("hidden");
         }
+      }
+
+      const quickMode = isQuickStudentMode();
+      quickMajorSection?.classList.toggle("hidden", !quickMode);
+      stepIndicator3?.classList.toggle("hidden", quickMode);
+      stepIndicator4?.classList.toggle("hidden", quickMode);
+      if (stepLabel1) stepLabel1.textContent = quickMode ? "Peran & Jurusan" : "Pilih Peran";
+      if (stepLabel2) stepLabel2.textContent = quickMode ? "ID, RFID & Nama" : "Data Pokok";
+      if (step1HintText) {
+        step1HintText.textContent = quickMode
+          ? "Pilih siswa dan jurusan, lalu isi ID, RFID, dan nama."
+          : "Formulir akan menyesuaikan otomatis berdasarkan peran.";
+      }
+      if (modal?.classList.contains("flex")) {
+        updateStepUI(Math.min(currentStep, quickMode ? 2 : 4));
       }
     }
 
@@ -2282,7 +2421,38 @@ const guruCount = 0;
 
     function validateStep(step: number): boolean {
       if (formError) formError.classList.add("hidden");
+      const quickMode = isQuickStudentMode();
       if (step === 1) {
+        if (quickMode && !quickSelectedMajor) {
+          if (formError) {
+            formError.textContent = "Pilih jurusan siswa (RPL atau AKL) terlebih dahulu.";
+            formError.classList.remove("hidden");
+          }
+          return false;
+        }
+        return true;
+      }
+      if (step === 2 && quickMode) {
+        const qUid = quickUidInput?.value?.trim().toUpperCase() || "";
+        const qName = quickNameInput?.value?.trim() || "";
+        if (!/^[0-9]{9,10}$/.test(qUid)) {
+          if (formError) {
+            formError.textContent = !qUid
+              ? "Nomor UID RFID siswa wajib diisi (scan kartu atau klik Acak UID)."
+              : "Nomor UID Kartu RFID harus terdiri dari 9–10 digit angka.";
+            formError.classList.remove("hidden");
+          }
+          quickUidInput?.focus();
+          return false;
+        }
+        if (!qName) {
+          if (formError) {
+            formError.textContent = "Mohon isi nama lengkap siswa terlebih dahulu.";
+            formError.classList.remove("hidden");
+          }
+          quickNameInput?.focus();
+          return false;
+        }
         return true;
       }
       if (step === 2) {
@@ -2295,7 +2465,7 @@ const guruCount = 0;
           nameInput?.focus();
           return false;
         }
-        if (!identInput?.value.trim()) {
+        if (!(isEditingIncompleteSiswa && selectedRole === "siswa") && !identInput?.value.trim()) {
           if (formError) {
             formError.textContent =
               selectedRole === "admin"
@@ -2309,7 +2479,8 @@ const guruCount = 0;
           return false;
         }
       } else if (step === 3) {
-        if (!classInput?.value.trim()) {
+        const allowBlankStudentFields = isEditingIncompleteSiswa && selectedRole === "siswa";
+        if (!allowBlankStudentFields && !classInput?.value.trim()) {
           if (formError) {
             formError.textContent =
               selectedRole === "admin"
@@ -2324,32 +2495,39 @@ const guruCount = 0;
         }
 
         const phoneVal = phoneInput?.value?.trim() || "";
-        const phoneCheck = validateWhatsApp(phoneVal);
-        if (!phoneCheck.valid) {
-          if (formError) {
-            formError.textContent = phoneCheck.message;
-            formError.classList.remove("hidden");
+        if (!allowBlankStudentFields || phoneVal) {
+          const phoneCheck = validateWhatsApp(phoneVal);
+          if (!phoneCheck.valid) {
+            if (formError) {
+              formError.textContent = phoneCheck.message;
+              formError.classList.remove("hidden");
+            }
+            phoneInput?.focus();
+            return false;
           }
-          phoneInput?.focus();
-          return false;
         }
       }
       return true;
     }
 
     function updateStepUI(targetStep: number) {
-      currentStep = targetStep;
+      const quickMode = isQuickStudentMode();
+      currentStep = quickMode ? Math.min(2, Math.max(1, targetStep)) : targetStep;
 
       // Toggle Panels
       stepPanel1?.classList.toggle("hidden", currentStep !== 1);
-      stepPanel2?.classList.toggle("hidden", currentStep !== 2);
-      stepPanel3?.classList.toggle("hidden", currentStep !== 3);
-      stepPanel4?.classList.toggle("hidden", currentStep !== 4);
+      quickStudentPanel?.classList.toggle("hidden", !(quickMode && currentStep === 2));
+      stepPanel2?.classList.toggle("hidden", quickMode || currentStep !== 2);
+      stepPanel3?.classList.toggle("hidden", quickMode || currentStep !== 3);
+      stepPanel4?.classList.toggle("hidden", quickMode || currentStep !== 4);
 
       // Update Stepper Progress Line
       if (stepperLine) {
-        stepperLine.style.width =
-          currentStep === 1
+        stepperLine.style.width = quickMode
+          ? currentStep === 1
+            ? "0%"
+            : "100%"
+          : currentStep === 1
             ? "0%"
             : currentStep === 2
               ? "33.3%"
@@ -2358,11 +2536,13 @@ const guruCount = 0;
                 : "100%";
       }
 
-      // Update Stepper Indicators (1 - 2 - 3 - 4)
+      // Update Stepper Indicators
+      const maxSteps = quickMode ? 2 : 4;
       for (let s = 1; s <= 4; s++) {
         const badge = document.getElementById(`step-badge-${s}`);
         const label = document.getElementById(`step-label-${s}`);
         if (!badge || !label) continue;
+        if (s > maxSteps) continue;
 
         if (s < currentStep) {
           // Selesai
@@ -2395,6 +2575,12 @@ const guruCount = 0;
         btnStepNext?.classList.remove("hidden");
         if (btnStepNext) btnStepNext.textContent = "Lanjut →";
         btnSubmitStudent?.classList.add("hidden");
+      } else if (quickMode && currentStep === 2) {
+        btnStepPrev?.classList.remove("hidden");
+        if (btnStepPrev) btnStepPrev.textContent = "← Kembali";
+        btnStepNext?.classList.add("hidden");
+        btnSubmitStudent?.classList.remove("hidden");
+        setTimeout(() => quickUidInput?.focus(), 60);
       } else if (currentStep === 2) {
         btnStepPrev?.classList.remove("hidden");
         if (btnStepPrev) btnStepPrev.textContent = "← Kembali";
@@ -2451,20 +2637,30 @@ const guruCount = 0;
         const target = parseInt((ind as HTMLElement).dataset.step || "1", 10);
         if (target === currentStep) return;
         if (target > currentStep) {
-          if (currentStep === 1 && !validateStep(1)) return;
-          if (currentStep === 2 && !validateStep(2)) return;
-          if (currentStep === 3 && !validateStep(3)) return;
+          for (let step = currentStep; step < target; step++) {
+            if (!validateStep(step)) {
+              if (step !== currentStep) {
+                updateStepUI(step);
+                validateStep(step);
+              }
+              return;
+            }
+          }
         }
         updateStepUI(target);
       });
     });
 
     // Modal Control
-    // Modal Control
     function openAddModal() {
+      isEditingIncompleteSiswa = false;
+      editingOrigRole = "";
       if (modalTitle) modalTitle.textContent = "Pendaftaran Siswa Baru";
       if (studentForm) studentForm.reset();
       if (idInput) idInput.value = "";
+      if (quickUidInput) quickUidInput.value = "";
+      if (quickNameInput) quickNameInput.value = "";
+      setQuickMajor("");
       if (addressInput) addressInput.value = "Padang Ratu, Lampung";
       if (birthInput) birthInput.value = "";
       if (emailInput) emailInput.value = "";
@@ -2496,20 +2692,35 @@ const guruCount = 0;
     }
 
     function openEditModal(student: any) {
+      isEditingIncompleteSiswa =
+        student.role === "siswa" && needsStudentProfileCompletion(student);
+      setQuickMajor("");
       if (modalTitle) modalTitle.textContent = "Edit Data & Ganti Kartu RFID";
       if (idInput) idInput.value = student.id || "";
       if (nameInput) nameInput.value = student.name || "";
       if (identInput) identInput.value = student.identifier || "";
       if (addressInput)
-        addressInput.value = student.address || "Padang Ratu, Lampung";
+        addressInput.value =
+          student.address || (student.role === "siswa" ? "" : "Padang Ratu, Lampung");
       if (birthInput) birthInput.value = student.birthDate || "";
       if (emailInput) emailInput.value = student.email || "";
       if (phoneInput) phoneInput.value = student.phone || "";
-      const g = student.gender === "P" ? "P" : "L";
-      const gRadio = document.querySelector(
-        `input[name="gender-radio"][value="${g}"]`,
-      ) as HTMLInputElement;
-      if (gRadio) gRadio.checked = true;
+      const genderRadios = document.querySelectorAll(
+        'input[name="gender-radio"]',
+      ) as NodeListOf<HTMLInputElement>;
+      if (student.gender === "L" || student.gender === "P") {
+        genderRadios.forEach((el) => {
+          el.checked = el.value === student.gender;
+        });
+      } else if (student.role === "siswa") {
+        genderRadios.forEach((el) => {
+          el.checked = false;
+        });
+      } else {
+        genderRadios.forEach((el) => {
+          el.checked = el.value === "L";
+        });
+      }
       const r = (
         student.role === "admin"
           ? "admin"
@@ -2517,11 +2728,18 @@ const guruCount = 0;
             ? "guru"
             : "siswa"
       ) as "siswa" | "guru" | "admin";
+      editingOrigRole = r;
       setRole(r, student.tag || "");
       if (catSelect)
         catSelect.value =
           student.category ||
-          (r === "admin" ? "admin" : r === "guru" ? "guru" : "rpl");
+          (r === "admin"
+            ? "admin"
+            : r === "guru"
+              ? "guru"
+              : isEditingIncompleteSiswa
+                ? ""
+                : "rpl");
       if (classInput) classInput.value = student.className || "";
       if (uidInput) {
         if (r === "admin") {
@@ -2561,13 +2779,22 @@ const guruCount = 0;
 
     btnOpenModal?.addEventListener("click", openAddModal);
     btnCloseModal?.addEventListener("click", closeModal);
-    btnCancelModal?.addEventListener("click", closeModal);
 
     // Batasi ketikan UID RFID (Admin: 6–15 digit, Siswa/Guru: 9–10 digit)
     uidInput?.addEventListener("input", () => {
       const maxLen = selectedRole === "admin" ? 15 : 10;
       const cleaned = uidInput.value.replace(/[^0-9]/g, "").slice(0, maxLen);
       if (uidInput.value !== cleaned) uidInput.value = cleaned;
+    });
+
+    quickUidInput?.addEventListener("input", () => {
+      const cleaned = quickUidInput.value.replace(/[^0-9]/g, "").slice(0, 10);
+      if (quickUidInput.value !== cleaned) quickUidInput.value = cleaned;
+    });
+
+    btnQuickGenUid?.addEventListener("click", () => {
+      const rand = Math.floor(100000000 + Math.random() * 900000000).toString();
+      if (quickUidInput) quickUidInput.value = rand;
     });
 
     // Generate random 9-digit decimal UID helper
@@ -2581,66 +2808,102 @@ const guruCount = 0;
       e.preventDefault();
       if (formError) formError.classList.add("hidden");
 
-      const phoneVal = phoneInput?.value?.trim() || "";
-      const phoneCheck = validateWhatsApp(phoneVal);
-      if (!phoneCheck.valid) {
-        if (formError) {
-          formError.textContent = phoneCheck.message;
-          formError.classList.remove("hidden");
+      const quickMode = isQuickStudentMode();
+      let payload: Record<string, any>;
+
+      if (quickMode) {
+        if (!validateStep(1)) {
+          updateStepUI(1);
+          validateStep(1);
+          return;
         }
-        updateStepUI(3);
-        phoneInput?.focus();
-        return;
+        if (!validateStep(2)) {
+          updateStepUI(2);
+          validateStep(2);
+          return;
+        }
+        payload = {
+          name: quickNameInput?.value?.trim() || "",
+          rfidUid: quickUidInput?.value?.trim().toUpperCase() || "",
+          role: "siswa",
+          category: quickSelectedMajor,
+          quickRegister: true,
+        };
+      } else {
+        const allowBlankStudentFields =
+          isEditingIncompleteSiswa && selectedRole === "siswa";
+        if (!validateStep(2)) {
+          updateStepUI(2);
+          validateStep(2);
+          return;
+        }
+        if (!validateStep(3)) {
+          updateStepUI(3);
+          validateStep(3);
+          return;
+        }
+
+        const uid = uidInput?.value?.trim().toUpperCase() || "";
+        const isExistingAdmin =
+          selectedRole === "admin" &&
+          editingOrigRole === "admin" &&
+          !!idInput?.value &&
+          !uid;
+        const uidRegex =
+          selectedRole === "admin" ? /^[0-9]{6,15}$/ : /^[0-9]{9,10}$/;
+        if (!isExistingAdmin && !uidRegex.test(uid)) {
+          if (formError) {
+            formError.textContent = !uid
+              ? "Nomor UID Kartu RFID wajib diisi (ketik manual, scan kartu, atau klik Acak UID Test)."
+              : selectedRole === "admin"
+                ? "Kode Login / UID Admin harus terdiri dari 6–15 digit angka."
+                : "Nomor UID Kartu RFID harus terdiri dari 9–10 digit angka.";
+            formError.classList.remove("hidden");
+          }
+          uidInput?.focus();
+          return;
+        }
+
+        const selectedGender =
+          (
+            document.querySelector(
+              'input[name="gender-radio"]:checked',
+            ) as HTMLInputElement
+          )?.value || (allowBlankStudentFields ? "" : "L");
+
+        payload = {
+          id: idInput?.value || undefined,
+          name: nameInput?.value?.trim() || "",
+          identifier: identInput?.value?.trim() || "",
+          role: selectedRole,
+          gender: selectedGender,
+          category:
+            allowBlankStudentFields && !classInput?.value?.trim() && !catSelect?.value
+              ? ""
+              : catSelect?.value ||
+                (selectedRole === "admin"
+                  ? "admin"
+                  : selectedRole === "guru"
+                    ? "guru"
+                    : "rpl"),
+          className: classInput?.value?.trim() || "",
+          rfidUid: uid,
+          tag:
+            selectedTag ||
+            (document.getElementById("student-tag-select") as HTMLSelectElement)
+              ?.value ||
+            "",
+          address:
+            addressInput?.value?.trim() ||
+            (allowBlankStudentFields ? "" : "Padang Ratu, Lampung"),
+          birthDate: birthInput?.value?.trim() || "",
+          email: emailInput?.value?.trim() || "",
+          phone: phoneInput?.value?.trim() || "",
+        };
       }
 
-      const uid = uidInput?.value?.trim().toUpperCase() || "";
-      const isExistingAdmin = selectedRole === "admin" && !!idInput?.value;
-      const uidRegex = selectedRole === "admin" ? /^[0-9]{6,15}$/ : /^[0-9]{9,10}$/;
-      if (!isExistingAdmin && !uidRegex.test(uid)) {
-        if (formError) {
-          formError.textContent = !uid
-            ? "Nomor UID Kartu RFID wajib diisi (ketik manual, scan kartu, atau klik Acak UID Test)."
-            : selectedRole === "admin"
-              ? "Kode Login / UID Admin harus terdiri dari 6–15 digit angka."
-              : "Nomor UID Kartu RFID harus terdiri dari 9–10 digit angka.";
-          formError.classList.remove("hidden");
-        }
-        uidInput?.focus();
-        return;
-      }
-
-      const selectedGender =
-        (
-          document.querySelector(
-            'input[name="gender-radio"]:checked',
-          ) as HTMLInputElement
-        )?.value || "L";
-
-      const payload = {
-        id: idInput?.value || undefined,
-        name: nameInput?.value?.trim() || "",
-        identifier: identInput?.value?.trim() || "",
-        role: selectedRole,
-        gender: selectedGender,
-        category:
-          catSelect?.value ||
-          (selectedRole === "admin"
-            ? "admin"
-            : selectedRole === "guru"
-              ? "guru"
-              : "rpl"),
-        className: classInput?.value?.trim() || "",
-        rfidUid: uid,
-        tag:
-          selectedTag ||
-          (document.getElementById("student-tag-select") as HTMLSelectElement)
-            ?.value ||
-          "",
-        address: addressInput?.value?.trim() || "Padang Ratu, Lampung",
-        birthDate: birthInput?.value?.trim() || "",
-        email: emailInput?.value?.trim() || "",
-        phone: phoneInput?.value?.trim() || "",
-      };
+      const submitBtn = btnSubmitStudent as HTMLButtonElement | null;
+      if (submitBtn) submitBtn.disabled = true;
 
       try {
         const res = await fetch("/api/students", {
@@ -2663,6 +2926,8 @@ const guruCount = 0;
           formError.textContent = err.message || "Terjadi kesalahan sistem";
           formError.classList.remove("hidden");
         }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
 
@@ -2889,7 +3154,11 @@ const guruCount = 0;
           (civ?.className &&
             civ.className.toLowerCase().includes("kepala sekolah")));
       const isAdmin = authRole === "admin";
-      const canPromote = isKepsek || isWaka || isAdmin;
+      const canPromote =
+        document.body.dataset.sessionIsAdmin === "true" ||
+        isKepsek ||
+        isWaka ||
+        isAdmin;
 
       if (btnOpenPromoteModal) {
         if (!canPromote) {
@@ -3006,25 +3275,17 @@ const guruCount = 0;
 
       promoteStudentsList.innerHTML = classStudents
         .map((s) => {
-          const initials = s.name
-            .split(" ")
-            .map((n: string) => n[0])
-            .slice(0, 2)
-            .join("")
-            .toUpperCase();
           return `
           <label class="promote-student-item flex items-center justify-between p-2 rounded-xl hover:bg-white bg-white/70 transition cursor-pointer select-none">
             <div class="flex items-center gap-2.5">
-              <input type="checkbox" class="promote-student-chk rounded text-blue-600 focus:ring-blue-500 cursor-pointer" data-id="${s.id}" checked />
-              <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-800 text-[10px] font-bold flex items-center justify-center shrink-0">
-                ${initials}
-              </div>
+              <input type="checkbox" class="promote-student-chk rounded text-blue-600 focus:ring-blue-500 cursor-pointer" data-id="${escapeHtml(s.id)}" checked />
+              ${renderDefaultAvatarHtml(s.name, s.gender, "w-7 h-7 rounded-lg")}
               <div>
-                <p class="text-xs font-bold text-slate-800 leading-tight">${s.name}</p>
-                <p class="text-[10px] text-slate-400">NISN: ${s.identifier || "-"}</p>
+                <p class="text-xs font-bold text-slate-800 leading-tight">${escapeHtml(s.name)}</p>
+                <p class="text-[10px] text-slate-400">NISN: ${escapeHtml(s.identifier || "-")}</p>
               </div>
             </div>
-            <span class="promote-status-badge text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Naik Kelas</span>
+            <span class="promote-status-badge text-[11px] font-semibold text-emerald-700">Naik Kelas</span>
           </label>
         `;
         })
@@ -3056,11 +3317,11 @@ const guruCount = 0;
         if (badge) {
           if (chk.checked) {
             badge.className =
-              "promote-status-badge text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200";
+              "promote-status-badge text-[11px] font-semibold text-emerald-700";
             badge.textContent = "Naik Kelas";
           } else {
             badge.className =
-              "promote-status-badge text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200";
+              "promote-status-badge text-[11px] font-semibold text-amber-700";
             badge.textContent = "Tinggal Kelas";
           }
         }
@@ -3160,11 +3421,14 @@ const guruCount = 0;
           return;
         }
 
-        alert(
-          "✅ " + (result.message || "Kenaikan kelas berhasil diterapkan!"),
-        );
+        const msg = result.message || "Kenaikan kelas berhasil diterapkan.";
+        if (typeof (window as any).showToast === "function") {
+          (window as any).showToast(msg, "success");
+        } else {
+          alert(msg);
+        }
         closePromoteModal();
-        await loadData();
+        await loadData(true);
       } catch (err: any) {
         if (promoteErrorMsg) {
           promoteErrorMsg.textContent =

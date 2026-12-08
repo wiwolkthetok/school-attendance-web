@@ -75,6 +75,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     if (!DATE_RE.test(startDate) || !DATE_RE.test(endDate)) {
       return jsonRes({ error: 'Format tanggal tidak valid (YYYY-MM-DD)' }, 400);
     }
+    if (endDate < startDate) {
+      return jsonRes({ error: 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai' }, 400);
+    }
     if (!label) {
       return jsonRes({ error: 'Keterangan libur wajib diisi' }, 400);
     }
@@ -136,6 +139,10 @@ export const PATCH: APIRoute = async ({ request, cookies }) => {
     }
     if (body.isActive !== undefined) {
       updates.isActive = Boolean(body.isActive);
+    }
+
+    if (updates.startDate && updates.endDate && updates.endDate < updates.startDate) {
+      return jsonRes({ error: 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai' }, 400);
     }
 
     const updated = await updateHoliday(id, updates);

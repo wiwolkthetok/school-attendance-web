@@ -1,6 +1,22 @@
 import { createClient } from '@libsql/client';
-import fs from 'node:fs';
-import path from 'node:path';
+
+export const DEFAULT_SCHOOL_SETTINGS = {
+  jamBuka: '06:15',
+  jamMasuk: '07:30',
+  jamToleransi: '07:40',
+  jamPulang: '13:30',
+  jamTutupPulang: '15:00',
+  spWali: '3 Hari Terlambat Berturut-turut',
+  spBk: 'Akumulasi 3 Hari Alpa',
+  waTemplate: 'Yth. Bapak/Ibu Wali Murid dari {nama_siswa} ({kelas}).\nAnanda telah hadir di SMK pada pukul {jam_masuk} WIB dengan status: [{status}].',
+  poinAlpa: '10',
+  poinBolos: '10',
+  poinTelat1: '2',
+  poinTelat2: '3',
+  poinTelat3: '5',
+  poinTelat4: '30',
+  poinTelat5: '40',
+} as const;
 
 const metaEnv = (import.meta as any).env || {};
 const url = metaEnv.TURSO_DATABASE_URL || process.env.TURSO_DATABASE_URL || '';
@@ -19,8 +35,40 @@ export const turso = createClient({
 // Set initialized = true agar query produksi tidak terblokir roundtrip sqlite_master (hemat ~300ms).
 let initialized = true;
 let adminsTableReady = false;
+let coreIndexesReady = false;
 let initPromise: Promise<void> | null = null;
 let adminsPromise: Promise<void> | null = null;
+let coreIndexesPromise: Promise<void> | null = null;
+
+const CORE_INDEX_SQLS = [
+  `CREATE INDEX IF NOT EXISTS idx_attendance_logs_date ON attendance_logs(date);`,
+  `CREATE INDEX IF NOT EXISTS idx_attendance_logs_rfid_uid ON attendance_logs(rfid_uid);`,
+  `CREATE INDEX IF NOT EXISTS idx_attendance_history_date ON attendance_history(date);`,
+  `CREATE INDEX IF NOT EXISTS idx_attendance_history_rfid_uid ON attendance_history(rfid_uid);`,
+  `CREATE INDEX IF NOT EXISTS idx_point_deductions_date ON point_deductions(date);`,
+  `CREATE INDEX IF NOT EXISTS idx_point_deductions_student_id ON point_deductions(student_id);`,
+  `CREATE INDEX IF NOT EXISTS idx_point_deductions_rfid_uid ON point_deductions(rfid_uid);`,
+  `CREATE INDEX IF NOT EXISTS idx_students_rfid_uid ON students(rfid_uid);`,
+  `CREATE INDEX IF NOT EXISTS idx_permissions_dates_status ON permissions(start_date, end_date, status);`,
+  `CREATE INDEX IF NOT EXISTS idx_permissions_student_id ON permissions(student_id);`,
+  `CREATE INDEX IF NOT EXISTS idx_school_holidays_active ON school_holidays(is_active, start_date);`,
+  `CREATE INDEX IF NOT EXISTS idx_schedules_date ON schedules(date);`,
+];
+
+export async function ensureCoreIndexes(): Promise<void> {
+  if (coreIndexesReady) return;
+  if (coreIndexesPromise) return coreIndexesPromise;
+  coreIndexesPromise = (async () => {
+    try {
+      await Promise.allSettled(CORE_INDEX_SQLS.map((sql) => turso.execute(sql)));
+      coreIndexesReady = true;
+    } catch (err) {
+      console.error('Turso ensureCoreIndexes error:', err);
+      coreIndexesPromise = null;
+    }
+  })();
+  return coreIndexesPromise;
+}
 
 export async function ensureAdminsTable(): Promise<void> {
   if (adminsTableReady) return;
@@ -53,7 +101,7 @@ export async function ensureAdminsTable(): Promise<void> {
 }
 
 export async function initDatabase(force = false): Promise<void> {
-  if (initialized && !force) return;
+  if (initialized && !force) return ensureCoreIndexes();
   if (initPromise) return initPromise;
 
   initPromise = (async () => {
@@ -192,14 +240,7 @@ export async function initDatabase(force = false): Promise<void> {
       await Promise.allSettled(safeAlters.map((sql) => turso.execute(sql)));
 
       // Indeks SQL untuk performa query jangka panjang (30.000+ baris arsip)
-      await turso.batch([
-        `CREATE INDEX IF NOT EXISTS idx_attendance_logs_date ON attendance_logs(date);`,
-        `CREATE INDEX IF NOT EXISTS idx_attendance_history_date ON attendance_history(date);`,
-        `CREATE INDEX IF NOT EXISTS idx_point_deductions_date ON point_deductions(date);`,
-        `CREATE INDEX IF NOT EXISTS idx_point_deductions_student_id ON point_deductions(student_id);`,
-        `CREATE INDEX IF NOT EXISTS idx_students_rfid_uid ON students(rfid_uid);`,
-        `CREATE INDEX IF NOT EXISTS idx_admins_rfid_uid ON admins(rfid_uid);`,
-      ], 'write');
+      await ensureCoreIndexes();
 
       adminsTableReady = true;
 
@@ -219,16 +260,12 @@ async function migrateInitialDataIfEmpty() {
     // Cek settings sistem (jam operasional gerbang & konfigurasi)
     const setCount = await turso.execute('SELECT COUNT(*) as count FROM settings;');
     if (Number(setCount.rows[0].count) === 0) {
-      const setPath = path.resolve('src/data/settings.json');
-      if (fs.existsSync(setPath)) {
-        const settings = JSON.parse(fs.readFileSync(setPath, 'utf-8'));
-        const batchSettings = Object.entries(settings).map(([k, v]) => ({
-          sql: `INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?);`,
-          args: [k, String(v)],
-        }));
-        if (batchSettings.length > 0) {
-          await turso.batch(batchSettings, 'write');
-        }
+      const batchSettings = Object.entries(DEFAULT_SCHOOL_SETTINGS).map(([k, v]) => ({
+        sql: `INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?);`,
+        args: [k, String(v)],
+      }));
+      if (batchSettings.length > 0) {
+        await turso.batch(batchSettings, 'write');
       }
     }
 

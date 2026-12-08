@@ -9,6 +9,8 @@ import Sidebar from "../components/Sidebar.astro";
 import Navbar from "../components/Navbar.astro";
 import BottomNav from "../components/BottomNav.astro";
 import PwaMeta from "../components/PwaMeta.astro";
+import { CLIENT_DATA_CACHE_KEYS } from "../utils/clientCache";
+import { getVerifiedSession } from "../utils/authSession";
 
 // === TAMBAHKAN IMPOR CSS STITCH ANDA DI SINI ===
 // Sesuaikan nama file 'global.css' dengan nama file asli di folder src/styles/ Anda!
@@ -29,13 +31,14 @@ interface Props {
 }
 
 const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
+const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
 ---
 
 <!doctype html>
 <html lang="id">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Digital Absensi SMK</title>
     <meta
       name="description"
@@ -51,7 +54,14 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
     <PwaMeta />
 
     <!-- Instant Pre-Render Auth Guard: Pengguna wajib login terlebih dahulu sebelum dapat mengakses dashboard atau halaman internal -->
-    <script is:inline>
+    <script
+      is:inline
+      define:vars={{
+        serverSessionId: serverSession?.id || "",
+        serverSessionRole: serverSession?.role || "",
+        serverSessionIsAdmin: Boolean(serverSession?.isAdmin),
+      }}
+    >
       (function () {
         try {
           var path = window.location.pathname;
@@ -70,7 +80,7 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
           }
           var hasCookie = Boolean(authCookieVal && authCookieVal !== '""');
 
-          var isAuth = Boolean((civ && role) || active || hasCookie);
+          var isAuth = Boolean(serverSessionRole || (civ && role) || active || hasCookie);
 
           // 1. Jika belum login: Sembunyikan halaman seketika & redirect langsung ke /login
           if (!isAuth) {
@@ -85,11 +95,11 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
           } catch (e) {}
 
           var effectiveRole =
-            role || (civObj ? civObj.role : "") || authCookieVal;
+            serverSessionRole || role || (civObj ? civObj.role : "") || authCookieVal;
           var isKepsekOrWaka =
             civObj && (civObj.tag === "kepsek" || civObj.tag === "waka");
           var canAccessDashboard =
-            effectiveRole === "admin" || isKepsekOrWaka;
+            serverSessionIsAdmin || effectiveRole === "admin" || isKepsekOrWaka;
 
           // 2. Akses Dashboard: Admin/Kepsek/Waka penuh, Guru dapat mengakses /jadwal, selain itu diarahkan ke profil
           var isAllowed =
@@ -100,7 +110,7 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
             path.startsWith("/buku-catatan");
           if (!isAllowed) {
             document.documentElement.style.display = "none";
-            var civId = civObj ? civObj.id : "";
+            var civId = serverSessionId || (civObj ? civObj.id : "");
             window.location.replace(
               "/profil-siswa" +
                 (civId
@@ -114,20 +124,31 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
           window.location.replace("/login");
         }
       })();
-
+    </script>
+    <script is:inline define:vars={{ clientDataCacheKeys: CLIENT_DATA_CACHE_KEYS }}>
       // Global unified logout function
       window.performLogout = async function () {
         try {
-          localStorage.removeItem("auth_civitas");
-          localStorage.removeItem("auth_role");
+          ["auth_civitas", "auth_role"]
+            .concat(clientDataCacheKeys || [])
+            .forEach(function (k) {
+              localStorage.removeItem(k);
+            });
           sessionStorage.removeItem("auth_active");
           sessionStorage.removeItem("bypass_login");
           document.cookie =
             "auth_session=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
           document.cookie =
             "auth_tag=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+          var clearHtml =
+            typeof window.__clearPrivateHtmlCaches === "function"
+              ? window.__clearPrivateHtmlCaches()
+              : Promise.resolve();
           await Promise.race([
-            fetch("/api/auth/logout", { method: "POST", keepalive: true }),
+            Promise.allSettled([
+              fetch("/api/auth/logout", { method: "POST", keepalive: true }),
+              clearHtml,
+            ]),
             new Promise(function (resolve) {
               setTimeout(resolve, 800);
             }),
@@ -138,16 +159,6 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
     </script>
 
     <style is:global>
-      /* Card Glows */
-      .card-glow-blue {
-        box-shadow: 0 14px 28px -6px rgba(47, 105, 255, 0.42);
-      }
-      .card-glow-cyan {
-        box-shadow: 0 14px 28px -6px rgba(14, 165, 233, 0.42);
-      }
-      .card-glow-green {
-        box-shadow: 0 14px 28px -6px rgba(16, 185, 129, 0.42);
-      }
       .heima-shadow {
         box-shadow: 0 16px 40px -12px rgba(45, 60, 110, 0.16);
       }
@@ -208,10 +219,15 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
     </style>
   </head>
   <body
+    data-session-id={serverSession?.id || ""}
+    data-session-role={serverSession?.role || ""}
+    data-session-is-staff={serverSession?.isStaff ? "true" : "false"}
+    data-session-is-admin={serverSession?.isAdmin ? "true" : "false"}
+    data-session-is-pure-admin={serverSession?.isPureAdmin ? "true" : "false"}
     class={
       fullscreen
         ? "bg-[#f4f7fe] text-slate-800 min-h-screen font-sans antialiased relative selection:bg-blue-600 selection:text-white"
-        : "bg-[#d8def2] text-slate-800 min-h-screen font-sans antialiased p-0 sm:p-5 lg:p-6 flex items-center justify-center relative selection:bg-blue-600 selection:text-white"
+        : "bg-[#d8def2] text-slate-800 min-h-screen md:h-screen md:overflow-hidden font-sans antialiased p-0 sm:p-5 lg:p-6 flex items-center justify-center relative selection:bg-blue-600 selection:text-white"
     }
   >
     {fullscreen ? (
@@ -224,7 +240,7 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
         </div>
       </div>
     ) : (
-      <div class="w-full max-w-[1520px] bg-white rounded-none sm:rounded-[26px] shadow-2xl overflow-hidden flex flex-col md:flex-row min-h-screen md:min-h-[920px] border-0 sm:border border-white/70">
+      <div class="w-full max-w-[1520px] bg-white rounded-none sm:rounded-[26px] shadow-2xl overflow-clip md:overflow-hidden flex flex-col md:flex-row min-h-screen sm:min-h-[calc(100dvh-2.5rem)] md:h-[calc(100dvh-2.5rem)] lg:h-[calc(100dvh-3rem)] border-0 sm:border border-white/70">
         {Astro.slots.has("sidebar") ? (
           <slot name="sidebar" />
         ) : (
@@ -232,7 +248,7 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
         )}
 
         <main
-          class="flex-1 bg-[#f4f7fe] flex flex-col overflow-y-auto min-w-0"
+          class="flex-1 bg-[#f4f7fe] flex flex-col md:overflow-y-auto min-w-0"
           id="main-content"
         >
           <Navbar title={title} />
@@ -262,19 +278,38 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
     ></div>
 
     <script>
+      import { clearPrivateHtmlCaches } from "../utils/clientCache";
+      (window as any).__clearPrivateHtmlCaches = clearPrivateHtmlCaches;
       // === AUTHENTICATION & ROLE-BASED ACCESS CONTROL (RBAC) ===
       try {
         const path = window.location.pathname;
         const isLoginPage = path.startsWith("/login");
         const isProfilePage = path.startsWith("/profil-siswa");
+        const isRaporPage = path.startsWith("/rapor-siswa");
+        const isBukuCatatanPage = path.startsWith("/buku-catatan");
         const authRaw = localStorage.getItem("auth_civitas");
         let civitas: any = null;
         try {
           if (authRaw) civitas = JSON.parse(authRaw);
         } catch {}
 
+        let cookieRole = "";
+        if (typeof document !== "undefined") {
+          for (const rawPart of document.cookie.split(";")) {
+            const part = rawPart.trim();
+            if (part.startsWith("auth_session=")) {
+              const val = decodeURIComponent(part.slice(13)).trim();
+              if (val && val !== '""') cookieRole = val;
+              break;
+            }
+          }
+        }
+
+        const sessionRole = document.body.dataset.sessionRole || "";
+        const sessionId = document.body.dataset.sessionId || "";
+        const sessionIsAdmin = document.body.dataset.sessionIsAdmin === "true";
         const authRole =
-          localStorage.getItem("auth_role") || civitas?.role || "";
+          sessionRole || localStorage.getItem("auth_role") || civitas?.role || cookieRole || "";
         const civitasTag = civitas?.tag || "";
         const isKepsek =
           civitasTag === "kepsek" ||
@@ -285,29 +320,29 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
           (civitas?.className &&
             civitas.className.toLowerCase().includes("waka"));
         const isAdmin = authRole === "admin";
-        const hasAdminCookie =
-          typeof document !== "undefined" &&
-          document.cookie
-            .split(";")
-            .some((c) => c.trim() === "auth_session=admin");
         const isAllowedAdmin =
+          sessionIsAdmin ||
           isAdmin ||
           isKepsek ||
           isWaka ||
-          hasAdminCookie;
+          cookieRole === "admin";
+        const isAllowedRolePage =
+          isProfilePage ||
+          isRaporPage ||
+          isBukuCatatanPage ||
+          (authRole === "guru" && path.startsWith("/jadwal"));
 
-        // 1. Jika belum login sama sekali dan bukan mode dev bypass, arahkan ke /
-        if (path !== "/" && !isLoginPage && !authRaw && !isAllowedAdmin) {
-          window.location.href = "/";
-        }
-
-        // 2. PROTEKSI HAK AKSES DASHBOARD: HANYA Admin, Kepsek, dan Waka yang boleh mengakses Dashboard!
-        // Pengguna lain (Siswa, Guru Biasa, Bendahara, dll.) HANYA boleh mengakses halaman Profil Pribadi mereka
-        if (!isAllowedAdmin && !isProfilePage && !isLoginPage) {
-          const studentId = civitas?.id || "";
-          window.location.href = studentId
-            ? `/profil-siswa?id=${studentId}&auth=true`
-            : "/profil-siswa";
+        // 1. Jika belum login sama sekali, arahkan ke /login
+        if (!isLoginPage && !sessionRole && !authRaw && !authRole && !cookieRole) {
+          window.location.replace("/login");
+        } else if (!isAllowedAdmin && !isAllowedRolePage && !isLoginPage) {
+          // 2. PROTEKSI HAK AKSES DASHBOARD: selain Admin/Kepsek/Waka tetap di halaman yang diizinkan
+          const studentId = sessionId || civitas?.id || "";
+          window.location.replace(
+            studentId
+              ? `/profil-siswa?id=${encodeURIComponent(studentId)}&auth=true`
+              : "/profil-siswa",
+          );
         }
       } catch (e) {}
 
@@ -329,8 +364,14 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
           clockElement.textContent = timeParts + " WIB";
         }
 
-        const currentHour = now.getHours();
-        const currentMinute = now.getMinutes();
+        const wibParts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).formatToParts(now);
+        const currentHour = Number(wibParts.find((p) => p.type === "hour")?.value || 0) % 24;
+        const currentMinute = Number(wibParts.find((p) => p.type === "minute")?.value || 0);
         let hoursLeft = 23 - currentHour;
         let minutesLeft = 60 - currentMinute;
         if (minutesLeft === 60) {
@@ -511,17 +552,25 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
       let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
       let lastHeartbeat = 0;
 
-      const realtimeRole = (localStorage.getItem("auth_role") || "").toLowerCase();
-      const isStaffRealtime = realtimeRole === "admin" || realtimeRole === "guru";
+      const realtimeRole = (
+        document.body.dataset.sessionRole ||
+        localStorage.getItem("auth_role") ||
+        ""
+      ).toLowerCase();
+      const isStaffRealtime =
+        document.body.dataset.sessionIsStaff === "true" ||
+        realtimeRole === "admin" ||
+        realtimeRole === "guru";
       const isRealtimeAllowed = isStaffRealtime || realtimeRole === "siswa";
       let realtimeCivitas: any = null;
       try {
         realtimeCivitas = JSON.parse(localStorage.getItem("auth_civitas") || "null");
       } catch {}
 
-      const pollIntervalMs = (isStaffRealtime ? 10000 : 60000) + Math.floor(Math.random() * 2000);
-      const sseRetryMs = isStaffRealtime ? 20000 : 60000;
+      const pollIntervalMs = (isStaffRealtime ? 45000 : 120000) + Math.floor(Math.random() * 5000);
+      const sseRetryMs = isStaffRealtime ? 30000 : 60000;
       let lastFocusRefresh = 0;
+      let sseDisabledByServer = false;
 
       function isRelevantRealtimeEvent(payload: any): boolean {
         if (isStaffRealtime || !payload) return true;
@@ -574,6 +623,10 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
 
       function connectSSE() {
         if (!isRealtimeAllowed) return;
+        if (sseDisabledByServer) {
+          startSmartPolling();
+          return;
+        }
         if (eventSource) {
           try {
             eventSource.close();
@@ -602,6 +655,18 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
         connectTimeout = setTimeout(() => {
           if (!sseAlive) startSmartPolling();
         }, 4000);
+
+        eventSource.addEventListener("serverless", () => {
+          sseDisabledByServer = true;
+          sseAlive = false;
+          if (connectTimeout) clearTimeout(connectTimeout);
+          if (reconnectTimeout) clearTimeout(reconnectTimeout);
+          try {
+            eventSource?.close();
+          } catch {}
+          eventSource = null;
+          startSmartPolling();
+        });
 
         eventSource.addEventListener("connected", () => {
           sseAlive = true;
@@ -660,8 +725,9 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
           eventSource = null;
           sseAlive = false;
           if (document.visibilityState === "visible") startSmartPolling();
+          if (sseDisabledByServer) return;
           reconnectTimeout = setTimeout(() => {
-            if (document.visibilityState === "visible") connectSSE();
+            if (document.visibilityState === "visible" && !sseDisabledByServer) connectSSE();
           }, sseRetryMs);
         };
       }
@@ -678,7 +744,10 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
               }),
             );
           }
-          if (isRealtimeAllowed && !sseAlive) connectSSE();
+          if (isRealtimeAllowed && !sseAlive) {
+            if (sseDisabledByServer) startSmartPolling();
+            else connectSSE();
+          }
         } else {
           stopSmartPolling();
         }
@@ -689,7 +758,7 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
 
         // Watchdog: jika koneksi SSE macet > 25 detik tanpa heartbeat saat tab aktif, alihkan ke polling
         setInterval(() => {
-          if (document.visibilityState !== "visible") return;
+          if (document.visibilityState !== "visible" || sseDisabledByServer) return;
           if (sseAlive && lastHeartbeat && Date.now() - lastHeartbeat > 25000) {
             sseAlive = false;
             startSmartPolling();
@@ -763,9 +832,8 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
       >
         <div class="flex items-center justify-between pb-2 border-b border-slate-100">
           <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
             <span class="text-xs font-bold text-slate-900">Simulator RFID</span>
-            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-mono font-semibold text-slate-600">
+            <span class="text-[11px] font-mono font-semibold text-slate-600">
               Admin
             </span>
           </div>
@@ -806,28 +874,28 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
               class="btn-preset-time px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-semibold border border-emerald-200/80 text-left transition cursor-pointer"
               data-time="07:15"
             >
-              🟢 07:15 (Tepat)
+              07:15 (Tepat)
             </button>
             <button
               type="button"
               class="btn-preset-time px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-semibold border border-amber-200/80 text-left transition cursor-pointer"
               data-time="07:35"
             >
-              🟡 07:35 (Telat)
+              07:35 (Telat)
             </button>
             <button
               type="button"
               class="btn-preset-time px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-[11px] font-semibold border border-rose-200/80 text-left transition cursor-pointer"
               data-time="07:45"
             >
-              🔴 07:45 (Tutup)
+              07:45 (Tutup)
             </button>
             <button
               type="button"
               class="btn-preset-time px-2 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-[11px] font-semibold border border-blue-200/80 text-left transition cursor-pointer"
               data-time="13:35"
             >
-              🔵 13:35 (Pulang)
+              13:35 (Pulang)
             </button>
           </div>
         </div>
@@ -848,14 +916,17 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
           />
         </div>
 
+        <!-- Pesan Validasi -->
+        <p id="sim-error-msg" class="hidden text-[11px] font-medium text-rose-600"></p>
+
         <!-- Eksekusi Tap -->
         <button
           id="btn-execute-sim"
           type="button"
-          class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition shadow-sm active:scale-98 flex items-center justify-center gap-1.5 cursor-pointer"
+          class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-xs transition shadow-sm active:scale-98 flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <span class="material-symbols-outlined text-sm">sensors</span>
-          <span>Tap Kartu Sekarang</span>
+          <span id="btn-execute-sim-label">Tap Kartu Sekarang</span>
         </button>
       </div>
     </div>
@@ -877,10 +948,14 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
         if (!container || !btnToggle || !panel) return;
 
         // Filter hak akses ketat: HANYA tag admin murni. Waka Kesiswaan dan Kepsek DIKECUALIKAN!
-        const tag = (localStorage.getItem("auth_tag") || "")
-          .toLowerCase()
-          .trim();
-        const role = (localStorage.getItem("auth_role") || "")
+        const hasServerSession = Boolean(document.body.dataset.sessionRole);
+        const isPureAdminServer =
+          document.body.dataset.sessionIsPureAdmin === "true";
+        const role = (
+          document.body.dataset.sessionRole ||
+          localStorage.getItem("auth_role") ||
+          ""
+        )
           .toLowerCase()
           .trim();
         const cookieStr = document.cookie || "";
@@ -889,12 +964,11 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
           .toLowerCase()
           .trim();
 
-        const isWaka = tag === "waka" || cookieTag === "waka";
-        const isKepsek = tag === "kepsek" || cookieTag === "kepsek";
-        const isAdmin =
-          (tag === "admin" || role === "admin" || cookieTag === "admin") &&
-          !isWaka &&
-          !isKepsek;
+        const isWaka = cookieTag === "waka";
+        const isKepsek = cookieTag === "kepsek";
+        const isAdmin = hasServerSession
+          ? isPureAdminServer
+          : (role === "admin" || cookieTag === "admin") && !isWaka && !isKepsek;
 
         if (!isAdmin) {
           container.remove();
@@ -947,25 +1021,43 @@ const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
         });
 
         // Eksekusi Tap
+        const simErrorMsg = document.getElementById("sim-error-msg");
+        const btnExecuteLabel = document.getElementById("btn-execute-sim-label");
+        selectStudent?.addEventListener("change", () => {
+          simErrorMsg?.classList.add("hidden");
+        });
         btnExecute?.addEventListener("click", async () => {
           const uid = selectStudent?.value || "";
           const simTime = inputTime?.value || "";
           if (!uid) {
-            alert("Pilih siswa atau guru terlebih dahulu.");
+            if (simErrorMsg) {
+              simErrorMsg.textContent = "Pilih siswa atau guru terlebih dahulu.";
+              simErrorMsg.classList.remove("hidden");
+            }
             return;
           }
+          simErrorMsg?.classList.add("hidden");
+          const btnEl = btnExecute as HTMLButtonElement;
+          if (btnEl.disabled) return;
+          btnEl.disabled = true;
+          if (btnExecuteLabel) btnExecuteLabel.textContent = "Memproses...";
 
-          const tapFn = (window as any).tap || (window as any).tapCard;
-          if (typeof tapFn === "function") {
-            await tapFn(uid, { simulatedTime: simTime });
-          } else {
-            // Direct fallback fetch
-            await fetch("/api/attendance", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ uid, simulatedTime: simTime }),
-            });
-            window.dispatchEvent(new CustomEvent("attendance-updated"));
+          try {
+            const tapFn = (window as any).tap || (window as any).tapCard;
+            if (typeof tapFn === "function") {
+              await tapFn(uid, { simulatedTime: simTime });
+            } else {
+              // Direct fallback fetch
+              await fetch("/api/attendance", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ uid, simulatedTime: simTime }),
+              });
+              window.dispatchEvent(new CustomEvent("attendance-updated"));
+            }
+          } finally {
+            btnEl.disabled = false;
+            if (btnExecuteLabel) btnExecuteLabel.textContent = "Tap Kartu Sekarang";
           }
         });
       })();

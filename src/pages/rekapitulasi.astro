@@ -27,59 +27,59 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
        ======================================================== -->
   <aside
     slot="sidebar"
-    class="hidden md:flex md:w-64 lg:w-72 bg-white text-slate-700 flex-col justify-between shrink-0 select-none border-r border-slate-200/80 overflow-y-auto h-auto min-h-[920px] p-4 sm:p-5 space-y-6"
+    class="hidden md:flex md:w-64 lg:w-72 bg-white text-slate-700 flex-col justify-between shrink-0 select-none border-r border-slate-200/80 overflow-y-auto h-auto md:h-full p-4 sm:p-5 gap-6"
     aria-label="Sidebar Khusus Rekapitulasi & Laporan"
   >
-    <div class="space-y-5">
+    <div class="space-y-4">
       <!-- Tombol Kembali ke Dashboard Utama -->
-      <div class="pb-3 border-b border-slate-100">
-        <a
-          href="/"
-          class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium text-xs border border-slate-200/80 transition-colors w-full"
-          title="Kembali ke Dashboard Utama"
-        >
-          <span class="material-symbols-outlined text-base text-slate-500">
-            arrow_back
-          </span>
-          <span>Kembali ke Menu Utama</span>
-        </a>
-      </div>
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 text-slate-700 font-semibold text-xs border border-slate-200/80 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] w-full"
+        title="Kembali ke Dashboard Utama"
+      >
+        <span class="material-symbols-outlined text-base text-slate-500">
+          arrow_back
+        </span>
+        <span>Kembali ke Menu Utama</span>
+      </a>
 
-      <!-- Header Info Modul Rekapitulasi di Sidebar -->
-      <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
-        <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200/80 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-lg">description</span>
+      <!-- Header Info Modul Rekapitulasi (Nested Enclosures) -->
+      <div class="rounded-2xl bg-slate-100/70 border border-black/5 p-1.5">
+        <div class="rounded-[calc(1rem-0.375rem)] bg-white border border-slate-200/70 p-3.5 space-y-3 shadow-2xs">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/70 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg">description</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-bold text-xs text-slate-900 truncate">
+                Rekap Presensi
+              </h3>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5">
+                SMK Ma'arif Padang Ratu
+              </p>
+            </div>
           </div>
-          <div class="min-w-0 flex-1">
-            <h3 class="font-bold text-xs text-slate-900 truncate">
-              Rekap Presensi
-            </h3>
-            <p class="text-[11px] text-slate-500 truncate">
-              SMK Ma'arif Padang Ratu
-            </p>
-          </div>
-        </div>
 
-        <div class="pt-2 border-t border-slate-200/60 space-y-1 text-[11px]">
-          <div class="flex items-center justify-between">
-            <span class="text-slate-500">Database:</span>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Online
-            </span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-slate-500">Reset Harian:</span>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-slate-100 text-slate-600 border border-slate-200">
-              23:00 WIB
-            </span>
+          <div class="pt-2.5 border-t border-slate-100 space-y-1.5 text-[11px]">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">Database</span>
+              <span class="font-mono font-semibold text-emerald-700">
+                Online
+              </span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">Reset Harian</span>
+              <span class="font-mono font-semibold text-slate-700">
+                23:00 WIB
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Navigasi Menu Modular Rekapitulasi -->
       <nav
-        class="space-y-1"
+        class="space-y-1 pt-1"
         id="rekap-subnav"
         aria-label="Navigasi Menu Rekapitulasi"
       >
@@ -89,7 +89,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
           data-target="sec-statistik"
           data-title="Statistik Kehadiran"
           data-desc="Data presensi hari ini tersinkronisasi otomatis dengan sensor RFID gerbang."
-          class="rekap-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors text-left cursor-pointer bg-slate-100 text-slate-900 border border-slate-200/80 shadow-2xs"
+          class="rekap-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs"
         >
           <span class="flex items-center gap-2.5">
             <span class="material-symbols-outlined text-[17px] text-blue-600">
@@ -97,7 +97,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             </span>
             <span>Statistik</span>
           </span>
-          <span class="material-symbols-outlined text-xs text-slate-400">
+          <span class="material-symbols-outlined text-xs text-blue-600">
             chevron_right
           </span>
         </button>
@@ -108,7 +108,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
           data-target="sec-dokumen"
           data-title="Dokumen & Cetak PDF"
           data-desc="Laporan berita acara presensi resmi, siap dicetak ke format PDF."
-          class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+          class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent"
         >
           <span class="flex items-center gap-2.5">
             <span class="material-symbols-outlined text-[17px] text-slate-500">
@@ -127,7 +127,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
           data-target="sec-riwayat"
           data-title="Riwayat Presensi & Log"
           data-desc="Catatan presensi realtime dan arsip historis dari database cloud."
-          class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+          class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent"
         >
           <span class="flex items-center gap-2.5">
             <span class="material-symbols-outlined text-[17px] text-slate-500">
@@ -146,7 +146,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
           data-target="sec-otomatisasi"
           data-title="Pusat Otomatisasi"
           data-desc="Kontrol evaluasi bolos kepulangan dan jadwal arsip harian 23:00 WIB."
-          class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+          class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent"
         >
           <span class="flex items-center gap-2.5">
             <span class="material-symbols-outlined text-[17px] text-slate-500">
@@ -165,7 +165,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
           data-target="sec-kelola-poin"
           data-title="Kelola Poin Siswa"
           data-desc="Pantau kartu dibekukan (0 poin), reset poin pilihan/semua, dan atur potongan terlambat serta bolos."
-          class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+          class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent"
         >
           <span class="flex items-center gap-2.5">
             <span class="material-symbols-outlined text-[17px] text-slate-500">
@@ -181,11 +181,11 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
     </div>
 
     <!-- Quick Footer Actions di Sidebar -->
-    <div class="pt-3 border-t border-slate-100 space-y-2">
+    <div class="rounded-2xl bg-slate-100/70 border border-black/5 p-1.5 space-y-1.5">
       <button
         type="button"
         id="sidebar-btn-wa"
-        class="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-xs transition-colors cursor-pointer"
+        class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-[calc(1rem-0.375rem)] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer shadow-2xs"
         title="Salin ringkasan presensi untuk dikirim ke grup WhatsApp"
       >
         <span class="material-symbols-outlined text-base">chat</span>
@@ -194,7 +194,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
       <button
         type="button"
         id="sidebar-btn-excel"
-        class="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 font-semibold text-xs transition-colors cursor-pointer shadow-2xs"
+        class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-[calc(1rem-0.375rem)] bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 font-semibold text-xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
         title="Unduh seluruh data log terfilter dalam format Excel (CSV)"
       >
         <span class="material-symbols-outlined text-base">table_view</span>
@@ -321,20 +321,14 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
        2. TAMPILAN KONTEN UTAMA (MODULAR & RAPI)
        ======================================================== -->
   <div class="print:hidden flex flex-col gap-6 max-w-7xl mx-auto w-full">
-    <!-- Top Action Bar & Header Ramping (Ultra Clean & Professional) -->
-    <div class="p-4 sm:p-5 bg-white rounded-2xl shadow-xs border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <div>
-        <h1
-          id="rekap-current-tab-title"
-          class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight"
-        >
-          Statistik Kehadiran Siswa
-        </h1>
-        <p id="rekap-current-tab-desc" class="text-xs text-slate-500 mt-1">
-          Ringkasan metrik presensi hari ini tersinkronisasi otomatis dengan
-          sensor RFID & gerbang IoT.
-        </p>
-      </div>
+    <!-- Top Header Ramping -->
+    <div class="px-5 py-4 bg-white rounded-2xl shadow-xs border border-slate-200/80 flex items-center justify-between gap-3">
+      <h1
+        id="rekap-current-tab-title"
+        class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight"
+      >
+        Statistik Kehadiran Siswa
+      </h1>
     </div>
 
     <!-- ========================================================
@@ -346,7 +340,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         <!-- Hadir Tepat -->
         <div class="rounded-xl bg-white text-slate-900 p-3 sm:p-3.5 border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between min-h-[92px] sm:min-h-[102px]">
           <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700">
               Hadir
             </span>
             <span class="material-symbols-outlined text-[16px] text-emerald-600">
@@ -367,7 +361,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         <!-- Terlambat -->
         <div class="rounded-xl bg-white text-slate-900 p-3 sm:p-3.5 border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between min-h-[92px] sm:min-h-[102px]">
           <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
+            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-700">
               Terlambat
             </span>
             <span class="material-symbols-outlined text-[16px] text-amber-600">
@@ -388,7 +382,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         <!-- Bolos (-10P) -->
         <div class="rounded-xl bg-white text-slate-900 p-3 sm:p-3.5 border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between min-h-[92px] sm:min-h-[102px]">
           <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-rose-700">
               Bolos
             </span>
             <span class="material-symbols-outlined text-[16px] text-rose-600">
@@ -409,7 +403,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         <!-- Izin / Disp -->
         <div class="rounded-xl bg-white text-slate-900 p-3 sm:p-3.5 border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between min-h-[92px] sm:min-h-[102px]">
           <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">
+            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-purple-700">
               Izin / Disp
             </span>
             <span class="material-symbols-outlined text-[16px] text-purple-600">
@@ -430,7 +424,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         <!-- Alpa -->
         <div class="rounded-xl bg-white text-slate-900 p-3 sm:p-3.5 border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between min-h-[92px] sm:min-h-[102px]">
           <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-300">
+            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700">
               Alpa
             </span>
             <span class="material-symbols-outlined text-[16px] text-slate-500">
@@ -451,7 +445,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         <!-- Belum Absen -->
         <div class="rounded-xl bg-white text-slate-900 p-3 sm:p-3.5 border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between min-h-[92px] sm:min-h-[102px]">
           <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-slate-50 text-slate-500 border border-slate-200">
+            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-600">
               Belum
             </span>
             <span class="material-symbols-outlined text-[16px] text-slate-400">
@@ -473,67 +467,25 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
       <!-- 2 Kolom Interaktif: Perbandingan Kehadiran per Jurusan & Feed 5 Tap Kartu Terbaru -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
         <!-- Kolom Kiri (7 Cols): Perbandingan Kehadiran per Jurusan & Guru -->
-        <div class="lg:col-span-7 p-4 sm:p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between space-y-3.5">
-          <div class="space-y-3.5">
+        <div class="lg:col-span-7 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
             <!-- Header Kartu -->
-            <div class="flex items-start sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-[18px]">
-                    bar_chart
-                  </span>
-                </span>
-                <div class="min-w-0">
-                  <h3 class="font-bold text-slate-900 text-xs sm:text-sm truncate">
-                    Kehadiran Jurusan & Guru
-                  </h3>
-                  <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">
-                    Rasio presensi aktif kompetensi keahlian & tenaga pendidik
-                  </p>
+            <div class="flex flex-wrap items-center justify-between pb-3 border-b border-slate-100 gap-2">
+              <div class="min-w-0">
+                <h3 class="font-bold text-slate-900 text-xs sm:text-sm truncate">
+                  Kehadiran Jurusan & Guru
+                </h3>
+                <div class="flex items-center gap-2 mt-0.5 text-[11px] text-slate-500 font-mono">
+                  <span>Rata-rata <strong id="jurusan-summary-pct" class="text-slate-900">0%</strong></span>
+                  <span id="jurusan-summary-ratio" class="text-slate-400">0/0 Civitas</span>
                 </div>
               </div>
-              <span class="text-[10px] font-mono font-medium text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded shrink-0">
-                Target 90%
+              <span
+                id="jurusan-summary-target-badge"
+                class="text-[11px] font-mono font-semibold text-slate-600 shrink-0"
+              >
+                Memuat...
               </span>
-            </div>
-
-            <!-- KPI Summary Strip (2 Mini Boxes) -->
-            <div class="grid grid-cols-2 gap-2.5">
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/60 flex flex-col justify-between">
-                <span class="text-[10px] font-medium text-slate-400 uppercase tracking-wide">
-                  Rata-rata Keseluruhan
-                </span>
-                <div class="flex items-baseline gap-2 mt-1">
-                  <span
-                    id="jurusan-summary-pct"
-                    class="font-mono text-lg sm:text-xl font-bold text-slate-900"
-                  >
-                    0%
-                  </span>
-                  <span
-                    id="jurusan-summary-ratio"
-                    class="font-mono text-[10px] text-slate-500 truncate"
-                  >
-                    0/0 Civitas
-                  </span>
-                </div>
-              </div>
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/60 flex flex-col justify-between">
-                <span class="text-[10px] font-medium text-slate-400 uppercase tracking-wide">
-                  Status Capaian
-                </span>
-                <div class="flex items-center justify-between mt-1">
-                  <span
-                    id="jurusan-summary-target-badge"
-                    class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-100 text-slate-600 border border-slate-200"
-                  >
-                    Memuat...
-                  </span>
-                  <span class="text-[10px] text-slate-400 hidden sm:inline">
-                    Standar BOSP
-                  </span>
-                </div>
-              </div>
             </div>
 
             <!-- 3 Mini Cards Jurusan & Guru -->
@@ -542,7 +494,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
               <div class="p-2.5 sm:p-3 rounded-lg bg-slate-50/70 hover:bg-slate-50 border border-slate-200/60 space-y-2 transition-colors">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
+                    <span class="text-[11px] font-mono font-bold text-blue-700 shrink-0">
                       AKL
                     </span>
                     <span class="text-xs font-semibold text-slate-800 truncate">
@@ -573,7 +525,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                 <div class="flex items-center justify-between text-[10px] pt-0.5">
                   <span
                     id="jurusan-akl-status"
-                    class="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80"
+                    class="text-[11px] font-mono font-semibold text-emerald-700"
                   >
                     Memenuhi Target
                   </span>
@@ -585,7 +537,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
               <div class="p-2.5 sm:p-3 rounded-lg bg-slate-50/70 hover:bg-slate-50 border border-slate-200/60 space-y-2 transition-colors">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-50 text-sky-700 border border-sky-200 shrink-0">
+                    <span class="text-[11px] font-mono font-bold text-sky-700 shrink-0">
                       RPL
                     </span>
                     <span class="text-xs font-semibold text-slate-800 truncate">
@@ -616,7 +568,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                 <div class="flex items-center justify-between text-[10px] pt-0.5">
                   <span
                     id="jurusan-rpl-status"
-                    class="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80"
+                    class="text-[11px] font-mono font-semibold text-emerald-700"
                   >
                     Memenuhi Target
                   </span>
@@ -628,7 +580,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
               <div class="p-2.5 sm:p-3 rounded-lg bg-slate-50/70 hover:bg-slate-50 border border-slate-200/60 space-y-2 transition-colors">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+                    <span class="text-[11px] font-mono font-bold text-amber-800 shrink-0">
                       GURU
                     </span>
                     <span class="text-xs font-semibold text-slate-800 truncate">
@@ -659,7 +611,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                 <div class="flex items-center justify-between text-[10px] pt-0.5">
                   <span
                     id="jurusan-guru-status"
-                    class="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80"
+                    class="text-[11px] font-mono font-semibold text-emerald-700"
                   >
                     Memenuhi Target
                   </span>
@@ -669,11 +621,11 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             </div>
           </div>
 
-          <div class="pt-2 border-t border-slate-100 flex flex-col xs:flex-row xs:items-center justify-between gap-1 text-[10px] sm:text-[11px] text-slate-400">
-            <span class="truncate">Standar Kurikulum Merdeka & BOSP</span>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span>Target 90%</span>
             <span
               id="jurusan-top-badge"
-              class="font-semibold text-slate-600 truncate"
+              class="font-semibold text-slate-700 truncate"
             >
               -
             </span>
@@ -681,49 +633,30 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         </div>
 
         <!-- Kolom Kanan (5 Cols): Feed 5 Tap Kartu RFID Terbaru -->
-        <div class="lg:col-span-5 p-4 sm:p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between space-y-3">
+        <div class="lg:col-span-5 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between space-y-3">
           <div>
-            <div class="flex items-start sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-[18px]">
-                    sensors
-                  </span>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 gap-2">
+              <h3 class="font-bold text-slate-900 text-xs sm:text-sm truncate">
+                Aktivitas Gerbang Terbaru
+              </h3>
+              <button
+                type="button"
+                onclick="document.querySelector('[data-target=\'sec-riwayat\']')?.click()"
+                class="font-semibold text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-0.5 text-[11px] cursor-pointer shrink-0 transition-colors ease-[cubic-bezier(0.32,0.72,0,1)]"
+              >
+                <span>Semua Log</span>
+                <span class="material-symbols-outlined text-xs">
+                  arrow_forward
                 </span>
-                <div class="min-w-0">
-                  <h3 class="font-bold text-slate-900 text-xs sm:text-sm truncate">
-                    Aktivitas Gerbang Terbaru
-                  </h3>
-                  <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">
-                    5 tap kartu RFID terakhir hari ini.
-                  </p>
-                </div>
-              </div>
-              <span class="relative flex h-2 w-2 shrink-0">
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
+              </button>
             </div>
 
             <!-- List Taps Dinamis -->
-            <div id="rekap-recent-taps" class="space-y-2 pt-2">
+            <div id="rekap-recent-taps" class="space-y-2 pt-3">
               <div class="py-6 text-center text-slate-400 text-xs font-medium">
                 Belum ada tap kartu RFID hari ini.
               </div>
             </div>
-          </div>
-
-          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span class="text-slate-400 text-[11px]">Gerbang IoT Aktif</span>
-            <button
-              type="button"
-              onclick="document.querySelector('[data-target=\'sec-riwayat\']')?.click()"
-              class="font-semibold text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-0.5 text-[11px] cursor-pointer"
-            >
-              <span>Semua Log</span>
-              <span class="material-symbols-outlined text-xs">
-                arrow_forward
-              </span>
-            </button>
           </div>
         </div>
       </div>
@@ -731,25 +664,13 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
       <!-- Native High-Performance: Tren Kehadiran Siswa -->
       <div
         id="trend-chart-card"
-        class="rounded-xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-xs space-y-4"
+        class="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-xs space-y-4"
       >
         <!-- Header Widget -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[18px]">
-                trending_up
-              </span>
-            </div>
-            <div>
-              <h3 class="font-semibold text-xs sm:text-sm text-slate-900 tracking-tight">
-                Tren Kehadiran Siswa
-              </h3>
-              <p class="text-[10px] sm:text-[11px] text-slate-400">
-                Fluktuasi kehadiran harian berbasis sensor RFID gerbang
-              </p>
-            </div>
-          </div>
+          <h3 class="font-bold text-xs sm:text-sm text-slate-900 tracking-tight">
+            Tren Kehadiran Siswa
+          </h3>
 
           <!-- Range Selector -->
           <div
@@ -759,7 +680,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             <button
               type="button"
               id="trend-btn-7d"
-              class="trend-range-btn px-2.5 py-1 rounded-md text-[11px] transition-colors cursor-pointer bg-white text-blue-700 shadow-xs font-semibold"
+              class="trend-range-btn px-2.5 py-1 rounded-md text-[11px] transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer bg-white text-blue-700 shadow-xs font-semibold"
               data-range="7d"
             >
               7 Hari
@@ -767,7 +688,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             <button
               type="button"
               id="trend-btn-30d"
-              class="trend-range-btn px-2.5 py-1 rounded-md text-[11px] transition-colors cursor-pointer text-slate-600 hover:text-slate-900 font-medium"
+              class="trend-range-btn px-2.5 py-1 rounded-md text-[11px] transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer text-slate-600 hover:text-slate-900 font-medium"
               data-range="30d"
             >
               Bulan Ini
@@ -775,97 +696,34 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
           </div>
         </div>
 
-        <!-- Summary Stats Row (4 Metric Cards) -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div class="p-2.5 rounded-lg bg-slate-50/80 border border-slate-200/60">
-            <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wide">
-              Rata-rata
-            </span>
-            <p
-              id="trend-metric-avg"
-              class="font-mono text-lg font-bold text-slate-900 mt-0.5"
-            >
-              0%
-            </p>
-            <span class="text-[10px] text-emerald-600 font-medium">
-              Optimal ≥90%
-            </span>
+        <!-- Ringkasan Tren 1 Baris -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 py-1 text-xs">
+          <div>
+            <span class="text-[11px] text-slate-500">Rata-rata</span>
+            <p id="trend-metric-avg" class="font-mono text-base font-bold text-slate-900">0%</p>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-50/80 border border-slate-200/60">
-            <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wide">
-              Terpilih
-            </span>
-            <p
-              id="trend-metric-selected-pct"
-              class="font-mono text-lg font-bold text-slate-900 mt-0.5"
-            >
-              0%
-            </p>
-            <span
-              id="trend-metric-selected-date"
-              class="text-[10px] text-slate-500 font-mono"
-            >
-              -
-            </span>
+          <div>
+            <span class="text-[11px] text-slate-500">Terpilih (<span id="trend-metric-selected-date" class="font-mono">-</span>)</span>
+            <p id="trend-metric-selected-pct" class="font-mono text-base font-bold text-slate-900">0%</p>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-50/80 border border-slate-200/60">
-            <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wide">
-              Hadir Tepat
-            </span>
-            <p
-              id="trend-metric-hadir"
-              class="font-mono text-lg font-bold text-emerald-700 mt-0.5"
-            >
-              0 Siswa
-            </p>
-            <span
-              id="trend-metric-hadir-total"
-              class="text-[10px] text-slate-400"
-            >
-              Dari total 0
-            </span>
+          <div>
+            <span class="text-[11px] text-slate-500">Hadir (<span id="trend-metric-hadir-total" class="font-mono">Dari total 0</span>)</span>
+            <p id="trend-metric-hadir" class="font-mono text-base font-bold text-emerald-700">0 Siswa</p>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-50/80 border border-slate-200/60">
-            <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wide">
-              Terlambat / Alpa
-            </span>
-            <p
-              id="trend-metric-issues"
-              class="font-mono text-lg font-bold text-amber-700 mt-0.5"
-            >
-              0 Kasus
-            </p>
-            <span
-              id="trend-metric-issues-detail"
-              class="text-[10px] text-slate-400"
-            >
-              0 tunda, 0 alpa
-            </span>
+          <div>
+            <span class="text-[11px] text-slate-500">Terlambat / Alpa (<span id="trend-metric-issues-detail" class="font-mono">0 tunda, 0 alpa</span>)</span>
+            <p id="trend-metric-issues" class="font-mono text-base font-bold text-amber-700">0 Kasus</p>
           </div>
         </div>
 
         <!-- Interactive Bar Chart Visualization -->
-        <div class="pt-2">
+        <div class="pt-1">
           <div
             id="trend-bars-container"
             class="flex items-end justify-between gap-2 sm:gap-4 h-40 px-2 border-b border-slate-100"
           >
             <!-- Dynamic Bars -->
           </div>
-        </div>
-
-        <!-- Footer Info -->
-        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-          <span class="flex items-center gap-1.5">
-            <span class="w-2 h-0.5 border-t border-dashed border-slate-400 inline-block"></span>
-            <span>
-              Garis putus-putus menunjukkan ambang target kehadiran 90%
-            </span>
-          </span>
-          <span class="font-mono text-[10px] text-slate-500 flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            Live Cloud Synced
-          </span>
         </div>
       </div>
     </section>
@@ -882,25 +740,12 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         <!-- KOLOM KIRI (7 Kolom): Berita Acara & Dokumen Siap Diterbitkan -->
         <div class="lg:col-span-7 space-y-4">
           <!-- Card Generator Dokumen Berjenjang -->
-          <div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-4">
+          <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-5">
             <!-- Header Form -->
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-lg">tune</span>
-                </div>
-                <div class="min-w-0">
-                  <h2 class="text-xs sm:text-sm font-semibold text-slate-900 truncate">
-                    Ekspor Dokumen & PDF
-                  </h2>
-                  <p class="text-[11px] text-slate-500 truncate">
-                    Penyusunan berita acara presensi resmi kedinasan.
-                  </p>
-                </div>
-              </div>
-              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider uppercase border border-slate-200 text-slate-600 bg-slate-50 shrink-0">
-                Laporan
-              </span>
+            <div class="pb-3 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-slate-900">
+                Ekspor Dokumen & PDF
+              </h2>
             </div>
 
             <!-- STEP 1: PILIH JURUSAN / KATEGORI -->
@@ -914,7 +759,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                 </label>
                 <span
                   id="gen-jurusan-badge"
-                  class="text-[10px] font-mono font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-2 py-0.5 rounded"
+                  class="text-[11px] font-mono font-bold text-blue-700"
                 >
                   Semua Jurusan
                 </span>
@@ -992,6 +837,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                   <option value="X AKL">X AKL</option>
                   <option value="XI AKL">XI AKL</option>
                   <option value="XII AKL">XII AKL</option>
+                  <option value="__unassigned__">Belum Pilih Kelas</option>
                   <option value="guru">Dewan Guru & Staf</option>
                 </select>
 
@@ -1038,7 +884,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                 </label>
                 <span
                   id="gen-period-badge"
-                  class="text-[10px] font-mono font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-2 py-0.5 rounded"
+                  class="text-[11px] font-mono font-bold text-blue-700"
                 >
                   Hari Ini
                 </span>
@@ -1075,34 +921,13 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
               </div>
             </div>
 
-            <!-- OPSI POIN KEDISIPLINAN BK (TERINTEGRASI) -->
-            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
-              <span class="material-symbols-outlined text-slate-500 text-base mt-0.5 shrink-0">
-                verified_user
-              </span>
-              <div class="flex-1 text-xs min-w-0">
-                <div class="flex items-center justify-between gap-1 flex-wrap">
-                  <span class="font-semibold text-slate-800 text-xs">
-                    Rekap Poin Disiplin Terintegrasi
-                  </span>
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider uppercase border border-amber-200 text-amber-700 bg-amber-50 shrink-0">
-                    Aktif
-                  </span>
-                </div>
-                <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                  Mencantumkan otomatis sisa poin kedisiplinan dan status
-                  kepatuhan BK pada dokumen cetak.
-                </p>
-              </div>
-            </div>
-
             <!-- ACTION BUTTONS: DOWNLOAD PDF + PRINT PREVIEW + SALIN WA -->
-            <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+            <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
               <div class="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   id="btn-gen-download-pdf"
-                  class="flex-1 sm:flex-none justify-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+                  class="flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
                 >
                   <span class="material-symbols-outlined text-base">
                     download
@@ -1112,7 +937,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                 <button
                   type="button"
                   id="btn-gen-preview"
-                  class="flex-1 sm:flex-none justify-center px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-200/80 flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                  class="flex-1 sm:flex-none justify-center px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-200/80 flex items-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
                 >
                   <span class="material-symbols-outlined text-base text-slate-500">
                     visibility
@@ -1124,7 +949,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
               <button
                 type="button"
                 id="btn-gen-copy-wa"
-                class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100/70 text-emerald-700 border border-emerald-200 font-semibold text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                class="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100/70 text-emerald-700 border border-emerald-200 font-semibold text-xs flex items-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
               >
                 <span class="material-symbols-outlined text-base text-emerald-600">
                   chat
@@ -1135,66 +960,23 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
           </div>
         </div>
 
-        <!-- KOLOM KANAN (5 Kolom): Panel Pengesahan & Standar Validasi Dokumen -->
+        <!-- KOLOM KANAN (5 Kolom): Pejabat Pengesah -->
         <div class="lg:col-span-5 space-y-4">
-          <!-- Panel Pengesahan Digital & Legalitas -->
-          <div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-3.5">
+          <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-base">
-                    verified
-                  </span>
-                </span>
-                <div class="min-w-0">
-                  <h3 class="text-xs sm:text-sm font-semibold text-slate-900 truncate">
-                    Pengesahan Digital
-                  </h3>
-                  <p class="text-[11px] text-slate-500 truncate">
-                    Keabsahan dokumen dinas
-                  </p>
-                </div>
-              </div>
-              <span class="text-[10px] font-mono font-bold tracking-wider uppercase border border-emerald-200 text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded shrink-0">
-                Otentik
-              </span>
+              <h3 class="text-sm font-bold text-slate-900">
+                Pejabat Pengesah
+              </h3>
+              <a
+                href="/siswa-guru"
+                class="text-xs font-semibold text-blue-600 hover:underline"
+              >
+                Kelola Pendidik
+              </a>
             </div>
 
-            <!-- Preview Stempel Digital -->
-            <div class="p-3 rounded-lg bg-slate-50/70 border border-slate-200/80 flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full border-2 border-dashed border-blue-600 flex items-center justify-center bg-white shadow-2xs shrink-0">
-                <span class="material-symbols-outlined text-blue-600 text-lg">
-                  approval
-                </span>
-              </div>
-              <div class="min-w-0">
-                <p class="text-[11px] font-mono font-semibold text-slate-900 uppercase truncate">
-                  Cap Resmi Digital
-                </p>
-                <p class="text-[11px] text-slate-600 truncate">
-                  SMK Ma'arif Padang Ratu
-                </p>
-                <p class="text-[10px] text-slate-400 font-mono mt-0.5 truncate">
-                  NSS: 322120205001 • NPSN: 10802050
-                </p>
-              </div>
-            </div>
-
-            <!-- Pejabat Penandatangan Sah (Dinamis dari Database) -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <p class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
-                  Pejabat Pengesah
-                </p>
-                <a
-                  href="/siswa-guru"
-                  class="text-[11px] font-semibold text-blue-600 hover:underline"
-                >
-                  Kelola Pendidik →
-                </a>
-              </div>
-
-              <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50/60 border border-slate-200/70 gap-2">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 gap-2">
                 <div class="min-w-0">
                   <p
                     id="screen-kepsek-name"
@@ -1204,17 +986,17 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                   </p>
                   <p
                     id="screen-kepsek-nip"
-                    class="text-[10px] text-slate-500 font-mono truncate"
+                    class="text-[11px] text-slate-500 font-mono truncate"
                   >
                     Memuat pengesah...
                   </p>
                 </div>
-                <span class="text-[9px] font-mono font-bold tracking-wider uppercase border border-slate-200 text-slate-600 bg-white px-2 py-0.5 rounded shrink-0">
+                <span class="text-[11px] font-mono font-semibold text-slate-500 shrink-0">
                   Pengesah
                 </span>
               </div>
 
-              <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50/60 border border-slate-200/70 gap-2">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 gap-2">
                 <div class="min-w-0">
                   <p
                     id="screen-waka-name"
@@ -1224,69 +1006,16 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                   </p>
                   <p
                     id="screen-waka-nip"
-                    class="text-[10px] text-slate-500 font-mono truncate"
+                    class="text-[11px] text-slate-500 font-mono truncate"
                   >
                     Memuat pemeriksa...
                   </p>
                 </div>
-                <span class="text-[9px] font-mono font-bold tracking-wider uppercase border border-slate-200 text-slate-600 bg-white px-2 py-0.5 rounded shrink-0">
+                <span class="text-[11px] font-mono font-semibold text-slate-500 shrink-0">
                   Pemeriksa
                 </span>
               </div>
             </div>
-          </div>
-
-          <!-- Panduan Cetak PDF (Minimalis 3 Langkah) -->
-          <div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-3">
-            <h3 class="text-xs font-semibold text-slate-900 flex items-center gap-2">
-              <span class="material-symbols-outlined text-blue-600 text-base">
-                info
-              </span>
-              <span>Panduan Unduh & Cetak A4</span>
-            </h3>
-
-            <div class="space-y-2 text-xs text-slate-600">
-              <div class="flex items-start gap-2.5">
-                <span class="w-4 h-4 rounded bg-slate-100 text-slate-600 border border-slate-200 font-mono font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                  1
-                </span>
-                <span>
-                  Tentukan Jurusan dan Kelas pada panel filter di sebelah kiri.
-                </span>
-              </div>
-              <div class="flex items-start gap-2.5">
-                <span class="w-4 h-4 rounded bg-slate-100 text-slate-600 border border-slate-200 font-mono font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                  2
-                </span>
-                <span>
-                  Pilih rentang waktu presensi (Hari ini, 1 Minggu, 1 Bulan,
-                  atau 1 Tahun).
-                </span>
-              </div>
-              <div class="flex items-start gap-2.5">
-                <span class="w-4 h-4 rounded bg-slate-100 text-slate-600 border border-slate-200 font-mono font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                  3
-                </span>
-                <span>
-                  Klik{" "}
-                  <strong class="text-slate-900 font-medium">
-                    Download PDF
-                  </strong>{" "}
-                  untuk mengunduh berkas sah berstempel dinas.
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Database Cloud Turso LibSQL Footnote -->
-          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-2.5">
-            <span class="material-symbols-outlined text-slate-400 text-base shrink-0">
-              cloud_done
-            </span>
-            <p class="text-[11px] text-slate-500 leading-tight">
-              Data terverifikasi langsung dari cloud database, menjamin keaslian
-              dan legalitas dokumen resmi.
-            </p>
           </div>
         </div>
       </div>
@@ -1296,77 +1025,22 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
          SECTION 3: RIWAYAT & ARSIP LOG (MINIMALIS & BERISI)
          ======================================================== -->
     <section id="sec-riwayat" class="rekap-section space-y-4 hidden">
-      <!-- 3 Kartu Ringkasan Indikator Log -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div class="p-4 rounded-xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-between">
-          <div>
-            <p class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
-              Total Catatan
-            </p>
-            <p
-              id="log-stat-count"
-              class="text-xl font-bold text-slate-900 mt-0.5"
-            >
-              0 Data
-            </p>
-            <p class="text-[11px] text-slate-500 mt-0.5">Sesuai filter aktif</p>
-          </div>
-          <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-lg">dataset</span>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-between">
-          <div>
-            <p class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
-              Hadir Terverifikasi
-            </p>
-            <p
-              id="log-stat-hadir"
-              class="text-xl font-bold text-slate-900 mt-0.5"
-            >
-              0 Siswa
-            </p>
-            <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">
-              Sensor Gerbang RFID
-            </p>
-          </div>
-          <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-lg">check_circle</span>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-between">
-          <div>
-            <p class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
-              Status Arsip
-            </p>
-            <p class="text-xl font-bold text-slate-900 mt-0.5">Live Cloud</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">Turso LibSQL</p>
-          </div>
-          <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-200/60 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-lg">cloud_done</span>
-          </div>
-        </div>
-      </div>
-
       <!-- Tabel Container Utama -->
-      <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden">
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
         <!-- Filter & Action Toolbar Terpadu -->
-        <div class="p-4 border-b border-slate-200/80 bg-slate-50/60 space-y-3">
+        <div class="p-4 sm:p-5 border-b border-slate-200/80 bg-slate-50/60 space-y-3">
           <!-- Row 1: Judul, Status & Unduh CSV -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
               <h2
                 id="rekap-table-title"
-                class="text-xs sm:text-sm font-semibold text-slate-900"
+                class="text-sm font-bold text-slate-900"
               >
                 Riwayat Presensi
               </h2>
               <span
                 id="rekap-log-count"
-                class="text-[10px] font-mono font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-2 py-0.5 rounded"
+                class="text-xs font-mono font-bold text-blue-700"
               >
                 0 Data
               </span>
@@ -1410,6 +1084,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                   <option value="X AKL">X AKL</option>
                   <option value="XI AKL">XI AKL</option>
                   <option value="XII AKL">XII AKL</option>
+                  <option value="__unassigned__">Belum Pilih Kelas</option>
                   <option value="guru">Dewan Guru & Staf</option>
                 </select>
 
@@ -1523,12 +1198,9 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         </div>
 
         <!-- Table Footer Info -->
-        <div class="p-3 bg-slate-50/80 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-500">
+        <div class="px-4 py-3 bg-slate-50/80 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-500">
           <span id="rekap-log-footer-text">Menampilkan 0 data presensi</span>
-          <span class="flex items-center gap-1 font-medium text-slate-600">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            Turso Cloud Synced
-          </span>
+          <span class="font-medium text-slate-600">Tersinkronisasi</span>
         </div>
       </div>
     </section>
@@ -1537,54 +1209,26 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
          SECTION 4: OTOMATISASI & KONTROL (MINIMALIS & BERISI)
          ======================================================== -->
     <section id="sec-otomatisasi" class="rekap-section space-y-4 hidden">
-      <div class="flex items-center justify-between px-0.5">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-          <h2 class="text-xs font-semibold text-slate-800 uppercase tracking-wider">
-            Kontrol Tugas Sistem
-          </h2>
-        </div>
-        <span class="text-[10px] font-mono font-bold text-slate-600 bg-slate-100 border border-slate-200/80 px-2 py-0.5 rounded">
-          3 Tugas Utama
-        </span>
-      </div>
-
-      <!-- Grid 2 Baris: Baris 1 (2 Kartu Tugas Harian) & Baris 2 (Kartu Otorisasi Reset) -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Card 1: Evaluasi & Tindak Lanjut Bolos -->
-        <div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between">
           <div>
-            <div class="flex items-start gap-3">
-              <div class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 border border-rose-200/60 flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-lg">gavel</span>
-              </div>
-              <div class="min-w-0">
-                <h3 class="text-xs sm:text-sm font-semibold text-slate-900 truncate">
-                  Tindak Lanjut Siswa Bolos
-                </h3>
-                <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                  Pilih siswa yang teridentifikasi bolos jam KBM untuk langsung
-                  dikenai sanksi pemotongan{" "}
-                  <strong class="text-rose-600 font-semibold">
-                    Potongan Poin
-                  </strong>
-                  .
-                </p>
-              </div>
-            </div>
+            <h3 class="text-sm font-bold text-slate-900">
+              Tindak Lanjut Siswa Bolos
+            </h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              Pilih siswa yang terdeteksi bolos untuk penyesuaian poin disiplin.
+            </p>
           </div>
 
           <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-sm text-slate-400">
-                schedule
-              </span>
-              Jadwal: Jam Siang Berakhir
+            <span class="text-[11px] text-slate-500 font-medium">
+              Jadwal: Jam pulang berakhir
             </span>
             <button
               id="btn-eval-bolos"
               type="button"
-              class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+              class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
             >
               <span class="material-symbols-outlined text-sm">gavel</span>
               <span>Tindak Lanjuti</span>
@@ -1593,36 +1237,24 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         </div>
 
         <!-- Card 2: Arsip & Reset Harian -->
-        <div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between">
           <div>
-            <div class="flex items-start gap-3">
-              <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-lg">archive</span>
-              </div>
-              <div class="min-w-0">
-                <h3 class="text-xs sm:text-sm font-semibold text-slate-900 truncate">
-                  Arsip & Reset Harian
-                </h3>
-                <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                  Menyimpan catatan presensi hari ini ke tabel arsip histori
-                  permanen dan membersihkan status mesin agar siap digunakan
-                  esok hari.
-                </p>
-              </div>
-            </div>
+            <h3 class="text-sm font-bold text-slate-900">
+              Arsip & Reset Harian
+            </h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              Simpan log hari ini ke arsip permanen dan siapkan status untuk besok.
+            </p>
           </div>
 
           <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-sm text-slate-400">
-                history
-              </span>
-              Jadwal Otomatis: 23:00 WIB
+            <span class="text-[11px] text-slate-500 font-medium">
+              Otomatis: 23:00 WIB
             </span>
             <button
               id="btn-trigger-archive"
               type="button"
-              class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
             >
               <span class="material-symbols-outlined text-sm">archive</span>
               <span>Jalankan Sekarang</span>
@@ -1656,8 +1288,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                   </p>
                 </div>
               </div>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+              <span class="text-[11px] font-bold text-rose-700 shrink-0">
                 Terkunci
               </span>
             </div>
@@ -1719,7 +1350,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                     </p>
                   </div>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                <span class="text-[11px] font-semibold text-emerald-700 shrink-0">
                   Aktif
                 </span>
               </div>
@@ -1864,12 +1495,12 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
               </div>
               <span
                 id="reset-points-auth-note"
-                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-50 text-slate-600 border border-slate-200 shrink-0 self-start sm:self-auto"
+                class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 shrink-0 self-start sm:self-auto"
               >
                 <span class="material-symbols-outlined text-xs text-amber-600">
                   verified_user
                 </span>
-                Kepsek & Waka
+                Admin, Kepsek & Waka
               </span>
             </div>
 
@@ -1925,7 +1556,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
   <!-- Modal Pratinjau Dokumen Cetak A4 Di Layar -->
   <div
     id="modal-print-preview"
-    class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
+    class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
   >
     <div class="bg-slate-100 rounded-2xl sm:rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <!-- Modal Header -->
@@ -1978,7 +1609,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
   <!-- Modal Dialog: Tindak Lanjut Siswa Bolos -->
   <div
     id="modal-tindak-bolos"
-    class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto"
+    class="fixed inset-0 z-50 bg-slate-900/75 hidden items-center justify-center p-4 overflow-y-auto"
   >
     <div class="bg-white rounded-xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200/90 space-y-4 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-8">
       <!-- Header -->
@@ -2220,9 +1851,12 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
 
           <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200/80 space-y-2.5">
             <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-lg bg-white border border-rose-200 text-rose-700 flex items-center justify-center font-bold text-sm shadow-2xs">
-                <span id="bolos-conf-initial">A</span>
-              </div>
+              <img
+                id="bolos-conf-avatar"
+                src="/assets/avatar_male.jpg"
+                alt="Foto Siswa"
+                class="w-10 h-10 rounded-lg object-cover border border-rose-200 shadow-2xs shrink-0 bg-white"
+              />
               <div class="min-w-0">
                 <h4
                   id="bolos-conf-name"
@@ -2356,12 +1990,20 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
     import { REKAP_REPORT_TEMPLATE } from "../config/rekapReportTemplate";
     import { generateRekapPdfFile } from "../utils/rekapPdfGenerator";
     import { evaluateStudentSP, formatPointsWithSP } from "../utils/attendanceLogic";
+    import { renderRectStamp } from "../utils/statusStamp";
+    import { findCivitasByRef, renderDefaultAvatarHtml, resolveDefaultAvatar } from "../utils/studentProfile";
 
     let cachedLogs: any[] = [];
+    let cachedTodayLogs: any[] = [];
+    let hasFetchedTodayLogs = false;
     let cachedStudents: any[] = [];
     let cachedPermits: any[] = [];
     let cachedDeductions: any[] = [];
     let cachedSettings: any = null;
+    let activeRekapUpdate: Promise<void> | null = null;
+    let pendingRekapRefresh = false;
+    let loadedArchiveFilter: string | null = null;
+    let archiveFetchSeq = 0;
     let currentFilter: "today" | "week" | "month" | "all" = "today";
     let selectedClass: string = "all";
     let searchQuery: string = "";
@@ -2390,7 +2032,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
 
           if (isTarget) {
             b.className =
-              "rekap-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors text-left cursor-pointer bg-slate-100 text-slate-900 border border-slate-200/80 shadow-2xs";
+              "rekap-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs";
             const icon = b.querySelector(
               ".material-symbols-outlined:first-child",
             );
@@ -2399,14 +2041,14 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                 "material-symbols-outlined text-[17px] text-blue-600";
             if (chev)
               chev.className =
-                "material-symbols-outlined text-xs text-slate-600";
+                "material-symbols-outlined text-xs text-blue-600";
 
             if (titleEl && b.dataset.title)
               titleEl.textContent = b.dataset.title;
             if (descEl && b.dataset.desc) descEl.textContent = b.dataset.desc;
           } else {
             b.className =
-              "rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50";
+              "rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent";
             const icon = b.querySelector(
               ".material-symbols-outlined:first-child",
             );
@@ -2454,11 +2096,17 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         sections.forEach((sec) => {
           if (sec.id === targetId) {
             sec.classList.remove("hidden");
-            if (
-              targetId === "sec-statistik" ||
-              targetId === "sec-otomatisasi"
-            ) {
-              calculateTrendData();
+            if (targetId === "sec-statistik") {
+              if (
+                trend7dData.length === 0 ||
+                Date.now() - lastTrendFetchedAt > 30000
+              ) {
+                calculateTrendData(
+                  hasFetchedTodayLogs ? cachedTodayLogs : undefined,
+                );
+              } else {
+                renderTrendChartUI();
+              }
             }
           } else {
             sec.classList.add("hidden");
@@ -2587,6 +2235,67 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
       );
     }
 
+    function escapeHtml(val: unknown): string {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function csvCell(val: unknown): string {
+      let s = String(val ?? "");
+      if (s !== "-" && /^[=+\-@\t\r]/.test(s)) {
+        s = "'" + s;
+      }
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function getPermitStatusLabel(p: any): string {
+      if (p?.category === "sakit") return "Sakit";
+      if (p?.category === "dispensasi") return "Dispensasi";
+      return "Izin";
+    }
+
+    function getPermitTimeWib(p: any): string {
+      if (!p?.approvedAt) return "07:00";
+      try {
+        const d = new Date(p.approvedAt);
+        if (Number.isNaN(d.getTime())) return "07:00";
+        return d.toLocaleTimeString("en-GB", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      } catch {
+        return "07:00";
+      }
+    }
+
+    async function parseMutationJson(
+      res: Response,
+      fallbackError: string,
+    ): Promise<any> {
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || result?.status === "error") {
+        throw new Error(
+          result?.message || `HTTP ${res.status} ${fallbackError}`,
+        );
+      }
+      return result;
+    }
+
+    function formatWibLongDate(date = new Date()): string {
+      return date.toLocaleDateString("id-ID", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "Asia/Jakarta",
+      });
+    }
+
     function formatHolidayRowText(dateStr: string): string {
       const customLabel =
         typeof (window as any).getSchoolHolidayLabel === "function"
@@ -2609,7 +2318,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
     }
 
     function getFilteredLogs(): any[] {
-      let logs = cachedLogs;
+      let logs = [...cachedLogs];
       if (selectedClass !== "all") {
         if (selectedClass === "guru") {
           logs = logs.filter(
@@ -2649,7 +2358,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
       return logs;
     }
 
-    // 0ms Cache First: Render rekapitulasi instan dari cache lokal
+    // 0ms Cache First: Render rekapitulasi instan dari cache lokal tanpa fetch ulang tren
     function loadCachedRekap() {
       try {
         const raw = localStorage.getItem("rekap_cache");
@@ -2659,56 +2368,95 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             cachedStudents = data.students;
             cachedPermits = data.permits || [];
             cachedDeductions = data.deductions || [];
-            renderRekapFromData(data.todayLogs || []);
+            cachedTodayLogs = Array.isArray(data.todayLogs)
+              ? data.todayLogs
+              : [];
+            renderRekapFromData(cachedTodayLogs, {
+              skipTrend: true,
+              reuseArchiveLogs: true,
+            });
           }
         }
       } catch (e) {}
     }
 
-    async function updateRekapStats() {
-      try {
-        const ts = Date.now();
-        const [sRes, pRes, ptRes, lRes, setRes] = await Promise.all([
-          fetch("/api/students?t=" + ts),
-          fetch("/api/permissions?t=" + ts),
-          fetch("/api/points?t=" + ts),
-          fetch("/api/attendance?t=" + ts),
-          fetch("/api/settings?t=" + ts),
-        ]);
-        const sData = sRes.ok ? await sRes.json().catch(() => null) : null;
-        const pData = pRes.ok ? await pRes.json().catch(() => null) : null;
-        const ptData = ptRes.ok ? await ptRes.json().catch(() => null) : null;
-        const lData = lRes.ok ? await lRes.json().catch(() => null) : null;
-        if (setRes.ok) {
-          cachedSettings = await setRes.json().catch(() => cachedSettings);
-        }
-
-        if (Array.isArray(sData)) cachedStudents = sData;
-        if (Array.isArray(pData)) cachedPermits = pData;
-        if (Array.isArray(ptData)) cachedDeductions = ptData;
-        const todayLogs = Array.isArray(lData) ? lData : [];
-
-        if (Array.isArray(sData) && Array.isArray(lData)) {
-          try {
-            localStorage.setItem(
-              "rekap_cache",
-              JSON.stringify({
-                students: cachedStudents,
-                permits: cachedPermits,
-                deductions: cachedDeductions,
-                todayLogs,
-              }),
-            );
-          } catch (e) {}
-        }
-
-        await renderRekapFromData(todayLogs);
-      } catch (e) {
-        console.error(e);
+    function refreshFilteredView(refetchArchive = false) {
+      if (hasFetchedTodayLogs || cachedStudents.length > 0) {
+        return renderRekapFromData(cachedTodayLogs, {
+          skipTrend: true,
+          reuseArchiveLogs: !refetchArchive,
+        });
       }
+      return updateRekapStats();
     }
 
-    async function renderRekapFromData(todayLogs: any[]) {
+    async function updateRekapStats() {
+      if (activeRekapUpdate) {
+        pendingRekapRefresh = true;
+        return activeRekapUpdate;
+      }
+
+      activeRekapUpdate = (async () => {
+        do {
+          pendingRekapRefresh = false;
+          try {
+            const ts = Date.now();
+            const [sRes, pRes, ptRes, lRes, setRes] = await Promise.all([
+              fetch("/api/students?t=" + ts),
+              fetch("/api/permissions?t=" + ts),
+              fetch("/api/points?t=" + ts),
+              fetch("/api/attendance?t=" + ts),
+              fetch("/api/settings?t=" + ts),
+            ]);
+            const sData = sRes.ok ? await sRes.json().catch(() => null) : null;
+            const pData = pRes.ok ? await pRes.json().catch(() => null) : null;
+            const ptData = ptRes.ok
+              ? await ptRes.json().catch(() => null)
+              : null;
+            const lData = lRes.ok ? await lRes.json().catch(() => null) : null;
+            if (setRes.ok) {
+              cachedSettings = await setRes.json().catch(() => cachedSettings);
+            }
+
+            if (Array.isArray(sData)) cachedStudents = sData;
+            if (Array.isArray(pData)) cachedPermits = pData;
+            if (Array.isArray(ptData)) cachedDeductions = ptData;
+            if (Array.isArray(lData)) {
+              cachedTodayLogs = lData;
+              hasFetchedTodayLogs = true;
+            }
+            const todayLogs = Array.isArray(lData) ? lData : cachedTodayLogs;
+
+            if (Array.isArray(sData) && Array.isArray(lData)) {
+              try {
+                localStorage.setItem(
+                  "rekap_cache",
+                  JSON.stringify({
+                    students: cachedStudents,
+                    permits: cachedPermits,
+                    deductions: cachedDeductions,
+                    todayLogs,
+                  }),
+                );
+              } catch (e) {}
+            }
+
+            await renderRekapFromData(todayLogs);
+          } catch (e) {
+            console.error(e);
+          }
+        } while (pendingRekapRefresh);
+      })().finally(() => {
+        activeRekapUpdate = null;
+      });
+
+      return activeRekapUpdate;
+    }
+
+    async function renderRekapFromData(
+      todayLogs: any[],
+      opts: { skipTrend?: boolean; reuseArchiveLogs?: boolean } = {},
+    ) {
       try {
         // Bangun kamus student berdasarkan RFID dan Nama untuk lookup cepat & filter NISN
         studentByRfid = {};
@@ -2718,15 +2466,27 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
           if (s.name) studentByName[s.name.trim().toLowerCase()] = s;
         });
 
+        if (!opts.skipTrend) {
+          calculateTrendData(todayLogs);
+        }
+        renderPointManagementLists();
+
         // Fetch logs according to active filter for Riwayat & Dokumen
         if (currentFilter === "today") {
-          cachedLogs = todayLogs;
-        } else {
+          cachedLogs = [...todayLogs];
+        } else if (
+          !opts.reuseArchiveLogs ||
+          loadedArchiveFilter !== currentFilter
+        ) {
+          const reqFilter = currentFilter;
+          const seq = ++archiveFetchSeq;
           const aRes = await fetch(
-            `/api/attendance/archive?filter=${currentFilter}&t=${Date.now()}`,
+            `/api/attendance/archive?filter=${reqFilter}&t=${Date.now()}`,
           );
           const aData = aRes.ok ? await aRes.json().catch(() => null) : null;
+          if (seq !== archiveFetchSeq || currentFilter !== reqFilter) return;
           cachedLogs = Array.isArray(aData) ? aData : [];
+          loadedArchiveFilter = reqFilter;
         }
 
         const displayLogs = getFilteredLogs();
@@ -2807,7 +2567,13 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         let siswaBolos = 0;
         let siswaAlpa = 0;
         let siswaBelum = 0;
-        let siswaIzin = approvedPermits.length;
+        const activeSiswaIds = new Set(siswaList.map((s: any) => s.id));
+        const activePermitIds = new Set(
+          approvedPermits
+            .filter((p: any) => activeSiswaIds.has(p.studentId))
+            .map((p: any) => p.studentId),
+        );
+        let siswaIzin = isHol ? 0 : activePermitIds.size;
 
         if (isHol) {
           siswaBelum = siswaList.length;
@@ -2865,7 +2631,6 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         const izin = siswaIzin;
         const alpa = siswaAlpa;
         const belum = siswaBelum;
-        const pulang = todayLogs.filter((l: any) => l.type === "pulang").length;
 
         const el = (id: string) => document.getElementById(id);
         const set = (id: string, v: string) => {
@@ -2885,17 +2650,27 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         );
         set("rekap-stat-total-badge", `${todayLogs.length} Data Tercatat`);
 
-        // Bind Metrik di Menu 3 (Riwayat Log) - kecualikan baris penanda Libur dari hitungan jumlah siswa
+        // Bind Metrik di Menu 3 (Riwayat Log) - kecualikan baris penanda Libur dari hitungan
         const realDisplayLogs = displayLogs.filter((l: any) => !isHolidayRow(l));
-        const filteredHadirCount = realDisplayLogs.filter(
-          (l: any) =>
-            (l.status === "Hadir" || l.status === "Terlambat") &&
-            l.status !== "Alpa" &&
-            l.status !== "Bolos",
-        ).length;
+        const targetHadirRole = selectedClass === "guru" ? "guru" : "siswa";
+        const uniqueFilteredHadir = new Set(
+          realDisplayLogs
+            .filter(
+              (l: any) =>
+                (l.role || "siswa") === targetHadirRole &&
+                (l.status === "Hadir" || l.status === "Terlambat"),
+            )
+            .map((l: any) =>
+              (l.rfidUid || l.name || "").trim().toUpperCase(),
+            )
+            .filter(Boolean),
+        );
         set("rekap-log-count", `${realDisplayLogs.length} Data`);
         set("log-stat-count", `${realDisplayLogs.length} Data`);
-        set("log-stat-hadir", `${filteredHadirCount} Siswa`);
+        set(
+          "log-stat-hadir",
+          `${uniqueFilteredHadir.size} ${selectedClass === "guru" ? "Guru" : "Siswa"}`,
+        );
         set(
           "rekap-log-footer-text",
           `Menampilkan ${realDisplayLogs.length} data presensi (${filterTitles[currentFilter] || currentFilter})`,
@@ -2912,13 +2687,18 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             )
             .map((l: any) => (l.rfidUid || "").trim().toUpperCase()),
         );
+        const matchesStudentDept = (s: any, dept: "akl" | "rpl") => {
+          const cat = (s.category || "").toLowerCase();
+          const cls = (s.className || "").toUpperCase();
+          return cat === dept || cls.includes(dept.toUpperCase());
+        };
         const aklTotal = cachedStudents.filter(
           (s: any) =>
             s.role !== "guru" &&
-            s.className &&
-            s.className.includes("AKL") &&
-            !s.className.toLowerCase().includes("alumni") &&
-            !s.className.toLowerCase().includes("lulus"),
+            s.role !== "admin" &&
+            matchesStudentDept(s, "akl") &&
+            !s.className?.toLowerCase().includes("alumni") &&
+            !s.className?.toLowerCase().includes("lulus"),
         );
         const aklHadir = aklTotal.filter((s: any) =>
           absenUids.has((s.rfidUid || "").trim().toUpperCase()),
@@ -2934,10 +2714,10 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         const rplTotal = cachedStudents.filter(
           (s: any) =>
             s.role !== "guru" &&
-            s.className &&
-            s.className.includes("RPL") &&
-            !s.className.toLowerCase().includes("alumni") &&
-            !s.className.toLowerCase().includes("lulus"),
+            s.role !== "admin" &&
+            matchesStudentDept(s, "rpl") &&
+            !s.className?.toLowerCase().includes("alumni") &&
+            !s.className?.toLowerCase().includes("lulus"),
         );
         const rplHadir = rplTotal.filter((s: any) =>
           absenUids.has((s.rfidUid || "").trim().toUpperCase()),
@@ -2986,8 +2766,8 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             ? "Optimal (≥90%)"
             : "Di Bawah Target";
           targetBadge.className = isTargetMet
-            ? "px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
-            : "px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-50 text-amber-700 border border-amber-200";
+            ? "text-[11px] font-mono font-semibold text-emerald-700"
+            : "text-[11px] font-mono font-semibold text-amber-700";
         }
 
         const aklStatusEl = el("jurusan-akl-status");
@@ -2996,8 +2776,8 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             aklPct >= 90 ? "Memenuhi Target" : "Perlu Perhatian";
           aklStatusEl.className =
             aklPct >= 90
-              ? "px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80"
-              : "px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-amber-50 text-amber-700 border border-amber-200/80";
+              ? "text-[11px] font-mono font-semibold text-emerald-700"
+              : "text-[11px] font-mono font-semibold text-amber-700";
         }
 
         const rplStatusEl = el("jurusan-rpl-status");
@@ -3006,8 +2786,8 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             rplPct >= 90 ? "Memenuhi Target" : "Perlu Perhatian";
           rplStatusEl.className =
             rplPct >= 90
-              ? "px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80"
-              : "px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-amber-50 text-amber-700 border border-amber-200/80";
+              ? "text-[11px] font-mono font-semibold text-emerald-700"
+              : "text-[11px] font-mono font-semibold text-amber-700";
         }
 
         const guruStatusEl = el("jurusan-guru-status");
@@ -3016,8 +2796,8 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             guruPct >= 90 ? "Memenuhi Target" : "Perlu Perhatian";
           guruStatusEl.className =
             guruPct >= 90
-              ? "px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80"
-              : "px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-amber-50 text-amber-700 border border-amber-200/80";
+              ? "text-[11px] font-mono font-semibold text-emerald-700"
+              : "text-[11px] font-mono font-semibold text-amber-700";
         }
 
         let bestJurusan = "Belum Ada Kehadiran";
@@ -3040,28 +2820,22 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
           } else {
             recentTapsEl.innerHTML = recentLogs
               .map((t: any) => {
-                const badgeColor =
-                  t.status === "Bolos"
-                    ? "bg-rose-50 text-rose-700 border-rose-200"
-                    : t.status === "Terlambat"
-                      ? "bg-amber-50 text-amber-700 border-amber-200"
-                      : t.status === "Pulang"
-                        ? "bg-sky-50 text-sky-700 border-sky-200"
-                        : "bg-emerald-50 text-emerald-700 border-emerald-200";
+                const matchedTap = findCivitasByRef(
+                  { rfidUid: t.rfidUid, studentId: t.studentId, name: t.name },
+                  cachedStudents,
+                );
                 return `
-                <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 hover:bg-slate-100/70 border border-slate-200/60 transition-colors">
+                <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50/70 hover:bg-slate-100/70 border border-slate-200/60 transition-colors gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-7 h-7 rounded-md bg-slate-100 text-slate-700 font-mono flex items-center justify-center font-semibold text-xs shrink-0 border border-slate-200">
-                      ${(t.name || "?")[0].toUpperCase()}
-                    </div>
+                    ${renderDefaultAvatarHtml(t.name, matchedTap?.gender || t.gender, "w-7 h-7 rounded-md")}
                     <div class="min-w-0">
-                      <p class="font-semibold text-slate-900 text-xs truncate leading-tight">${t.name}</p>
-                      <p class="text-[10px] text-slate-400 font-mono truncate mt-0.5">${t.className} • ${t.time ? t.time.slice(0, 5) : "-"} WIB</p>
+                      <p class="font-semibold text-slate-900 text-xs truncate leading-tight">${escapeHtml(t.name)}</p>
+                      <p class="text-[10px] text-slate-400 font-mono truncate mt-0.5">${escapeHtml(t.className)} • ${escapeHtml(t.time ? t.time.slice(0, 5) : "-")} WIB</p>
                     </div>
                   </div>
-                  <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-semibold tracking-wider uppercase ${badgeColor} shrink-0">
-                    ${t.status}
-                  </span>
+                  <div class="shrink-0">
+                    ${renderRectStamp(t.status || "Hadir", t.status)}
+                  </div>
                 </div>
               `;
               })
@@ -3091,8 +2865,6 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         set("print-stat-terlambat", String(terlambat));
         set("print-stat-bolos", String(bolos));
         set("print-stat-izin", String(filteredPermits.length));
-        set("print-stat-pulang", String(pulang));
-        set("print-stat-belum", String(belum));
 
         // Ambil Data Pejabat Pengesah Dinamis dari Database Civitas
         const kepsekCivitas = cachedStudents.find(
@@ -3138,9 +2910,9 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         set("print-waka-nip", wakaNip);
 
         const tbody = el("rekap-log-body");
-        if (!tbody) return;
-        if (!displayLogs.length) {
-          tbody.innerHTML = `
+        if (tbody) {
+          if (!displayLogs.length) {
+            tbody.innerHTML = `
             <tr>
               <td colspan="6" class="py-14 text-center">
                 <div class="max-w-xs mx-auto flex flex-col items-center justify-center space-y-2">
@@ -3163,10 +2935,8 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
               </td>
             </tr>
           `;
-          return;
-        }
-
-        tbody.innerHTML = displayLogs
+          } else {
+            tbody.innerHTML = displayLogs
           .map((l: any) => {
             if (isHolidayRow(l)) {
               return `<tr class="bg-sky-50/70 border-b border-sky-200/70 last:border-b-0">
@@ -3177,11 +2947,11 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                         <span class="material-symbols-outlined text-base">event_busy</span>
                       </div>
                       <div class="min-w-0">
-                        <p class="font-semibold text-sky-950 text-xs">${l.name}</p>
-                        <p class="font-mono text-[10px] text-sky-700">${l.date} • Libur Akhir Pekan (Tidak Ada KBM)</p>
+                        <p class="font-semibold text-sky-950 text-xs">${escapeHtml(l.name)}</p>
+                        <p class="font-mono text-[10px] text-sky-700">${escapeHtml(l.date)} • Libur Akhir Pekan (Tidak Ada KBM)</p>
                       </div>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded border text-[10px] font-mono font-semibold tracking-wider uppercase bg-sky-100 text-sky-800 border-sky-200 shrink-0">LIBUR</span>
+                    ${renderRectStamp("LIBUR", "libur")}
                   </div>
                 </td>
               </tr>`;
@@ -3194,61 +2964,46 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
               st?.identifier || (l.role === "guru" ? "NIP Guru" : "NISN. -");
             const pts = getStudentPoints(l.rfidUid, st?.id, l.role);
 
-            const bc =
-              l.status === "Bolos"
-                ? "bg-rose-50 text-rose-700 border-rose-200"
-                : l.status === "Terlambat"
-                  ? "bg-amber-50 text-amber-700 border-amber-200"
-                  : l.status === "Pulang"
-                    ? "bg-sky-50 text-sky-700 border-sky-200"
-                    : "bg-emerald-50 text-emerald-700 border-emerald-200";
             const badgeText = l.status ? l.status.toUpperCase() : "HADIR";
 
-            let pointBadge = `<span class="inline-flex items-center gap-1 font-mono font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded text-[11px]">${pts} Poin</span>`;
+            let pointBadge = `<span class="font-mono font-semibold text-emerald-700 text-[11px]">${pts} Poin</span>`;
             if (l.role === "guru") {
-              pointBadge = `<span class="text-slate-500 font-medium text-[11px]">Pendidik</span>`;
+              pointBadge = `<span class="text-slate-600 font-medium text-[11px]">Pendidik</span>`;
             } else if (pts === 0) {
-              pointBadge = `<span class="inline-flex items-center gap-1 font-mono font-bold text-rose-800 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded text-[11px]">0 Poin</span>`;
+              pointBadge = `<span class="font-mono font-bold text-rose-700 text-[11px]">0 Poin</span>`;
             } else if (pts < 75) {
-              pointBadge = `<span class="inline-flex items-center gap-1 font-mono font-semibold text-rose-700 bg-rose-50 border border-rose-200/70 px-2 py-0.5 rounded text-[11px]">${pts} Poin</span>`;
+              pointBadge = `<span class="font-mono font-semibold text-rose-700 text-[11px]">${pts} Poin</span>`;
             } else if (pts < 100) {
-              pointBadge = `<span class="inline-flex items-center gap-1 font-mono font-semibold text-amber-700 bg-amber-50 border border-amber-200/70 px-2 py-0.5 rounded text-[11px]">${pts} Poin</span>`;
+              pointBadge = `<span class="font-mono font-semibold text-amber-700 text-[11px]">${pts} Poin</span>`;
             }
-
-            const isGuru = l.role === "guru";
-            const avatarColor = isGuru
-              ? "bg-amber-50 text-amber-700 border border-amber-200/60"
-              : "bg-blue-50 text-blue-700 border border-blue-200/60";
 
             return `<tr class="hover:bg-slate-50/80 transition-colors border-b border-slate-100 last:border-b-0">
             <td class="py-2.5 px-4">
               <div class="flex items-center gap-2.5">
-                <div class="w-7 h-7 rounded-lg ${avatarColor} flex items-center justify-center font-bold text-xs shrink-0">
-                  ${(l.name || "?")[0].toUpperCase()}
-                </div>
+                ${renderDefaultAvatarHtml(l.name, st?.gender || l.gender, "w-7 h-7 rounded-lg")}
                 <div class="min-w-0">
-                  <p class="font-semibold text-slate-900 text-xs truncate">${l.name}</p>
-                  <p class="font-mono text-[10px] text-slate-400 truncate">${nisn}</p>
+                  <p class="font-semibold text-slate-900 text-xs truncate">${escapeHtml(l.name)}</p>
+                  <p class="font-mono text-[10px] text-slate-400 truncate">${escapeHtml(nisn)}</p>
                 </div>
               </div>
             </td>
             <td class="py-2.5 px-3">
-              <span class="px-2 py-0.5 rounded bg-slate-50 border border-slate-200/80 text-slate-700 font-mono text-[10px] font-semibold">${l.className}</span>
+              <span class="text-slate-700 font-mono text-[11px] font-semibold">${escapeHtml(l.className || "-")}</span>
             </td>
-            <td class="py-2.5 px-3 font-mono text-slate-500 text-xs">${l.date}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-500 text-xs">${escapeHtml(l.date)}</td>
             <td class="py-2.5 px-3">
-              <span class="capitalize font-medium text-slate-800 text-xs">${l.type}</span>
-              <span class="text-slate-400 text-[11px] font-mono">(${l.time ? l.time.slice(0, 5) : "-"})</span>
+              <span class="capitalize font-medium text-slate-800 text-xs">${escapeHtml(l.type)}</span>
+              <span class="text-slate-400 text-[11px] font-mono">(${escapeHtml(l.time ? l.time.slice(0, 5) : "-")})</span>
             </td>
             <td class="py-2.5 px-3">
-              <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-semibold tracking-wider uppercase ${bc} shrink-0">${badgeText}</span>
+              ${renderRectStamp(badgeText, l.status || "hadir")}
             </td>
             <td class="py-2.5 px-3">${pointBadge}</td>
           </tr>`;
           })
-          .join("");
-        calculateTrendData();
-        renderPointManagementLists();
+              .join("");
+          }
+        }
       } catch (e) {
         console.error(e);
       }
@@ -3275,17 +3030,27 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             p.startDate <= today &&
             (p.endDate || p.startDate) >= today,
         );
+        const qSearch = (searchQuery || "").trim().toLowerCase();
         approvedPermits.forEach((p: any) => {
           let matchClass = true;
           if (selectedClass !== "all") {
             matchClass =
               selectedClass === "guru" ? false : p.className === selectedClass;
           }
+          const matchSearch =
+            !qSearch ||
+            (p.name || "").toLowerCase().includes(qSearch) ||
+            (p.className || "").toLowerCase().includes(qSearch);
           if (
             matchClass &&
+            matchSearch &&
             !exportItems.some(
               (l: any) =>
-                (l.name || "").toLowerCase() === (p.name || "").toLowerCase(),
+                !isHolidayRow(l) &&
+                l.status !== "Alpa" &&
+                l.status !== "Bolos" &&
+                (l.name || "").trim().toLowerCase() ===
+                  (p.name || "").trim().toLowerCase(),
             )
           ) {
             exportItems.push({
@@ -3295,10 +3060,8 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
               rfidUid: "-",
               date: today,
               type: "izin",
-              time: p.createdAt
-                ? p.createdAt.split("T")[1]?.slice(0, 5) || "07:00"
-                : "07:00",
-              status: p.type || "Izin",
+              time: getPermitTimeWib(p),
+              status: getPermitStatusLabel(p),
             });
           }
         });
@@ -3311,9 +3074,23 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
 
       let csv =
         "No,NISN/NIP,Nama Siswa,Kelas / Rombel,Peran,Sisa Poin Disiplin,Tanggal,Sesi Presensi,Waktu Presensi,Status Kehadiran,Nomor RFID\r\n";
-      exportItems.forEach((l, idx) => {
+      let rowNum = 0;
+      exportItems.forEach((l) => {
         if (isHolidayRow(l)) {
-          csv += `"-","-","${l.name}","Hari Libur","system","-","${l.date}","libur","-","Libur","HOLIDAY"\r\n`;
+          csv +=
+            [
+              csvCell("-"),
+              csvCell("-"),
+              csvCell(l.name),
+              csvCell("Hari Libur"),
+              csvCell("system"),
+              csvCell("-"),
+              csvCell(l.date),
+              csvCell("libur"),
+              csvCell("-"),
+              csvCell("Libur"),
+              csvCell("HOLIDAY"),
+            ].join(",") + "\r\n";
           return;
         }
         const st =
@@ -3321,7 +3098,20 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
           (l.name && studentByName[l.name.trim().toLowerCase()]);
         const nisn = st?.identifier || (l.role === "guru" ? "NIP" : "NISN");
         const pts = getStudentPoints(l.rfidUid, st?.id, l.role);
-        csv += `"${idx + 1}","${nisn}","${l.name}","${l.className}","${l.role}","${l.role === "guru" ? "Pendidik" : pts + " Poin"}","${l.date}","${l.type}","${l.time} WIB","${l.status}","${l.rfidUid}"\r\n`;
+        csv +=
+          [
+            csvCell(++rowNum),
+            csvCell(nisn),
+            csvCell(l.name),
+            csvCell(l.className),
+            csvCell(l.role),
+            csvCell(l.role === "guru" ? "Pendidik" : `${pts} Poin`),
+            csvCell(l.date),
+            csvCell(l.type),
+            csvCell(l.time && l.time !== "-" ? `${l.time} WIB` : "-"),
+            csvCell(l.status),
+            csvCell(l.rfidUid || "-"),
+          ].join(",") + "\r\n";
       });
 
       const blob = new Blob(["\uFEFF" + csv], {
@@ -3358,6 +3148,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         { label: "X AKL", value: "X AKL" },
         { label: "XI AKL", value: "XI AKL" },
         { label: "XII AKL", value: "XII AKL" },
+        { label: "Belum Pilih Kelas", value: "__unassigned__" },
         { label: "Alumni (Lulus)", value: "Alumni (Lulus)" },
         { label: "Dewan Guru & Staf", value: "guru" },
       ],
@@ -3366,12 +3157,14 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         { label: "X RPL", value: "X RPL" },
         { label: "XI RPL", value: "XI RPL" },
         { label: "XII RPL", value: "XII RPL" },
+        { label: "RPL (Belum Pilih Kelas)", value: "__unassigned__" },
       ],
       akl: [
         { label: "Semua Kelas AKL (X, XI, XII)", value: "all" },
         { label: "X AKL", value: "X AKL" },
         { label: "XI AKL", value: "XI AKL" },
         { label: "XII AKL", value: "XII AKL" },
+        { label: "AKL (Belum Pilih Kelas)", value: "__unassigned__" },
       ],
       guru: [{ label: "Seluruh Dewan Guru & Staf Pengajar", value: "guru" }],
     };
@@ -3518,7 +3311,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
           }
           renderFilterRombelOptions();
           closeFilterRombelMenu();
-          updateRekapStats();
+          refreshFilteredView();
         });
       });
     }
@@ -3552,30 +3345,54 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
     let trendHoveredIdx: number | null = null;
     let trend7dData: any[] = [];
     let trend30dData: any[] = [];
+    let activeTrendTask: Promise<void> | null = null;
+    let pendingTrendRefresh = false;
+    let pendingTrendTodayLogs: any[] | undefined = undefined;
+    let lastTrendFetchedAt = 0;
 
-    async function calculateTrendData() {
-      const siswaList = cachedStudents.filter(
-        (s: any) =>
-          s.role === "siswa" &&
-          !s.className?.toLowerCase().includes("alumni") &&
-          !s.className?.toLowerCase().includes("lulus"),
-      );
-      const totalStudents = siswaList.length || 7;
-
-      let monthLogs: any[] = [];
-      let activeTodayLogs: any[] = [];
-      try {
-        const [aRes, tRes] = await Promise.all([
-          fetch("/api/attendance/archive?filter=month").catch(() => null),
-          fetch("/api/attendance").catch(() => null),
-        ]);
-        if (aRes && aRes.ok) monthLogs = await aRes.json().catch(() => []);
-        if (tRes && tRes.ok)
-          activeTodayLogs = await tRes.json().catch(() => []);
-      } catch {
-        monthLogs = [];
-        activeTodayLogs = [];
+    async function calculateTrendData(prefetchedTodayLogs?: any[]) {
+      if (Array.isArray(prefetchedTodayLogs)) {
+        pendingTrendTodayLogs = prefetchedTodayLogs;
       }
+      if (activeTrendTask) {
+        pendingTrendRefresh = true;
+        return activeTrendTask;
+      }
+
+      activeTrendTask = (async () => {
+        do {
+          pendingTrendRefresh = false;
+          const providedToday = pendingTrendTodayLogs;
+          pendingTrendTodayLogs = undefined;
+
+          const siswaList = cachedStudents.filter(
+            (s: any) =>
+              s.role === "siswa" &&
+              !s.className?.toLowerCase().includes("alumni") &&
+              !s.className?.toLowerCase().includes("lulus"),
+          );
+          const totalStudents = siswaList.length || 7;
+
+          let monthLogs: any[] = [];
+          let activeTodayLogs: any[] = Array.isArray(providedToday)
+            ? providedToday
+            : [];
+          try {
+            const needTodayFetch = !Array.isArray(providedToday);
+            const [aRes, tRes] = await Promise.all([
+              fetch("/api/attendance/archive?filter=month").catch(() => null),
+              needTodayFetch
+                ? fetch("/api/attendance").catch(() => null)
+                : Promise.resolve(null),
+            ]);
+            if (aRes && aRes.ok) monthLogs = await aRes.json().catch(() => []);
+            if (needTodayFetch && tRes && tRes.ok) {
+              activeTodayLogs = await tRes.json().catch(() => []);
+            }
+          } catch {
+            monthLogs = [];
+            if (!Array.isArray(providedToday)) activeTodayLogs = [];
+          }
 
       const allLogs: any[] = [];
       const seenIds = new Set<string>();
@@ -3762,6 +3579,13 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
       });
 
       renderTrendChartUI();
+      lastTrendFetchedAt = Date.now();
+        } while (pendingTrendRefresh);
+      })().finally(() => {
+        activeTrendTask = null;
+      });
+
+      return activeTrendTask;
     }
 
     function renderTrendChartUI() {
@@ -3940,13 +3764,41 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         return { pts, ptsText: formatPointsWithSP(pts, sp.spBadge) };
       };
 
-      // Lookup data siswa cepat untuk NISN & Poin
+      // Lookup data siswa cepat untuk NISN, Jurusan & Poin
       const studentByRfid: Record<string, any> = {};
       const studentByName: Record<string, any> = {};
+      const studentById: Record<string, any> = {};
       cachedStudents.forEach((s: any) => {
+        if (s.id) studentById[String(s.id)] = s;
         if (s.rfidUid) studentByRfid[s.rfidUid.trim().toUpperCase()] = s;
         if (s.name) studentByName[s.name.trim().toLowerCase()] = s;
       });
+      const findMatchedStudent = (rec: any) =>
+        (rec?.studentId && studentById[String(rec.studentId)]) ||
+        (rec?.rfidUid && studentByRfid[String(rec.rfidUid).trim().toUpperCase()]) ||
+        (rec?.name && studentByName[String(rec.name).trim().toLowerCase()]) ||
+        null;
+      const resolveRecordDept = (rec: any): string => {
+        const directCat = String(rec?.category || "").toLowerCase();
+        if (directCat === "rpl" || directCat === "akl") return directCat;
+        const directCls = String(rec?.className || "").toUpperCase();
+        if (directCls.includes("RPL")) return "rpl";
+        if (directCls.includes("AKL")) return "akl";
+        const st = findMatchedStudent(rec);
+        if (!st) return "";
+        const stCat = String(st.category || "").toLowerCase();
+        if (stCat === "rpl" || stCat === "akl") return stCat;
+        const stCls = String(st.className || "").toUpperCase();
+        if (stCls.includes("RPL")) return "rpl";
+        if (stCls.includes("AKL")) return "akl";
+        return "";
+      };
+      const resolveRecordClass = (rec: any): string => {
+        const raw = String(rec?.className || "").trim();
+        if (raw && raw !== "-") return raw;
+        const st = findMatchedStudent(rec);
+        return String(st?.className || "").trim();
+      };
 
       // 2. Filter HANYA SISWA (role === 'siswa' - mengecualikan guru & admin), kecuali baris penanda Libur di mode arsip
       let filteredLogs = activeLogs.filter(
@@ -3955,17 +3807,19 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
       );
       if (genDept === "rpl")
         filteredLogs = filteredLogs.filter(
-          (l: any) =>
-            isHolidayRow(l) || (l.className && l.className.includes("RPL")),
+          (l: any) => isHolidayRow(l) || resolveRecordDept(l) === "rpl",
         );
       if (genDept === "akl")
         filteredLogs = filteredLogs.filter(
-          (l: any) =>
-            isHolidayRow(l) || (l.className && l.className.includes("AKL")),
+          (l: any) => isHolidayRow(l) || resolveRecordDept(l) === "akl",
         );
-      if (genClass !== "all" && genClass !== "guru")
+      if (genClass === "__unassigned__")
         filteredLogs = filteredLogs.filter(
-          (l: any) => isHolidayRow(l) || l.className === genClass,
+          (l: any) => isHolidayRow(l) || !resolveRecordClass(l),
+        );
+      else if (genClass !== "all" && genClass !== "guru")
+        filteredLogs = filteredLogs.filter(
+          (l: any) => isHolidayRow(l) || resolveRecordClass(l) === genClass,
         );
 
       // Khusus opsi "Hari Ini": sertakan juga surat izin sah yang disetujui hari ini
@@ -3981,19 +3835,24 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         );
         todayPermits.forEach((p: any) => {
           let matchDept = true;
-          if (genDept === "rpl")
-            matchDept = p.className && p.className.includes("RPL");
-          if (genDept === "akl")
-            matchDept = p.className && p.className.includes("AKL");
+          if (genDept === "rpl") matchDept = resolveRecordDept(p) === "rpl";
+          if (genDept === "akl") matchDept = resolveRecordDept(p) === "akl";
           if (genDept === "guru") matchDept = false;
 
           let matchClass = true;
-          if (genClass !== "all" && genClass !== "guru")
-            matchClass = p.className === genClass;
+          if (genClass === "__unassigned__")
+            matchClass = !resolveRecordClass(p);
+          else if (genClass !== "all" && genClass !== "guru")
+            matchClass = resolveRecordClass(p) === genClass;
 
           if (matchDept && matchClass) {
             const alreadyInLog = filteredLogs.some(
-              (l: any) => l.name === p.name,
+              (l: any) =>
+                !isHolidayRow(l) &&
+                l.status !== "Alpa" &&
+                l.status !== "Bolos" &&
+                (l.name || "").trim().toLowerCase() ===
+                  (p.name || "").trim().toLowerCase(),
             );
             if (!alreadyInLog) {
               filteredLogs.push({
@@ -4002,12 +3861,10 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
                 className: p.className,
                 role: "siswa",
                 type: "izin",
-                time: p.createdAt
-                  ? p.createdAt.split("T")[1]?.slice(0, 5) || "07:00"
-                  : "07:00",
-                status: p.category === "sakit" ? "Sakit" : p.category === "dispensasi" ? "Dispensasi" : "Izin",
+                time: getPermitTimeWib(p),
+                status: getPermitStatusLabel(p),
                 isPermit: true,
-                reason: p.reason,
+                reason: p.title || p.attachmentNote || "",
               });
             }
           }
@@ -4032,13 +3889,17 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
       );
       if (genDept === "rpl")
         targetStudents = targetStudents.filter(
-          (s: any) => s.className && s.className.includes("RPL"),
+          (s: any) => resolveRecordDept(s) === "rpl",
         );
       if (genDept === "akl")
         targetStudents = targetStudents.filter(
-          (s: any) => s.className && s.className.includes("AKL"),
+          (s: any) => resolveRecordDept(s) === "akl",
         );
-      if (genClass !== "all" && genClass !== "guru")
+      if (genClass === "__unassigned__")
+        targetStudents = targetStudents.filter(
+          (s: any) => !String(s.className || "").trim(),
+        );
+      else if (genClass !== "all" && genClass !== "guru")
         targetStudents = targetStudents.filter(
           (s: any) => s.className === genClass,
         );
@@ -4260,7 +4121,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             rfidUid: refLog.rfidUid,
             nisn,
             name: refLog.name,
-            className: refLog.className || "-",
+            className: refLog.className || st?.className || "-",
             time: timeText,
             status,
             statusDisplay: status,
@@ -4313,14 +4174,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             : `${bolosCount} Siswa`;
 
       // Header Dokumen Lembar Cetak
-      const now = new Date();
-      const options: Intl.DateTimeFormatOptions = {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      };
-      const dateStr = now.toLocaleDateString("id-ID", options);
+      const dateStr = formatWibLongDate();
       const docDateEl = document.getElementById("print-doc-date");
       const signDateEl = document.getElementById("print-sign-date");
       if (docDateEl) docDateEl.textContent = dateStr;
@@ -4333,7 +4187,11 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             ? "DEWAN GURU"
             : `JURUSAN ${genDept.toUpperCase()}`;
       const classLabel =
-        genClass === "all" ? "SEMUA KELAS" : genClass.toUpperCase();
+        genClass === "all"
+          ? "SEMUA KELAS"
+          : genClass === "__unassigned__"
+            ? "BELUM PILIH KELAS"
+            : genClass.toUpperCase();
       const timeLabel =
         genTime === "today"
           ? isTodayHoliday
@@ -4419,7 +4277,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
               return `
             <tr class="border-b border-slate-200 bg-sky-50/70 text-xs">
               <td colspan="7" class="py-2.5 px-3 text-center font-semibold text-sky-900">
-                ${item.name}
+                ${escapeHtml(item.name)}
               </td>
             </tr>
           `;
@@ -4428,12 +4286,12 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
             return `
             <tr class="border-b border-slate-200 text-xs hover:bg-slate-50">
               <td class="py-2 px-1 text-center border-r border-slate-200 text-slate-600">${realIdx}</td>
-              <td class="py-2 px-2 font-mono text-center border-r border-slate-200 text-slate-700">${item.nisn}</td>
-              <td class="py-2 px-3 font-bold border-r border-slate-200 text-slate-900">${item.name}</td>
-              <td class="py-2 px-2 text-center border-r border-slate-200 text-slate-700">${item.className}</td>
-              <td class="py-2 px-2 text-center font-mono border-r border-slate-200 text-slate-700">${item.time}</td>
-              <td class="py-2 px-2 text-center font-semibold text-slate-800 border-r border-slate-200">${item.status}</td>
-              <td class="py-2 px-2 text-center font-semibold ${item.pts < 75 ? "text-rose-600 font-bold" : "text-slate-700"}">${item.ptsText}</td>
+              <td class="py-2 px-2 font-mono text-center border-r border-slate-200 text-slate-700">${escapeHtml(item.nisn)}</td>
+              <td class="py-2 px-3 font-bold border-r border-slate-200 text-slate-900">${escapeHtml(item.name)}</td>
+              <td class="py-2 px-2 text-center border-r border-slate-200 text-slate-700">${escapeHtml(item.className)}</td>
+              <td class="py-2 px-2 text-center font-mono border-r border-slate-200 text-slate-700">${escapeHtml(item.time)}</td>
+              <td class="py-2 px-2 text-center font-semibold text-slate-800 border-r border-slate-200">${escapeHtml(item.status)}</td>
+              <td class="py-2 px-2 text-center font-semibold ${item.pts < 75 ? "text-rose-600 font-bold" : "text-slate-700"}">${escapeHtml(item.ptsText)}</td>
             </tr>
           `;
           })
@@ -4501,7 +4359,7 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         generateRekapPdfFile({
           docData,
           genDept,
-          genClass,
+          genClass: genClass === "__unassigned__" ? "Belum Pilih Kelas" : genClass,
           genTime,
         });
 
@@ -4554,20 +4412,19 @@ import RekapPrintTemplate from "../components/RekapPrintTemplate.astro";
         isTodayHoliday,
         studentItems,
       } = await prepareOfficialDocument();
-      const now = new Date();
-      const dateStr = now.toLocaleDateString("id-ID", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
+      const dateStr = formatWibLongDate();
       const deptLabel =
         genDept === "all"
           ? "Semua Jurusan (AKL & RPL)"
           : genDept === "guru"
             ? "Dewan Guru"
             : `Jurusan ${genDept.toUpperCase()}`;
-      const classLabel = genClass === "all" ? "Semua Kelas" : genClass;
+      const classLabel =
+        genClass === "all"
+          ? "Semua Kelas"
+          : genClass === "__unassigned__"
+            ? "Belum Pilih Kelas"
+            : genClass;
 
       const text = `*LAPORAN PRESENSI & KEDISIPLINAN RESMI SMK MA'ARIF PADANG RATU*
 🎯 Sasaran: *${deptLabel} (${classLabel})*
@@ -4616,7 +4473,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
       searchQuery = (e.target as HTMLInputElement).value;
       clearTimeout(searchDebounceTimer);
       searchDebounceTimer = setTimeout(() => {
-        updateRekapStats();
+        refreshFilteredView();
       }, 120);
     });
 
@@ -4626,7 +4483,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
       ?.addEventListener("change", (e) => {
         selectedClass = (e.target as HTMLSelectElement).value;
         renderFilterRombelOptions();
-        updateRekapStats();
+        refreshFilteredView();
       });
 
     document
@@ -4679,23 +4536,9 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
         if (titleEl)
           titleEl.textContent = filterTitles[filter] || "Riwayat Presensi";
 
-        updateRekapStats();
+        refreshFilteredView(filter !== "today");
       });
     });
-
-    // Pengukuran Latensi Cloud Riil
-    async function measureLatency() {
-      const t0 = performance.now();
-      try {
-        await fetch("/api/settings");
-        const lat = Math.round(performance.now() - t0);
-        const el = document.getElementById("cloud-latency-val");
-        if (el) el.textContent = `${lat} ms (SG Cloud)`;
-      } catch {
-        const el = document.getElementById("cloud-latency-val");
-        if (el) el.textContent = "Aktif (SG)";
-      }
-    }
 
     // === LOGIKA STEP-BY-STEP TINDAK LANJUT SISWA BOLOS ===
     let bolosStep = 1;
@@ -4880,14 +4723,12 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
         .map((s: any) => {
           const pts = getStudentPoints(s.rfidUid, s.id, s.role);
           return `
-          <button type="button" class="bolos-student-pick-btn w-full p-2.5 rounded-lg border border-slate-200/80 hover:border-rose-400 hover:bg-rose-50/40 bg-white transition flex items-center justify-between text-left cursor-pointer active:scale-[0.99]" data-id="${s.id}">
+          <button type="button" class="bolos-student-pick-btn w-full p-2.5 rounded-lg border border-slate-200/80 hover:border-rose-400 hover:bg-rose-50/40 bg-white transition flex items-center justify-between text-left cursor-pointer active:scale-[0.99]" data-id="${escapeHtml(s.id)}">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-700 border border-rose-200/60 font-semibold text-xs flex items-center justify-center shrink-0">
-                ${s.name.charAt(0)}
-              </div>
+              ${renderDefaultAvatarHtml(s.name, s.gender, "w-8 h-8 rounded-lg")}
               <div class="min-w-0">
-                <p class="font-semibold text-xs text-slate-900 truncate">${s.name}</p>
-                <p class="text-[10px] text-slate-400 font-mono">${s.className} • NISN: ${s.identifier || "-"}</p>
+                <p class="font-semibold text-xs text-slate-900 truncate">${escapeHtml(s.name)}</p>
+                <p class="text-[10px] text-slate-400 font-mono">${escapeHtml(s.className)} • NISN: ${escapeHtml(s.identifier || "-")}</p>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -4914,7 +4755,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
 
     function populateBolosConfirmation() {
       if (!selectedBolosStudent) return;
-      const initial = document.getElementById("bolos-conf-initial");
+      const avatarImg = document.getElementById("bolos-conf-avatar") as HTMLImageElement | null;
       const name = document.getElementById("bolos-conf-name");
       const meta = document.getElementById("bolos-conf-meta");
       const currentPts = document.getElementById("bolos-conf-current-pts");
@@ -4925,7 +4766,10 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
         selectedBolosStudent.role,
       );
 
-      if (initial) initial.textContent = selectedBolosStudent.name.charAt(0);
+      if (avatarImg) {
+        avatarImg.src = resolveDefaultAvatar(selectedBolosStudent.gender);
+        avatarImg.alt = `Foto ${selectedBolosStudent.name || "Siswa"}`;
+      }
       if (name) name.textContent = selectedBolosStudent.name;
       if (meta)
         meta.textContent = `NISN: ${selectedBolosStudent.identifier || "-"} • Kelas: ${selectedBolosStudent.className || "-"}`;
@@ -4950,7 +4794,10 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ studentId: selectedBolosStudent.id }),
         });
-        const result = await res.json();
+        const result = await parseMutationJson(
+          res,
+          "Gagal mengeksekusi sanksi bolos",
+        );
         alert(
           result.message ||
             `Siswa ${selectedBolosStudent.name} berhasil ditindaklanjuti!`,
@@ -4958,7 +4805,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
         closeBolosModal();
         await updateRekapStats();
       } catch (err: any) {
-        alert("Gagal mengeksekusi sanksi: " + err.message);
+        alert("Gagal mengeksekusi sanksi: " + (err?.message || err));
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -4975,18 +4822,33 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
           `Siswa yang masuk pagi tanpa tap pulang akan otomatis dikategorikan "Bolos" dan dipotong ${bolosPts} Poin (kecuali sudah Alpa/Izin).`,
       );
       if (!confirmRun) return;
-      closeBolosModal();
+      const bulkBtn = document.getElementById("btn-bulk-bolos") as HTMLButtonElement | null;
+      const origHtml = bulkBtn?.innerHTML || "";
+      if (bulkBtn) {
+        if (bulkBtn.disabled) return;
+        bulkBtn.disabled = true;
+        bulkBtn.textContent = "Memproses...";
+      }
       try {
         const res = await fetch("/api/attendance/bolos", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({}),
         });
-        const result = await res.json();
+        const result = await parseMutationJson(
+          res,
+          "Gagal mengeksekusi evaluasi bolos",
+        );
+        closeBolosModal();
         alert(result.message || "Evaluasi bolos massal selesai!");
         await updateRekapStats();
       } catch (err: any) {
-        alert("Gagal mengeksekusi evaluasi bolos: " + err.message);
+        alert("Gagal mengeksekusi evaluasi bolos: " + (err?.message || err));
+      } finally {
+        if (bulkBtn) {
+          bulkBtn.disabled = false;
+          bulkBtn.innerHTML = origHtml;
+        }
       }
     }
 
@@ -5081,11 +4943,11 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({}),
           });
-          const result = await res.json();
+          const result = await parseMutationJson(res, "Gagal mengarsip log");
           alert(result.message || "Arsip harian berhasil diselesaikan!");
           await updateRekapStats();
         } catch (err: any) {
-          alert("Gagal mengeksekusi arsip: " + err.message);
+          alert("Gagal mengeksekusi arsip: " + (err?.message || err));
         } finally {
           if (btn) {
             btn.disabled = false;
@@ -5254,14 +5116,19 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
       .getElementById("sidebar-btn-wa")
       ?.addEventListener("click", copyGeneratedWhatsApp);
 
-    // Inisialisasi Hak Akses & Kelola Poin Siswa (Khusus Kepsek & Waka)
+    // Inisialisasi Hak Akses & Kelola Poin Siswa (Admin, Kepsek & Waka)
     function canResetPoints(): boolean {
+      if (document.body.dataset.sessionIsAdmin === "true") return true;
       const authRaw = localStorage.getItem("auth_civitas");
       let civitas: any = null;
       try {
         if (authRaw) civitas = JSON.parse(authRaw);
       } catch {}
-      const authRole = localStorage.getItem("auth_role") || civitas?.role || "";
+      const authRole =
+        document.body.dataset.sessionRole ||
+        localStorage.getItem("auth_role") ||
+        civitas?.role ||
+        "";
       const civitasTag = civitas?.tag || "";
       const isKepsek =
         civitasTag === "kepsek" ||
@@ -5276,13 +5143,16 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
       return isAdmin || isKepsek || isWaka;
     }
 
+    function requireResetPointsAccess(actionDesc: string): boolean {
+      if (canResetPoints()) return true;
+      alert(
+        `Akses Ditolak: Hanya Admin, Kepala Sekolah, atau Waka Kesiswaan yang dapat ${actionDesc}.`,
+      );
+      return false;
+    }
+
     function escapePointHtml(str: any): string {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+      return escapeHtml(str);
     }
 
     function getStudentPointDetails() {
@@ -5411,7 +5281,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
                   </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-rose-100 text-rose-700 border border-rose-200">0 Poin</span>
+                  <span class="text-[11px] font-mono font-bold text-rose-700">0 Poin</span>
                   <button
                     type="button"
                     data-student-id="${escapePointHtml(item.id)}"
@@ -5461,10 +5331,10 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
             .map((item) => {
               const badgeCls =
                 item.pts === 0
-                  ? "bg-rose-100 text-rose-800 border-rose-200"
+                  ? "text-rose-700"
                   : item.pts < 75
-                    ? "bg-rose-50 text-rose-700 border-rose-200"
-                    : "bg-amber-100 text-amber-800 border-amber-200";
+                    ? "text-rose-700"
+                    : "text-amber-700";
               return `
               <div class="p-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors">
                 <div class="min-w-0">
@@ -5472,7 +5342,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
                   <p class="text-[11px] text-slate-500 truncate">${escapePointHtml(item.className)} • ${escapePointHtml(item.reasonSummary)}</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${badgeCls}">${item.pts} Poin</span>
+                  <span class="text-[11px] font-mono font-bold ${badgeCls}">${item.pts} Poin</span>
                   <button
                     type="button"
                     data-student-id="${escapePointHtml(item.id)}"
@@ -5496,19 +5366,23 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
       rfidUid: string,
       studentName: string,
       actionLabel: string,
+      btnEl?: HTMLButtonElement | null,
     ) {
-      if (!canResetPoints()) {
-        alert(
-          "Akses Ditolak: Fitur ini hanya dapat dijalankan oleh Kepala Sekolah (Kepsek) atau Waka Kesiswaan.",
-        );
+      if (!requireResetPointsAccess("mereset poin siswa")) {
         return;
       }
+      if (btnEl?.disabled) return;
       if (
         !confirm(
           `${actionLabel} untuk "${studentName}"? Poin kedisiplinan siswa akan dikembalikan ke 100 Poin penuh.`,
         )
       ) {
         return;
+      }
+      const origText = btnEl?.textContent || "";
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "Mereset...";
       }
       try {
         const params = new URLSearchParams();
@@ -5517,11 +5391,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
         const res = await fetch(`/api/points?${params.toString()}`, {
           method: "DELETE",
         });
-        const result = await res.json();
-        if (!res.ok || result.status === "error") {
-          alert("❌ " + (result.message || "Gagal mereset poin siswa."));
-          return;
-        }
+        await parseMutationJson(res, "Gagal mereset poin siswa");
         if (typeof (window as any).showToast === "function") {
           (window as any).showToast(
             `${studentName} kembali ke 100 Poin penuh.`,
@@ -5531,6 +5401,11 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
         await updateRekapStats();
       } catch (err: any) {
         alert("Gagal memproses pemutihan poin: " + (err?.message || err));
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = origText;
+        }
       }
     }
 
@@ -5545,8 +5420,8 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
         if (!canReset) {
           btnReset.disabled = true;
           btnReset.title =
-            "Akses ditolak: Hanya Kepala Sekolah atau Waka Kesiswaan yang dapat mereset poin.";
-          if (authNote) authNote.textContent = "Terkunci (Hanya Kepsek/Waka)";
+            "Akses ditolak: Hanya Admin, Kepala Sekolah, atau Waka Kesiswaan yang dapat mereset poin.";
+          if (authNote) authNote.textContent = "Terkunci (Admin/Kepsek/Waka)";
         } else {
           btnReset.disabled = false;
         }
@@ -5562,10 +5437,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
     document
       .getElementById("btn-save-point-rules")
       ?.addEventListener("click", async () => {
-        if (!canResetPoints()) {
-          alert(
-            "Akses Ditolak: Hanya Kepala Sekolah atau Waka Kesiswaan yang dapat mengubah aturan potongan poin.",
-          );
+        if (!requireResetPointsAccess("mengubah aturan potongan poin")) {
           return;
         }
         const btn = document.getElementById(
@@ -5597,12 +5469,12 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
           });
-          const result = await res.json();
-          if (!res.ok || result.status === "error") {
-            alert("❌ " + (result.message || "Gagal menyimpan aturan poin."));
-            return;
-          }
+          const result = await parseMutationJson(
+            res,
+            "Gagal menyimpan aturan poin",
+          );
           cachedSettings = result.data || { ...cachedSettings, ...payload };
+          renderPointManagementLists();
           if (typeof (window as any).showToast === "function") {
             (window as any).showToast(
               "Aturan potongan poin berhasil disimpan!",
@@ -5647,16 +5519,14 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
           btn.dataset.rfid || "",
           btn.dataset.name || "Siswa",
           "Reset poin kedisiplinan",
+          btn,
         );
       });
 
     document
       .getElementById("btn-unlock-all-cards")
       ?.addEventListener("click", async () => {
-        if (!canResetPoints()) {
-          alert(
-            "Akses Ditolak: Hanya Kepala Sekolah atau Waka Kesiswaan yang dapat membuka kunci kartu.",
-          );
+        if (!requireResetPointsAccess("membuka kunci kartu")) {
           return;
         }
         if (!lockedStudentsCache.length) return;
@@ -5672,7 +5542,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
         ) as HTMLButtonElement | null;
         if (btn) btn.disabled = true;
         try {
-          await Promise.all(
+          const responses = await Promise.all(
             lockedStudentsCache.map((item) => {
               const params = new URLSearchParams();
               if (item.id) params.set("studentId", item.id);
@@ -5682,13 +5552,29 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
               });
             }),
           );
-          if (typeof (window as any).showToast === "function") {
-            (window as any).showToast(
-              `${lockedStudentsCache.length} kartu siswa berhasil dibuka kuncinya.`,
-              "success",
-            );
+          const results = await Promise.allSettled(
+            responses.map((res) =>
+              parseMutationJson(res, "Gagal membuka kunci kartu"),
+            ),
+          );
+          const failed = results.find(
+            (r): r is PromiseRejectedResult => r.status === "rejected",
+          );
+          const succeededCount = results.filter(
+            (r) => r.status === "fulfilled",
+          ).length;
+          if (succeededCount > 0) {
+            await updateRekapStats();
+            if (typeof (window as any).showToast === "function") {
+              (window as any).showToast(
+                `${succeededCount} kartu siswa berhasil dibuka kuncinya.`,
+                "success",
+              );
+            }
           }
-          await updateRekapStats();
+          if (failed) {
+            throw failed.reason;
+          }
         } catch (err: any) {
           alert("Gagal membuka kunci kartu massal: " + (err?.message || err));
         } finally {
@@ -5709,23 +5595,7 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
     document
       .getElementById("btn-reset-points-action")
       ?.addEventListener("click", async () => {
-        const authRaw = localStorage.getItem("auth_civitas");
-        let civitas: any = null;
-        try {
-          if (authRaw) civitas = JSON.parse(authRaw);
-        } catch {}
-        const authRole =
-          localStorage.getItem("auth_role") || civitas?.role || "";
-        const civitasTag = civitas?.tag || "";
-        const canReset =
-          authRole === "admin" ||
-          civitasTag === "kepsek" ||
-          civitasTag === "waka";
-
-        if (!canReset) {
-          alert(
-            "Akses Ditolak: Fitur reset poin hanya dapat dijalankan oleh Kepala Sekolah (Kepsek) atau Waka Kesiswaan.",
-          );
+        if (!requireResetPointsAccess("mereset seluruh poin siswa")) {
           return;
         }
 
@@ -5737,17 +5607,28 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
           return;
         }
 
+        const resetAllBtn = document.getElementById("btn-reset-points-action") as HTMLButtonElement | null;
+        if (resetAllBtn?.disabled) return;
+        const origResetHtml = resetAllBtn?.innerHTML || "";
+        if (resetAllBtn) {
+          resetAllBtn.disabled = true;
+          resetAllBtn.textContent = "Mereset...";
+        }
         try {
           const res = await fetch("/api/points", { method: "DELETE" });
-          const result = await res.json();
+          const result = await parseMutationJson(res, "Gagal mereset poin");
           alert(
-            "✅ " +
-              (result.message ||
-                "Seluruh poin siswa berhasil direset ke 100 Poin default."),
+            result.message ||
+              "Seluruh poin siswa berhasil direset ke 100 Poin default.",
           );
           await updateRekapStats();
         } catch (err: any) {
-          alert("Gagal mereset poin: " + err.message);
+          alert("Gagal mereset poin: " + (err?.message || err));
+        } finally {
+          if (resetAllBtn) {
+            resetAllBtn.disabled = false;
+            resetAllBtn.innerHTML = origResetHtml;
+          }
         }
       });
 
@@ -5760,7 +5641,5 @@ _Dokumen resmi sah sistem presensi terintegrasi SI-HADIR IoT._`;
     window.addEventListener("day-mode-changed", updateRekapStats);
     window.addEventListener("holidays-updated", updateRekapStats);
     updateRekapStats();
-    calculateTrendData();
-    measureLatency();
   </script>
 </Layout>

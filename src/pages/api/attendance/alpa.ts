@@ -2,7 +2,8 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { isAuthorizedAdminOrCron } from '../../../utils/authSession';
 import { checkAndApplyAlpa } from '../../../utils/attendanceStorage';
-import { saveSchedulerState } from '../../../utils/settingsStorage';
+import { saveSchedulerStateAsync } from '../../../utils/settingsStorage';
+import { evaluateCronGuard, getWibNow } from '../../../utils/cronWorker';
 
 export const GET: APIRoute = async ({ request, cookies }) => {
   try {
@@ -13,9 +14,17 @@ export const GET: APIRoute = async ({ request, cookies }) => {
       });
     }
     const url = new URL(request.url);
-    const dateStr = url.searchParams.get('date') || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const dateStr = url.searchParams.get('date') || getWibNow().dateStr;
+    const force = url.searchParams.get('force') === '1' || url.searchParams.get('force') === 'true';
+    const guard = await evaluateCronGuard('alpa', dateStr, force);
+    if (!guard.shouldRun) {
+      return new Response(JSON.stringify({ status: 'skipped', reason: guard.reason, message: guard.message, data: guard }), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     const result = await checkAndApplyAlpa(dateStr);
-    saveSchedulerState({
+    await saveSchedulerStateAsync({
       lastAlpaDate: dateStr,
       lastStatusMessage: `Sukses Evaluasi Alpa: ${result.alpaCount} siswa dicatat Alpa.`,
     });
@@ -43,9 +52,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       });
     }
     const body = await request.json().catch(() => ({}));
-    const dateStr = body.date || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const dateStr = body.date || getWibNow().dateStr;
     const result = await checkAndApplyAlpa(dateStr);
-    saveSchedulerState({
+    await saveSchedulerStateAsync({
       lastAlpaDate: dateStr,
       lastStatusMessage: `Sukses Evaluasi Alpa: ${result.alpaCount} siswa dicatat Alpa.`,
     });

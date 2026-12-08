@@ -163,7 +163,7 @@ test('API endpoints enforce auth and return valid JSON payloads when dev server 
     'x-dev-bypass': 'true',
   };
 
-  const [delAtt, postPts, postArc, delPerm, postCron, getArcSync, postSched, delStd] = await Promise.all([
+  const [delAtt, postPts, postArc, delPerm, postCron, getCron, getNatUnauth, getArcSync, getArcCron, getBolosCron, postSched, delStd] = await Promise.all([
     fetch(`${baseUrl}/api/attendance`, { method: 'DELETE', headers: fakeHeaders }),
     fetch(`${baseUrl}/api/points`, {
       method: 'POST',
@@ -181,7 +181,11 @@ test('API endpoints enforce auth and return valid JSON payloads when dev server 
       headers: fakeHeaders,
       body: JSON.stringify({}),
     }),
+    fetch(`${baseUrl}/api/attendance/cron-status`, { headers: fakeHeaders }),
+    fetch(`${baseUrl}/api/holidays/national?year=2026`, { headers: fakeHeaders }),
     fetch(`${baseUrl}/api/attendance/archive?action=sync`, { headers: fakeHeaders }),
+    fetch(`${baseUrl}/api/attendance/archive?action=archive`, { headers: fakeHeaders }),
+    fetch(`${baseUrl}/api/attendance/bolos?action=run`, { headers: fakeHeaders }),
     fetch(`${baseUrl}/api/schedules`, {
       method: 'POST',
       headers: fakeHeaders,
@@ -199,7 +203,11 @@ test('API endpoints enforce auth and return valid JSON payloads when dev server 
   assert.equal(postArc.status, 403);
   assert.equal(delPerm.status, 401);
   assert.equal(postCron.status, 403);
+  assert.equal(getCron.status, 403);
+  assert.equal(getNatUnauth.status, 401);
   assert.equal(getArcSync.status, 403);
+  assert.equal(getArcCron.status, 403);
+  assert.equal(getBolosCron.status, 403);
   assert.equal(postSched.status, 403);
   assert.equal(delStd.status, 403);
 
@@ -256,6 +264,9 @@ test('API endpoints enforce auth and return valid JSON payloads when dev server 
     guruIzinPageRes,
     adminIzinPageRes,
     siswaProfilRes,
+    guruNatRes,
+    siswaNatRes,
+    adminCronRes,
   ] = await Promise.all([
     fetch(`${baseUrl}/api/permissions`, {
       method: 'POST',
@@ -265,9 +276,17 @@ test('API endpoints enforce auth and return valid JSON payloads when dev server 
     fetch(`${baseUrl}/izin-dispensasi`, { headers: guruHeaders, redirect: 'manual' }),
     fetch(`${baseUrl}/izin-dispensasi`, { headers: adminHeaders, redirect: 'manual' }),
     fetch(`${baseUrl}/profil-siswa`, { headers: siswaHeaders, redirect: 'manual' }),
+    fetch(`${baseUrl}/api/holidays/national?year=2026`, { headers: guruHeaders }),
+    fetch(`${baseUrl}/api/holidays/national?year=2026`, { headers: siswaHeaders }),
+    fetch(`${baseUrl}/api/attendance/cron-status`, { headers: adminHeaders }),
   ]);
   assert.equal(siswaCleanupRes.status, 403);
   assert.equal(guruIzinPageRes.status, 302);
   assert.equal(adminIzinPageRes.status, 200);
   assert.equal(siswaProfilRes.status, 200);
+  assert.equal(guruNatRes.status, 403);
+  assert.equal(siswaNatRes.status, 403);
+  assert.equal(adminCronRes.status, 200);
+  const cronJson = await adminCronRes.json();
+  assert.equal(typeof cronJson.initialized, 'boolean');
 });

@@ -1,8 +1,4 @@
 import { turso, initDatabase } from './tursoClient';
-import fs from 'node:fs';
-import path from 'node:path';
-
-const schedulesPath = path.resolve('src/data/schedules.json');
 
 export interface ScheduleItem {
   id: string;
@@ -69,12 +65,7 @@ export async function getSchedules(): Promise<ScheduleItem[]> {
       notifyLeadDays: Number(r.notify_lead_days || 0),
     }));
   } catch (err) {
-    console.error('Turso getSchedules error, fallback ke local JSON:', err);
-    try {
-      if (fs.existsSync(schedulesPath)) {
-        return JSON.parse(fs.readFileSync(schedulesPath, 'utf-8'));
-      }
-    } catch {}
+    console.error('Turso getSchedules error:', err);
     return [];
   }
 }
@@ -131,21 +122,6 @@ export async function saveSchedule(item: Partial<ScheduleItem>): Promise<Schedul
     args: [id, title, category, day, date, timeStart, timeEnd, room, classTarget, instructor, color, visibility, startDate, endDate, notifyLeadDays],
   });
 
-  // Perbarui file acuan schedules.json lokal (opsional, diabaikan di filesystem read-only)
-  try {
-    let list: ScheduleItem[] = [];
-    if (fs.existsSync(schedulesPath)) {
-      list = JSON.parse(fs.readFileSync(schedulesPath, 'utf-8'));
-    }
-    const existIdx = list.findIndex((s) => s.id === id);
-    if (existIdx >= 0) {
-      list[existIdx] = fullItem;
-    } else {
-      list.push(fullItem);
-    }
-    fs.writeFileSync(schedulesPath, JSON.stringify(list, null, 2), 'utf-8');
-  } catch {}
-
   return fullItem;
 }
 
@@ -156,23 +132,11 @@ export async function deleteSchedule(id: string): Promise<boolean> {
     args: [id],
   });
 
-  if (fs.existsSync(schedulesPath)) {
-    try {
-      const list: ScheduleItem[] = JSON.parse(fs.readFileSync(schedulesPath, 'utf-8'));
-      const filtered = list.filter((s) => s.id !== id);
-      fs.writeFileSync(schedulesPath, JSON.stringify(filtered, null, 2), 'utf-8');
-    } catch {}
-  }
-
   return true;
 }
 
 export async function clearAllSchedules(): Promise<boolean> {
   await initDatabase();
   await turso.execute('DELETE FROM schedules;');
-  try {
-    fs.writeFileSync(schedulesPath, JSON.stringify([], null, 2), 'utf-8');
-  } catch {}
-
   return true;
 }

@@ -1,5 +1,6 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
+import { getVerifiedSession, jsonAuthError } from '../../../utils/authSession';
 
 interface NationalHolidayItem {
   date: string;
@@ -92,7 +93,15 @@ async function fetchFromNagerDate(year: number): Promise<NationalHolidayItem[]> 
     .filter((i) => i.date.startsWith(String(year)) && i.label.length > 0);
 }
 
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ request, cookies, url }) => {
+  const session = getVerifiedSession(request, cookies);
+  if (!session) {
+    return jsonAuthError('Sesi login diperlukan untuk mengakses kalender libur nasional.', 401);
+  }
+  if (!session.isAdmin) {
+    return jsonAuthError('Akses Ditolak: Hanya Admin/Kepsek/Waka yang berhak memuat kalender libur nasional.', 403);
+  }
+
   const rawYear = Number(url.searchParams.get('year'));
   const currentYear = new Date().getFullYear();
   const year = Number.isFinite(rawYear) && rawYear >= 2020 && rawYear <= 2035 ? rawYear : currentYear;

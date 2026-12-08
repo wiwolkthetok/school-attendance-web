@@ -67,36 +67,32 @@ import Layout from "../layouts/Layout.astro";
         <button
           type="button"
           data-book-cat="hadir"
-          class="book-cat-tab min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl bg-white/80 border border-amber-900/15 text-slate-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95"
+          class="book-cat-tab min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl bg-white/80 border border-amber-900/15 text-slate-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer active:scale-95"
         >
-          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
           <span class="truncate">Hadir</span>
           <span id="tab-count-hadir" class="text-[10px] font-mono opacity-75">0</span>
         </button>
         <button
           type="button"
           data-book-cat="terlambat"
-          class="book-cat-tab min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl bg-white/80 border border-amber-900/15 text-slate-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95"
+          class="book-cat-tab min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl bg-white/80 border border-amber-900/15 text-slate-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer active:scale-95"
         >
-          <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
           <span class="truncate">Telat</span>
           <span id="tab-count-terlambat" class="text-[10px] font-mono opacity-75">0</span>
         </button>
         <button
           type="button"
           data-book-cat="izin"
-          class="book-cat-tab min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl bg-white/80 border border-amber-900/15 text-slate-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95"
+          class="book-cat-tab min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl bg-white/80 border border-amber-900/15 text-slate-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer active:scale-95"
         >
-          <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
           <span class="truncate">Izin</span>
           <span id="tab-count-izin" class="text-[10px] font-mono opacity-75">0</span>
         </button>
         <button
           type="button"
           data-book-cat="alpa"
-          class="book-cat-tab min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl bg-white/80 border border-amber-900/15 text-slate-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95"
+          class="book-cat-tab min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl bg-white/80 border border-amber-900/15 text-slate-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer active:scale-95"
         >
-          <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
           <span class="truncate">Alpa</span>
           <span id="tab-count-alpa" class="text-[10px] font-mono opacity-75">0</span>
         </button>
@@ -172,6 +168,8 @@ import Layout from "../layouts/Layout.astro";
         <!-- BUKU DUA HALAMAN TERBUKA -->
         <div
           id="book-main-spread"
+          data-session-id={session.id}
+          data-session-role={session.role}
           class="relative w-full bg-[#fdfbf7] rounded-2xl sm:rounded-3xl shadow-[0_22px_60px_-15px_rgba(45,26,10,0.24),0_8px_20px_-6px_rgba(45,26,10,0.12)] border-2 border-amber-900/25 overflow-hidden transform-gpu transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] opacity-0 scale-95 translate-y-6"
         >
           <!-- Efek Lipatan Spine Tengah Buku Fisik (Center Crease Shadow) -->
@@ -212,7 +210,7 @@ import Layout from "../layouts/Layout.astro";
                   </div>
                   <span
                     id="book-category-pill"
-                    class="text-[9px] sm:text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-white border border-amber-900/20 text-slate-700 shadow-2xs whitespace-nowrap"
+                    class="text-[10px] sm:text-[11px] font-mono font-bold text-slate-700 whitespace-nowrap"
                   >
                     REGULER
                   </span>
@@ -234,7 +232,7 @@ import Layout from "../layouts/Layout.astro";
                       -
                     </p>
                   </div>
-                  <span class="text-[8.5px] sm:text-[9.5px] font-mono font-bold text-blue-800 bg-blue-100/60 px-2 py-0.5 rounded border border-blue-200 shrink-0">
+                  <span class="text-[10px] sm:text-[11px] font-mono font-semibold text-blue-700 shrink-0">
                     Semester Berjalan
                   </span>
                 </div>
@@ -299,7 +297,7 @@ import Layout from "../layouts/Layout.astro";
                   </h3>
                   <span
                     id="book-logs-count-badge"
-                    class="text-[9.5px] sm:text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200"
+                    class="text-[10px] sm:text-[11px] font-mono font-semibold text-slate-600"
                   >
                     0 Catatan
                   </span>
@@ -340,6 +338,7 @@ import Layout from "../layouts/Layout.astro";
 
   <script>
     import { partitionRaporLogs, buildHadirEvaluationNote } from "../scripts/raporBookshelf";
+    import { renderRectStamp } from "../utils/statusStamp";
 
     let activeCivitas: any = null;
     let allCivitasLogs: any[] = [];
@@ -383,9 +382,17 @@ import Layout from "../layouts/Layout.astro";
         const rawAuth = localStorage.getItem("auth_civitas");
         if (rawAuth) authCivitas = JSON.parse(rawAuth);
       } catch {}
-      const authRole = localStorage.getItem("auth_role") || "";
-      if (authRole === "siswa" && authCivitas?.id) {
-        studentId = authCivitas.id;
+      const authRole =
+        spreadEl?.dataset.sessionRole ||
+        document.body.dataset.sessionRole ||
+        localStorage.getItem("auth_role") ||
+        "";
+      const fallbackSessionId =
+        spreadEl?.dataset.sessionId || document.body.dataset.sessionId || "";
+      if (authRole === "siswa") {
+        studentId = fallbackSessionId || authCivitas?.id || studentId;
+      } else if (!studentId && fallbackSessionId) {
+        studentId = fallbackSessionId;
       }
 
       try {
@@ -586,8 +593,11 @@ import Layout from "../layouts/Layout.astro";
 
       if (studentName) studentName.textContent = activeCivitas?.name || "-";
       if (studentMeta) {
+        const isStaffMeta = activeCivitas?.role === "admin" || activeCivitas?.role === "guru";
         const roleLabel = activeCivitas?.role === "admin" ? "NIP Admin" : activeCivitas?.role === "guru" ? "NUPTK" : "NISN";
-        studentMeta.textContent = `${activeCivitas?.className || "Siswa"} • ${roleLabel}: ${activeCivitas?.identifier || activeCivitas?.id || "-"}`;
+        const classLabel = activeCivitas?.className || (activeCivitas?.role === "admin" ? "Administrator" : activeCivitas?.role === "guru" ? "Dewan Guru" : "Belum Diisi");
+        const idVal = activeCivitas?.identifier || (isStaffMeta ? activeCivitas?.id || "-" : "-");
+        studentMeta.textContent = `${classLabel} • ${roleLabel}: ${idVal}`;
       }
 
       const { hadirLogs: hadirList, terlambatLogs: terlambatList, izinLogs: izinList, alpaLogs: alpaList, ratio } =
@@ -711,14 +721,7 @@ import Layout from "../layouts/Layout.astro";
         izin: "Berkas izin / dispensasi resmi",
         alpa: "Dicatat otomatis sistem harian (tanpa tap RFID)",
       };
-      const badgeStyleMap: Record<string, string> = {
-        hadir: "bg-emerald-50 text-emerald-800 border-emerald-200",
-        terlambat: "bg-amber-50 text-amber-800 border-amber-200",
-        izin: "bg-indigo-50 text-indigo-800 border-indigo-200",
-        alpa: "bg-rose-50 text-rose-800 border-rose-200",
-      };
       const defaultNote = defaultNoteMap[category] || defaultNoteMap.hadir;
-      const badgeStyle = badgeStyleMap[category] || badgeStyleMap.hadir;
 
       container.innerHTML = list
         .map(
@@ -731,9 +734,7 @@ import Layout from "../layouts/Layout.astro";
             </div>
             <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeBookHtml(item.note || defaultNote)}</p>
           </div>
-          <span class="text-[10px] font-mono font-bold px-2.5 py-1 rounded-md border shrink-0 ${badgeStyle}">
-            ${escapeBookHtml(item.status || defaultBadge)}
-          </span>
+          ${renderRectStamp(item.status || defaultBadge, item.status || category)}
         </div>
       `,
         )

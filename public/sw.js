@@ -4,12 +4,13 @@
  * Menyediakan kapabilitas offline 100% compliant PWA dengan strategi Network-First.
  */
 
-const CACHE_NAME = 'smart-absen-v4';
+const CACHE_NAME = 'smart-absen-v7';
+const PUBLIC_HTML_ROUTES = new Set(['/login', '/offline.html']);
 const PRECACHE_ASSETS = [
-  '/',
   '/offline.html',
   '/manifest.webmanifest',
   '/manifest.json',
+  '/assets/font/LOUREND.ttf',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable.png',
@@ -62,33 +63,69 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // A. Permintaan Navigasi Halaman (HTML)
+  // A. Permintaan Navigasi Halaman (HTML): hanya cache rute publik
   if (req.mode === 'navigate') {
+    const isPublicRoute = PUBLIC_HTML_ROUTES.has(url.pathname);
     event.respondWith(
       fetch(req)
         .then((response) => {
-          if (response && response.status === 200) {
+          if (isPublicRoute && response && response.status === 200 && !response.redirected) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match(req);
-          if (cached) return cached;
+          if (isPublicRoute) {
+            const cached = await caches.match(req);
+            if (cached) return cached;
+          }
           const offlinePage = await caches.match('/offline.html');
-          if (offlinePage) return offlinePage;
-          return caches.match('/');
+          return offlinePage || Response.error();
         })
     );
     return;
   }
 
-  // B. Asset Statis (CSS, JS, Gambar, Font, Manifest)
+  // B. Asset Statis (CSS, JS, Gambar, Font, Manifest): Stale-While-Revalidate agar buka halaman & font instan
+  const isStaticAsset =
+    url.pathname.startsWith('/assets/') ||
+    url.pathname.startsWith('/icons/') ||
+    url.pathname.startsWith('/_astro/') ||
+    /\.(?:css|js|ttf|otf|woff2?|png|jpe?g|svg|ico|webp|webmanifest|json)$/i.test(url.pathname);
+
+  if (isStaticAsset) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(req).then((cached) => {
+          const networkPromise = fetch(req)
+            .then((response) => {
+              const contentType = response?.headers?.get('content-type') || '';
+              if (response && response.status === 200 && !response.redirected && !contentType.includes('text/html')) {
+                cache.put(req, response.clone());
+              }
+              return response;
+            })
+            .catch(() => cached);
+          return cached || networkPromise;
+        })
+      )
+    );
+    return;
+  }
+
+  // C. Permintaan lainnya - cegah HTML privat masuk cache
   event.respondWith(
     fetch(req)
       .then((response) => {
-        if (response && response.status === 200) {
+        const contentType = response?.headers?.get('content-type') || '';
+        const isHtml = contentType.includes('text/html');
+        if (
+          response &&
+          response.status === 200 &&
+          !response.redirected &&
+          (!isHtml || PUBLIC_HTML_ROUTES.has(url.pathname))
+        ) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         }

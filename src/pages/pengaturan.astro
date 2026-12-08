@@ -22,37 +22,24 @@ import Layout from "../layouts/Layout.astro";
   <div class="flex flex-col gap-6 max-w-7xl mx-auto w-full">
     <!-- Top Action Bar -->
     <div
-      class="p-5 sm:p-6 bg-white rounded-xl shadow-xs border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4"
+      class="p-5 sm:p-6 bg-white rounded-2xl shadow-xs border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
     >
-      <div>
-        <div class="flex items-center gap-2 mb-1">
-          <span
-            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold text-[11px]"
-          >
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            Server Online
-          </span>
-        </div>
-        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-          Pengaturan Sistem
-        </h1>
-        <p class="text-xs text-slate-400 mt-0.5">
-          Konfigurasi jam operasional dan notifikasi presensi.
-        </p>
-      </div>
+      <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+        Pengaturan Sistem
+      </h1>
 
       <div class="flex items-center gap-2">
         <button
           id="btn-reset-settings"
           type="button"
-          class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer"
+          class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
         >
           Reset Default
         </button>
         <button
           id="btn-save-settings"
           type="button"
-          class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-2xs transition cursor-pointer active:scale-95 flex items-center gap-1.5"
+          class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-2xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer flex items-center gap-1.5"
         >
           <span class="material-symbols-outlined text-sm">save</span>
           <span>Simpan</span>
@@ -61,40 +48,21 @@ import Layout from "../layouts/Layout.astro";
     </div>
 
     <!-- Grid 1: Operational Hours & Vocational Rules -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
       <!-- Card 1: Jam Operasional Gerbang -->
       <section
-        class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4 flex flex-col justify-between"
+        class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-5"
       >
         <div class="space-y-4">
-          <div
-            class="flex items-start justify-between border-b border-slate-100 pb-3"
-          >
-            <div class="flex items-center gap-2.5">
-              <div
-                class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold"
-              >
-                <span class="material-symbols-outlined text-lg">schedule</span>
-              </div>
-              <div>
-                <h2 class="text-sm font-bold text-slate-900">
-                  Jam Operasional
-                </h2>
-                <p class="text-xs text-slate-400">
-                  Waktu gerbang dan toleransi presensi.
-                </p>
-              </div>
-            </div>
-            <span
-              class="px-2.5 py-0.5 text-[10px] bg-slate-100 text-slate-600 font-semibold rounded-full border border-slate-200/60"
-            >
-              KBM Reguler
-            </span>
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-sm font-bold text-slate-900">
+              Jam Operasional
+            </h2>
           </div>
 
           <!-- Section Sesi Pagi -->
           <div>
-            <span class="text-[10px] uppercase font-mono tracking-wider text-slate-400 block mb-2 font-semibold">
+            <span class="text-xs font-semibold text-slate-500 block mb-2.5">
               Sesi Masuk Pagi
             </span>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -129,10 +97,9 @@ import Layout from "../layouts/Layout.astro";
               <div>
                 <label
                   for="jam-toleransi-input"
-                  class="block text-[11px] font-medium text-amber-700 mb-1 flex items-center justify-between"
+                  class="block text-[11px] font-medium text-amber-700 mb-1"
                 >
-                  <span>Tutup Toleransi</span>
-                  <span class="text-[9px] px-1 rounded bg-amber-50 border border-amber-200 font-mono">Telat</span>
+                  Tutup Toleransi (Telat)
                 </label>
                 <input
                   id="jam-toleransi-input"
@@ -145,8 +112,8 @@ import Layout from "../layouts/Layout.astro";
           </div>
 
           <!-- Section Sesi Pulang -->
-          <div class="pt-2 border-t border-slate-100">
-            <span class="text-[10px] uppercase font-mono tracking-wider text-slate-400 block mb-2 font-semibold">
+          <div class="pt-3 border-t border-slate-100">
+            <span class="text-xs font-semibold text-slate-500 block mb-2.5">
               Sesi Kepulangan
             </span>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -167,10 +134,9 @@ import Layout from "../layouts/Layout.astro";
               <div>
                 <label
                   for="jam-tutup-pulang-input"
-                  class="block text-[11px] font-medium text-rose-700 mb-1 flex items-center justify-between"
+                  class="block text-[11px] font-medium text-rose-700 mb-1"
                 >
-                  <span>Tutup Pulang</span>
-                  <span class="text-[9px] px-1 rounded bg-rose-50 border border-rose-200 font-mono">Batas Bolos</span>
+                  Tutup Pulang (Batas Bolos)
                 </label>
                 <input
                   id="jam-tutup-pulang-input"
@@ -227,29 +193,10 @@ import Layout from "../layouts/Layout.astro";
         class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4 flex flex-col justify-between"
       >
         <div class="space-y-4">
-          <div
-            class="flex items-start justify-between border-b border-slate-100 pb-3"
-          >
-            <div class="flex items-center gap-2.5">
-              <div
-                class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold"
-              >
-                <span class="material-symbols-outlined text-lg">gavel</span>
-              </div>
-              <div>
-                <h2 class="text-sm font-bold text-slate-900">
-                  Batas Peringatan SP
-                </h2>
-                <p class="text-xs text-slate-400">
-                  Kriteria teguran dan panggilan BK.
-                </p>
-              </div>
-            </div>
-            <span
-              class="px-2.5 py-0.5 text-[10px] bg-indigo-50 text-indigo-700 font-semibold rounded-full border border-indigo-200/60"
-            >
-              Kedisiplinan
-            </span>
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-sm font-bold text-slate-900">
+              Batas Peringatan SP
+            </h2>
           </div>
 
           <!-- Select Inputs -->
@@ -303,74 +250,29 @@ import Layout from "../layouts/Layout.astro";
               </div>
             </div>
           </div>
-
-          <!-- Information Tiles to Balance Card Height -->
-          <div class="space-y-2 pt-1">
-            <span class="text-[10px] uppercase font-mono tracking-wider text-slate-400 block font-semibold">
-              Skema Konsekuensi Kedisiplinan
-            </span>
-            <div class="grid grid-cols-1 gap-2 text-xs">
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                  <span class="font-medium text-slate-700">Teguran Wali Kelas</span>
-                </div>
-                <span class="text-[11px] font-mono text-slate-400">Notifikasi WhatsApp</span>
-              </div>
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                  <span class="font-medium text-slate-700">Panggilan Orang Tua / BK</span>
-                </div>
-                <span class="text-[11px] font-mono text-slate-400">Surat Resmi</span>
-              </div>
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                  <span class="font-medium text-slate-700">Evaluasi Bolos Siang</span>
-                </div>
-                <span class="text-[11px] font-mono font-bold text-rose-600">Sesuai Aturan</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
-          <span>Otomatisasi Poin Aktif</span>
-          <span class="text-emerald-600 font-semibold flex items-center gap-1">
-            <span class="material-symbols-outlined text-xs">check_circle</span>
-            Sinkron Realtime
-          </span>
         </div>
       </section>
     </div>
 
     <!-- Card 3: Backup Data & Keamanan -->
     <section
-      class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5 sm:p-6"
+      class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6"
     >
       <div
         class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
       >
-        <div class="flex items-center gap-2.5">
-          <div
-            class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center font-bold"
-          >
-            <span class="material-symbols-outlined text-lg">database</span>
-          </div>
-          <div>
-            <h2 class="text-sm font-bold text-slate-900">
-              Pencadangan Data
-            </h2>
-            <p class="text-xs text-slate-400">
-              Cadangkan rekaman presensi dan konfigurasi ke berkas lokal.
-            </p>
-          </div>
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">
+            Pencadangan Data
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Unduh salinan log presensi dan konfigurasi.
+          </p>
         </div>
         <button
           type="button"
           id="btn-download-backup"
-          class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+          class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
         >
           <span class="material-symbols-outlined text-sm text-slate-600">download</span>
           <span>Unduh Cadangan</span>
@@ -379,20 +281,15 @@ import Layout from "../layouts/Layout.astro";
     </section>
 
     <!-- Card 5: Sesi Akun & Keluar Sistem -->
-    <section class="bg-white rounded-xl border border-rose-100/80 shadow-xs p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold shrink-0">
-          <span class="material-symbols-outlined text-xl">logout</span>
-        </div>
-        <div>
-          <h2 class="text-sm font-bold text-slate-900">Sesi Akun & Logout</h2>
-          <p class="text-xs text-slate-500">Akhiri sesi login civitas akademik pada perangkat ini secara aman.</p>
-        </div>
+    <section class="bg-white rounded-2xl border border-rose-100/80 shadow-xs p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900">Sesi Akun & Keluar</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Akhiri sesi login pada perangkat ini.</p>
       </div>
       <button
         type="button"
         id="btn-settings-logout"
-        class="px-4 py-2.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shrink-0"
+        class="px-4 py-2.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
       >
         <span class="material-symbols-outlined text-sm">logout</span>
         <span>Keluar Sistem</span>
@@ -571,25 +468,45 @@ import Layout from "../layouts/Layout.astro";
         if (jamPulangInput) jamPulangInput.value = "13:30";
         if (jamTutupPulangInput) jamTutupPulangInput.value = "15:00";
       } else {
-        const now = new Date();
-        const curM = now.getHours() * 60 + now.getMinutes();
+        const wibParts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).formatToParts(new Date());
+        const wibH = Number(wibParts.find((p) => p.type === "hour")?.value || 0) % 24;
+        const wibM = Number(wibParts.find((p) => p.type === "minute")?.value || 0);
+        const curM = wibH * 60 + wibM;
+        const clampM = (m: number) => Math.max(0, Math.min(23 * 60 + 58, m));
         if (type === "hadir") {
-          if (jamBukaInput) jamBukaInput.value = toHHMM(curM - 30);
-          if (jamMasukInput) jamMasukInput.value = toHHMM(curM + 20);
-          if (jamToleransiInput) jamToleransiInput.value = toHHMM(curM + 45);
-          if (jamPulangInput) jamPulangInput.value = toHHMM(curM + 180);
+          const buka = clampM(curM - 30);
+          const masuk = clampM(Math.max(buka + 5, curM + 20));
+          const toleransi = clampM(Math.max(masuk + 5, curM + 45));
+          const pulang = clampM(Math.max(toleransi + 5, curM + 180));
+          if (jamBukaInput) jamBukaInput.value = toHHMM(buka);
+          if (jamMasukInput) jamMasukInput.value = toHHMM(masuk);
+          if (jamToleransiInput) jamToleransiInput.value = toHHMM(toleransi);
+          if (jamPulangInput) jamPulangInput.value = toHHMM(pulang);
           if (jamTutupPulangInput) jamTutupPulangInput.value = "23:59";
         } else if (type === "telat") {
-          if (jamBukaInput) jamBukaInput.value = toHHMM(curM - 45);
-          if (jamMasukInput) jamMasukInput.value = toHHMM(curM - 10);
-          if (jamToleransiInput) jamToleransiInput.value = toHHMM(curM + 30);
-          if (jamPulangInput) jamPulangInput.value = toHHMM(curM + 180);
+          const buka = clampM(curM - 45);
+          const masuk = clampM(Math.max(buka + 5, curM - 10));
+          const toleransi = clampM(Math.max(masuk + 5, curM + 30));
+          const pulang = clampM(Math.max(toleransi + 5, curM + 180));
+          if (jamBukaInput) jamBukaInput.value = toHHMM(buka);
+          if (jamMasukInput) jamMasukInput.value = toHHMM(masuk);
+          if (jamToleransiInput) jamToleransiInput.value = toHHMM(toleransi);
+          if (jamPulangInput) jamPulangInput.value = toHHMM(pulang);
           if (jamTutupPulangInput) jamTutupPulangInput.value = "23:59";
         } else if (type === "pulang") {
-          if (jamBukaInput) jamBukaInput.value = "06:00";
-          if (jamMasukInput) jamMasukInput.value = toHHMM(curM - 60);
-          if (jamToleransiInput) jamToleransiInput.value = toHHMM(curM - 30);
-          if (jamPulangInput) jamPulangInput.value = toHHMM(curM - 15);
+          const buka = clampM(Math.min(6 * 60, curM - 90));
+          const masuk = clampM(Math.max(buka + 5, curM - 60));
+          const toleransi = clampM(Math.max(masuk + 5, curM - 30));
+          const pulang = clampM(Math.max(toleransi + 5, curM - 15));
+          if (jamBukaInput) jamBukaInput.value = toHHMM(buka);
+          if (jamMasukInput) jamMasukInput.value = toHHMM(masuk);
+          if (jamToleransiInput) jamToleransiInput.value = toHHMM(toleransi);
+          if (jamPulangInput) jamPulangInput.value = toHHMM(pulang);
           if (jamTutupPulangInput) jamTutupPulangInput.value = "23:59";
         }
       }
@@ -660,7 +577,9 @@ import Layout from "../layouts/Layout.astro";
         sessionStorage.removeItem("auth_active");
         sessionStorage.removeItem("bypass_login");
         document.cookie = "auth_session=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
-        window.location.replace("/login");
+        fetch("/api/auth/logout", { method: "POST" }).catch(() => {}).finally(() => {
+          window.location.replace("/login");
+        });
       }
     });
 

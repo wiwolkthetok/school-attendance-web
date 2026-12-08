@@ -18,9 +18,14 @@ const SESSION_TTL_SEC = 86400; // 24 jam
 
 function getSecret(): string {
   const metaEnv = (import.meta as any).env || {};
+  const explicitSecret = metaEnv.SESSION_SECRET || process.env.SESSION_SECRET;
+  if (explicitSecret) return explicitSecret;
+
+  if (process.env.VERCEL && process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET environment variable is required in production.');
+  }
+
   return (
-    metaEnv.SESSION_SECRET ||
-    process.env.SESSION_SECRET ||
     metaEnv.TURSO_AUTH_TOKEN ||
     process.env.TURSO_AUTH_TOKEN ||
     'smk-maarif-attendance-session-secret-v1'

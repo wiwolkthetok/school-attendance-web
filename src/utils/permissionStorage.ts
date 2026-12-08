@@ -1,9 +1,5 @@
 import { turso, initDatabase } from './tursoClient';
 import { getHolidays, isHolidayDate, eachDateInRange } from './holidayStorage';
-import fs from 'node:fs';
-import path from 'node:path';
-
-const permissionsPath = path.resolve('src/data/permissions.json');
 
 export interface Permission {
   id: string;
@@ -63,18 +59,8 @@ export async function getPermissions(forceRefresh = false): Promise<Permission[]
     cachedPermissionsTime = Date.now();
     return result;
   } catch (err) {
-    console.error('Turso getPermissions error, fallback ke local JSON:', err);
-    try {
-      if (fs.existsSync(permissionsPath)) {
-        const raw = JSON.parse(fs.readFileSync(permissionsPath, 'utf-8'));
-        cachedPermissions = raw;
-        cachedPermissionsTime = Date.now();
-        return raw;
-      }
-      return [];
-    } catch {
-      return [];
-    }
+    console.error('Turso getPermissions error:', err);
+    return cachedPermissions || [];
   }
 }
 
@@ -102,21 +88,6 @@ export async function savePermission(data: Omit<Permission, 'id'>): Promise<Perm
       newPerm.photoProof || '',
     ],
   });
-
-  // Perbarui file lokal permissions.json (opsional, diabaikan di filesystem read-only)
-  try {
-    let list: Permission[] = [];
-    if (fs.existsSync(permissionsPath)) {
-      list = JSON.parse(fs.readFileSync(permissionsPath, 'utf-8'));
-    }
-    const existIdx = list.findIndex((p) => p.id === id);
-    if (existIdx >= 0) {
-      list[existIdx] = newPerm;
-    } else {
-      list.push(newPerm);
-    }
-    fs.writeFileSync(permissionsPath, JSON.stringify(list, null, 2), 'utf-8');
-  } catch {}
 
   invalidatePermissionsCache();
   return newPerm;
