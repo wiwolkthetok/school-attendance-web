@@ -1706,125 +1706,154 @@ import Layout from "../layouts/Layout.astro";
            SECTION 3: LINIMASA & JEJAK PRESENSI KBM
            ========================================== -->
       <section id="sec-timeline" class="profile-section hidden space-y-6">
-        <div class="rounded-xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-5">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="text-xs sm:text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                <span class="material-symbols-outlined text-blue-600 text-base">
-                  history
-                </span>
-                <span id="timeline-title-text">
-                  History Presensi & Jejak Aktivitas
-                </span>
-              </h3>
-              <p
-                id="timeline-card-desc"
-                class="text-[10px] text-slate-400 font-normal mt-0.5"
-              >
-                Jejak presensi gerbang, status perizinan, dan akumulasi poin
-                siswa.
-              </p>
-            </div>
-            <span class="text-[11px] font-mono font-semibold text-slate-600">
-              Semester Ganjil
-            </span>
-          </div>
-
-          <!-- Timeline Connector Container -->
-          <div class="relative pl-6 space-y-4">
-            <div class="absolute left-2 top-3 bottom-3 w-px bg-slate-200 -translate-x-1/2"></div>
-
-            <!-- ITEM 1: Presensi Hari Ini -->
-            <div class="relative group">
-              <div class="absolute -left-6 top-4 w-4 h-4 rounded-full bg-white border-2 border-blue-600 shadow-2xs -translate-x-1/2 flex items-center justify-center">
-                <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+        <div class="rounded-[2rem] border border-black/5 bg-slate-50/70 p-1.5">
+          <div class="rounded-[calc(2rem-0.375rem)] bg-white border border-slate-200/80 p-5 sm:p-8 space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div>
+                <h3 class="text-sm sm:text-base font-black text-slate-900 tracking-tight flex items-center gap-2">
+                  <span class="material-symbols-outlined text-blue-700 text-lg" aria-hidden="true">
+                    history
+                  </span>
+                  <span id="timeline-title-text">
+                    History Presensi &amp; Jejak Aktivitas
+                  </span>
+                </h3>
+                <p
+                  id="timeline-card-desc"
+                  class="text-[11px] text-slate-500 mt-0.5"
+                >
+                  Jejak presensi gerbang, poin disiplin, dan perizinan siswa.
+                </p>
               </div>
-              <div class="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-colors flex items-center justify-between gap-4">
-                <div class="space-y-1 min-w-0">
-                  <h4
-                    id="timeline-item1-title"
-                    class="text-xs font-bold text-slate-900"
-                  >
-                    Presensi Gerbang Hari Ini
-                  </h4>
-                  <p id="timeline-presensi-desc" class="text-xs text-slate-500">
-                    Belum ada pemindaian kartu RFID siswa pada hari ini.
-                  </p>
-                  <div class="text-[10px] font-mono text-slate-400 pt-0.5">
-                    ID Transaksi:{" "}
-                    <span id="timeline-presensi-id">MENUNGGU-SCAN</span>
+              <span class="text-[11px] font-mono font-semibold text-slate-600">
+                Semester Ganjil
+              </span>
+            </div>
+
+            <!-- Pilar Tengah Bernomor 01-04 Selang-Seling -->
+            <style>
+              .history-spine-pillar {
+                display: none;
+              }
+              .history-spine-row {
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+              }
+              .history-spine-num {
+                background-color: #1e3a8a;
+                color: #ffffff;
+                border-radius: 0.75rem;
+                padding: 0.25rem 0.75rem;
+                font-size: 1rem;
+              }
+              @media (min-width: 768px) {
+                .history-spine-pillar {
+                  display: block;
+                  position: absolute;
+                  left: 50%;
+                  top: 0;
+                  bottom: 0;
+                  width: 96px;
+                  transform: translateX(-50%);
+                  background-color: #1e3a8a;
+                  border-radius: 1.25rem;
+                  z-index: 0;
+                }
+                .history-spine-row {
+                  display: grid;
+                  grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
+                  align-items: center;
+                  gap: 0;
+                }
+                .history-spine-num {
+                  background-color: transparent;
+                  padding: 0;
+                  font-size: 1.875rem;
+                }
+              }
+            </style>
+            <div class="relative max-w-4xl mx-auto py-2 space-y-6 md:space-y-8">
+              <div class="history-spine-pillar" aria-hidden="true"></div>
+
+              <!-- 01: Presensi Hari Ini (Kiri) -->
+              <div class="relative z-10 history-spine-row">
+                <div class="order-2 md:order-1 md:pr-6">
+                  <div class="p-4 rounded-2xl bg-slate-50/80 md:bg-white border border-slate-200/80 space-y-2 md:text-right">
+                    <div class="flex items-center justify-between md:justify-end gap-2 flex-wrap">
+                      <h4 id="timeline-item1-title" class="text-xs font-extrabold text-slate-900">
+                        Presensi Gerbang Hari Ini
+                      </h4>
+                      <div id="timeline-presensi-badge" class="shrink-0"></div>
+                    </div>
+                    <p id="timeline-presensi-desc" class="text-xs text-slate-600">
+                      Belum ada pemindaian kartu RFID siswa pada hari ini.
+                    </p>
+                    <div class="text-[10px] font-mono text-slate-400">
+                      ID Transaksi: <span id="timeline-presensi-id">MENUNGGU-SCAN</span>
+                    </div>
                   </div>
                 </div>
-                <div id="timeline-presensi-badge" class="shrink-0"></div>
-              </div>
-            </div>
-
-            <!-- ITEM 2: Status Pemberitahuan Poin Kedisiplinan -->
-            <div id="timeline-item-poin-node" class="relative group">
-              <div
-                id="timeline-poin-dot"
-                class="absolute -left-6 top-4 w-4 h-4 rounded-full bg-white border-2 border-emerald-500 shadow-2xs -translate-x-1/2 flex items-center justify-center"
-              >
-                <span
-                  id="timeline-poin-dot-inner"
-                  class="w-1.5 h-1.5 rounded-full bg-emerald-500"
-                ></span>
-              </div>
-              <div
-                id="timeline-poin-card"
-                class="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-colors space-y-2"
-              >
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h4
-                      id="timeline-poin-title"
-                      class="text-xs font-bold text-slate-900"
-                    >
-                      Poin Kedisiplinan
-                    </h4>
-                    <span
-                      id="timeline-poin-badge"
-                      class="text-[11px] font-mono font-bold uppercase text-emerald-700"
-                    >
-                      100 Poin (Utuh)
-                    </span>
-                    <span
-                      id="timeline-poin-remaining"
-                      class="text-[11px] font-mono font-semibold text-slate-600"
-                    >
-                      Sisa 100 Poin
-                    </span>
-                  </div>
-                  <span class="text-[10px] font-mono text-slate-400 flex items-center gap-1">
-                    <span class="material-symbols-outlined text-xs text-slate-400">
-                      verified_user
-                    </span>
-                    <span>Reset oleh Kepsek / Waka</span>
+                <div class="order-1 md:order-2 flex items-center md:justify-center">
+                  <span class="history-spine-num inline-flex items-center justify-center font-mono font-black tracking-tight">
+                    01
                   </span>
                 </div>
-                <p id="timeline-poin-subtitle" class="text-xs text-slate-500">
-                  Pemberitahuan otomatis jika terdapat pemotongan poin akibat
-                  keterlambatan, alpa, atau bolos.
-                </p>
-                <div id="timeline-poin-detail-box">
-                  <!-- Render dinamis via JS -->
+                <div class="hidden md:flex order-3 md:pl-6 justify-start">
+                  <div class="w-20 h-20 rounded-full bg-blue-50 border border-blue-200/80 flex items-center justify-center text-blue-700">
+                    <span class="material-symbols-outlined text-3xl" aria-hidden="true">contactless</span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- ITEM 3: Status Perizinan & Pengajuan Izin Siswa -->
-            <div class="relative group">
-              <div class="absolute -left-6 top-4 w-4 h-4 rounded-full bg-white border-2 border-purple-500 shadow-2xs -translate-x-1/2 flex items-center justify-center">
-                <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
-              </div>
-              <div class="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-colors space-y-2">
-                <div class="flex items-center justify-between gap-3 flex-wrap">
-                  <div class="space-y-0.5 min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <h4
-                        id="timeline-item2-title"
-                        class="text-xs font-bold text-slate-900"
+              <!-- 02: Poin Kedisiplinan (Kanan) -->
+              <div id="timeline-item-poin-node" class="relative z-10 history-spine-row">
+                <div class="hidden md:flex order-1 md:pr-6 justify-end">
+                  <div id="timeline-poin-dot" class="w-20 h-20 rounded-full bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-700">
+                    <span id="timeline-poin-dot-inner" class="material-symbols-outlined text-3xl" aria-hidden="true">sports_score</span>
+                  </div>
+                </div>
+                <div class="order-1 md:order-2 flex items-center md:justify-center">
+                  <span class="history-spine-num inline-flex items-center justify-center font-mono font-black tracking-tight">
+                    02
+                  </span>
+                </div>
+                <div class="order-2 md:order-3 md:pl-6">
+                  <div
+                    id="timeline-poin-card"
+                    class="p-4 rounded-2xl bg-slate-50/80 md:bg-white border border-slate-200/80 space-y-2"
+                  >
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <h4 id="timeline-poin-title" class="text-xs font-extrabold text-slate-900">
+                        Poin Kedisiplinan
+                      </h4>
+                      <span
+                        id="timeline-poin-badge"
+                        class="text-[11px] font-mono font-bold uppercase text-emerald-700"
                       >
+                        100 Poin (Utuh)
+                      </span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-600 flex-wrap">
+                      <span id="timeline-poin-remaining" class="font-semibold">Sisa 100 Poin</span>
+                      <span class="text-[10px] text-slate-400">Reset oleh Kepsek / Waka</span>
+                    </div>
+                    <p id="timeline-poin-subtitle" class="text-xs text-slate-500">
+                      Pemberitahuan otomatis jika terdapat pemotongan poin.
+                    </p>
+                    <div id="timeline-poin-detail-box">
+                      <!-- Render dinamis via JS -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 03: Status Perizinan (Kiri) -->
+              <div class="relative z-10 history-spine-row">
+                <div class="order-2 md:order-1 md:pr-6">
+                  <div class="p-4 rounded-2xl bg-slate-50/80 md:bg-white border border-slate-200/80 space-y-2.5 md:text-right">
+                    <div class="flex items-center justify-between md:justify-end gap-2 flex-wrap">
+                      <h4 id="timeline-item2-title" class="text-xs font-extrabold text-slate-900">
                         Status Perizinan
                       </h4>
                       <span
@@ -1834,66 +1863,66 @@ import Layout from "../layouts/Layout.astro";
                         Nihil Izin
                       </span>
                     </div>
-                    <p id="timeline-izin-desc" class="text-xs text-slate-500">
+                    <p id="timeline-izin-desc" class="text-xs text-slate-600">
                       Tidak ada catatan izin aktif. Siswa aktif hadir di kelas.
                     </p>
                     <div id="timeline-item2-sub" class="hidden"></div>
-                  </div>
-
-                  <!-- Tombol Ajukan Izin Baru -->
-                  <div class="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      id="btn-open-modal-izin"
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200/80 font-semibold text-xs transition duration-150 cursor-pointer shadow-2xs"
-                    >
-                      <span class="material-symbols-outlined text-sm">
-                        post_add
-                      </span>
-                      <span id="btn-open-modal-izin-label">Ajukan Izin</span>
-                    </button>
+                    <div class="flex items-center md:justify-end">
+                      <button
+                        type="button"
+                        id="btn-open-modal-izin"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 font-bold text-xs transition duration-150 cursor-pointer"
+                      >
+                        <span class="material-symbols-outlined text-sm" aria-hidden="true">post_add</span>
+                        <span id="btn-open-modal-izin-label">Ajukan Izin</span>
+                      </button>
+                    </div>
+                    <div id="timeline-izin-actions-box" class="text-left">
+                      <!-- Render dinamis via JS -->
+                    </div>
                   </div>
                 </div>
-
-                <!-- Panel Status Penerimaan / Penolakan Izin -->
-                <div id="timeline-izin-actions-box">
-                  <!-- Render dinamis via JS -->
-                </div>
-              </div>
-            </div>
-
-            <!-- ITEM 4: Riwayat Jejak Presensi & Log Gerbang Siswa -->
-            <div id="timeline-item-history-node" class="relative group">
-              <div
-                id="timeline-history-dot"
-                class="absolute -left-6 top-4 w-4 h-4 rounded-full bg-white border-2 border-slate-400 shadow-2xs -translate-x-1/2 flex items-center justify-center"
-              >
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-              </div>
-              <div class="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-colors space-y-3">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <div class="flex items-center gap-2">
-                    <h4
-                      id="timeline-history-title"
-                      class="text-xs font-bold text-slate-900"
-                    >
-                      Riwayat Jejak Presensi Gerbang
-                    </h4>
-                    <span
-                      id="timeline-history-badge"
-                      class="text-[11px] font-mono font-semibold uppercase text-slate-600"
-                    >
-                      0 Log
-                    </span>
-                  </div>
-                  <span class="text-[10px] font-mono text-slate-400">
-                    Khusus Data Siswa Ini
+                <div class="order-1 md:order-2 flex items-center md:justify-center">
+                  <span class="history-spine-num inline-flex items-center justify-center font-mono font-black tracking-tight">
+                    03
                   </span>
                 </div>
+                <div class="hidden md:flex order-3 md:pl-6 justify-start">
+                  <div class="w-20 h-20 rounded-full bg-indigo-50 border border-indigo-200/80 flex items-center justify-center text-indigo-700">
+                    <span class="material-symbols-outlined text-3xl" aria-hidden="true">description</span>
+                  </div>
+                </div>
+              </div>
 
-                <!-- Container Render Dinamis Riwayat Presensi Real Siswa -->
-                <div id="timeline-history-list" class="space-y-2">
-                  <!-- Render dinamis via JS -->
+              <!-- 04: Riwayat Jejak Presensi Gerbang (Kanan) -->
+              <div id="timeline-item-history-node" class="relative z-10 history-spine-row">
+                <div class="hidden md:flex order-1 md:pr-6 justify-end">
+                  <div id="timeline-history-dot" class="w-20 h-20 rounded-full bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-700">
+                    <span class="material-symbols-outlined text-3xl" aria-hidden="true">history</span>
+                  </div>
+                </div>
+                <div class="order-1 md:order-2 flex items-center md:justify-center">
+                  <span class="history-spine-num inline-flex items-center justify-center font-mono font-black tracking-tight">
+                    04
+                  </span>
+                </div>
+                <div class="order-2 md:order-3 md:pl-6">
+                  <div class="p-4 rounded-2xl bg-slate-50/80 md:bg-white border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <h4 id="timeline-history-title" class="text-xs font-extrabold text-slate-900">
+                        Riwayat Presensi Gerbang
+                      </h4>
+                      <span
+                        id="timeline-history-badge"
+                        class="text-[11px] font-mono font-semibold uppercase text-slate-600"
+                      >
+                        0 Log
+                      </span>
+                    </div>
+                    <div id="timeline-history-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                      <!-- Render dinamis via JS -->
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1936,172 +1965,158 @@ import Layout from "../layouts/Layout.astro";
           </div>
         </div>
 
-        <!-- VIEW KHUSUS SISWA -->
-        <div id="poin-student-view" class="space-y-6">
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
-            <!-- Kartu Nilai Poin Utama -->
-            <div class="lg:col-span-1 rounded-xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4 text-center">
+        <!-- VIEW KHUSUS SISWA: DIAGRAM RADIAL POIN TUNGGAL -->
+        <div id="poin-student-view" class="rounded-[2rem] border border-black/5 bg-slate-50/70 p-1.5">
+          <div class="rounded-[calc(2rem-0.375rem)] bg-white border border-slate-200/80 p-5 sm:p-8 relative">
+            <div class="flex items-center justify-between gap-3 mb-6">
               <div>
-                <span class="text-[10px] font-mono font-medium uppercase tracking-wider text-slate-400 block mb-0.5">
-                  KEDISIPLINAN SISWA
-                </span>
-                <h3 class="text-sm font-bold text-slate-900">
-                  Akumulasi Poin Aktif
-                </h3>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  Default 100 Poin per semester
-                </p>
+                <h3 class="text-sm sm:text-base font-black text-slate-900">Poin Disiplin Siswa</h3>
+                <p class="text-[11px] text-slate-500">Default 100 poin per semester</p>
               </div>
+              <button
+                type="button"
+                id="btn-open-poin-history"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer"
+              >
+                <span class="material-symbols-outlined text-sm text-slate-600" aria-hidden="true">history_edu</span>
+                <span id="poin-history-btn-label">Riwayat (0)</span>
+              </button>
+            </div>
 
-              <!-- Big Points Number Circle -->
-              <div class="flex flex-col items-center justify-center py-1">
+            <!-- Diagram Radial Utama -->
+            <div class="max-w-3xl mx-auto py-2 sm:py-4 flex flex-col md:flex-row items-center justify-center gap-6 md:gap-0">
+              <!-- Lingkaran Poin Utama (Kiri / Atas) -->
+              <div class="relative z-10 shrink-0 md:-mr-14">
                 <div
                   id="poin-circle-container"
-                  class="w-28 h-28 rounded-full border-4 border-emerald-500/20 flex flex-col items-center justify-center bg-emerald-50/40 relative transition-all mx-auto my-2"
+                  class="w-44 h-44 sm:w-48 sm:h-48 rounded-full border-4 border-emerald-500/30 bg-white shadow-sm flex flex-col items-center justify-center text-center p-4 transition-all"
                 >
+                  <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                    Poin Kamu
+                  </span>
                   <span
                     id="poin-display-val"
-                    class="text-3xl font-bold text-emerald-600 font-mono"
+                    class="text-4xl sm:text-5xl font-black text-emerald-600 font-mono leading-none mt-1"
                   >
                     100
                   </span>
-                  <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700">
+                  <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 mt-1">
                     / 100 POIN
                   </span>
-                </div>
-                <div class="mt-2">
                   <span
                     id="poin-status-pill"
-                    class="text-xs font-mono font-semibold text-emerald-700 inline-block"
+                    class="text-[11px] font-mono font-semibold text-emerald-700 mt-2 leading-tight px-2"
                   >
                     Status: Disiplin (100 Poin)
                   </span>
                 </div>
               </div>
 
-              <!-- Warning Threshold Box -->
-              <div class="p-3 rounded-lg bg-slate-50/70 border border-slate-200/60 text-left text-xs space-y-1.5">
-                <div class="flex items-center gap-1.5 font-bold text-slate-700 text-[11px]">
-                  <span class="material-symbols-outlined text-sm text-amber-500">
-                    info
-                  </span>
-                  <span>Ketentuan Nilai Poin</span>
+              <!-- Kipas 4 Segmen SVG (Desktop / Tablet) -->
+              <svg
+                class="hidden md:block w-[240px] h-[340px] shrink-0 select-none"
+                viewBox="0 0 240 340"
+                aria-hidden="true"
+              >
+                <!-- Casing putih luar kipas -->
+                <path d="M 30 14 A 156 156 0 0 1 30 326 L 30 250 A 80 80 0 0 0 30 90 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+
+                <!-- Segmen 1: Telat Ringan (Biru) -->
+                <path d="M 38 28 A 144 144 0 0 1 131 68 L 88 112 A 84 84 0 0 0 38 86 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+                <text x="72" y="72" text-anchor="middle" font-size="16" font-weight="800" fill="#1e40af" font-family="ui-monospace, monospace">1</text>
+                <line x1="128" y1="68" x2="236" y2="68" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 4" />
+                <circle cx="128" cy="68" r="14" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+                <circle cx="128" cy="68" r="4" fill="#2563eb" />
+
+                <!-- Segmen 2: Telat Sedang-Berat (Amber) -->
+                <path d="M 136 74 A 144 144 0 0 1 174 166 L 114 166 A 84 84 0 0 0 92 117 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+                <text x="128" y="132" text-anchor="middle" font-size="16" font-weight="800" fill="#92400e" font-family="ui-monospace, monospace">2</text>
+                <line x1="168" y1="128" x2="236" y2="128" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 4" />
+                <circle cx="168" cy="128" r="14" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+                <circle cx="168" cy="128" r="4" fill="#d97706" />
+
+                <!-- Segmen 3: Telat Sangat Berat (Oranye) -->
+                <path d="M 174 174 A 144 144 0 0 1 136 266 L 92 223 A 84 84 0 0 0 114 174 Z" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+                <text x="128" y="218" text-anchor="middle" font-size="16" font-weight="800" fill="#9a3412" font-family="ui-monospace, monospace">3</text>
+                <line x1="168" y1="212" x2="236" y2="212" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 4" />
+                <circle cx="168" cy="212" r="14" fill="#ffffff" stroke="#ea580c" stroke-width="2" />
+                <circle cx="168" cy="212" r="4" fill="#ea580c" />
+
+                <!-- Segmen 4: Alpa & Bolos (Merah) -->
+                <path d="M 131 272 A 144 144 0 0 1 38 312 L 38 254 A 84 84 0 0 0 88 228 Z" fill="#ffe4e6" stroke="#e11d48" stroke-width="2" />
+                <text x="72" y="280" text-anchor="middle" font-size="16" font-weight="800" fill="#9f1239" font-family="ui-monospace, monospace">4</text>
+                <line x1="128" y1="272" x2="236" y2="272" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 4" />
+                <circle cx="128" cy="272" r="14" fill="#ffffff" stroke="#e11d48" stroke-width="2" />
+                <circle cx="128" cy="272" r="4" fill="#e11d48" />
+              </svg>
+
+              <!-- 4 Keterangan Aturan Pengurangan Poin -->
+              <div class="w-full md:w-[270px] md:h-[296px] flex flex-col justify-between gap-3 md:gap-0 md:pl-2">
+                <div class="flex items-start gap-2.5 p-3 md:p-0 rounded-2xl md:rounded-none bg-slate-50 md:bg-transparent border border-slate-200/80 md:border-0">
+                  <span class="md:hidden w-6 h-6 rounded-full bg-blue-100 text-blue-700 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <div class="min-w-0">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wide text-blue-700">Telat Ringan (1–9 Mnt)</h4>
+                    <p id="rule-radial-1" class="text-[11px] font-mono font-semibold text-slate-700 mt-0.5">Potongan -2 s/d -3 Poin</p>
+                  </div>
                 </div>
-                <ul class="text-[11px] text-slate-500 space-y-1 pl-4 list-disc">
-                  <li>
-                    <strong class="text-slate-700">Poin &lt; 10:</strong>{" "}
-                    Pembinaan kedisiplinan oleh guru piket.
-                  </li>
-                  <li>
-                    <strong class="text-slate-700">Poin 0:</strong> Akses
-                    gerbang terkunci hingga direset sekolah.
-                  </li>
-                </ul>
+
+                <div class="flex items-start gap-2.5 p-3 md:p-0 rounded-2xl md:rounded-none bg-slate-50 md:bg-transparent border border-slate-200/80 md:border-0">
+                  <span class="md:hidden w-6 h-6 rounded-full bg-amber-100 text-amber-800 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <div class="min-w-0">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wide text-amber-700">Telat Sedang–Berat (10–30 Mnt)</h4>
+                    <p id="rule-radial-2" class="text-[11px] font-mono font-semibold text-slate-700 mt-0.5">Potongan -5 s/d -30 Poin</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-2.5 p-3 md:p-0 rounded-2xl md:rounded-none bg-slate-50 md:bg-transparent border border-slate-200/80 md:border-0">
+                  <span class="md:hidden w-6 h-6 rounded-full bg-orange-100 text-orange-800 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                  <div class="min-w-0">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wide text-orange-700">Telat Sangat Berat (&gt; 30 Mnt)</h4>
+                    <p id="rule-radial-3" class="text-[11px] font-mono font-semibold text-slate-700 mt-0.5">Potongan -40 Poin</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-2.5 p-3 md:p-0 rounded-2xl md:rounded-none bg-slate-50 md:bg-transparent border border-slate-200/80 md:border-0">
+                  <span class="md:hidden w-6 h-6 rounded-full bg-rose-100 text-rose-700 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+                  <div class="min-w-0">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wide text-rose-700">Alpa &amp; Bolos Pulang</h4>
+                    <p id="rule-radial-4" class="text-[11px] font-mono font-semibold text-slate-700 mt-0.5">Alpa -10 Poin • Bolos -10 Poin</p>
+                  </div>
+                </div>
               </div>
             </div>
+          </div>
+        </div>
 
-            <!-- Aturan & Log Pengurangan Poin -->
-            <div class="lg:col-span-2 rounded-xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
-              <div class="space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
-                  <div>
-                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
-                      <span class="material-symbols-outlined text-blue-600 text-base">
-                        rule
-                      </span>
-                      <span>Aturan Pengurangan Poin</span>
-                    </h3>
-                    <p class="text-[10px] text-slate-400 mt-0.5">
-                      Dihitung otomatis saat siswa tap kartu pada presensi pagi
-                      gerbang.
-                    </p>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[11px] font-mono font-semibold text-blue-700">
-                      Presensi Pagi
-                    </span>
-                    <span class="text-[10px] font-mono text-slate-400 flex items-center gap-1 pl-1">
-                      <span class="material-symbols-outlined text-xs">
-                        verified_user
-                      </span>
-                      <span>Reset oleh Kepsek / Waka</span>
-                    </span>
-                  </div>
+        <!-- Modal Riwayat & Ketentuan Poin -->
+        <div
+          id="poin-history-modal"
+          class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs items-center justify-center p-4"
+        >
+          <div class="w-full max-w-lg rounded-[2rem] border border-black/10 bg-slate-50 p-1.5 shadow-xl">
+            <div class="rounded-[calc(2rem-0.375rem)] bg-white p-5 sm:p-6 space-y-4 max-h-[82vh] flex flex-col">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h4 class="text-sm font-black text-slate-900">Riwayat Pengurangan Poin</h4>
+                  <p id="poin-history-count" class="text-[11px] font-mono text-slate-500 mt-0.5">Memuat catatan...</p>
                 </div>
-
-                <!-- Kartu Aturan 5 Kategori Keterlambatan Lengkap -->
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-                  <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/60 space-y-0.5 text-center">
-                    <span class="text-[10px] font-mono text-slate-500 font-semibold block uppercase">
-                      1 - 5 Mnt
-                    </span>
-                    <p id="rule-lbl-telat-1" class="text-sm font-bold text-rose-600 font-mono">
-                      -2 Poin
-                    </p>
-                    <p class="text-[10px] text-slate-400">Ringan</p>
-                  </div>
-                  <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/60 space-y-0.5 text-center">
-                    <span class="text-[10px] font-mono text-slate-500 font-semibold block uppercase">
-                      6 - 9 Mnt
-                    </span>
-                    <p id="rule-lbl-telat-2" class="text-sm font-bold text-rose-600 font-mono">
-                      -3 Poin
-                    </p>
-                    <p class="text-[10px] text-slate-400">Sedang</p>
-                  </div>
-                  <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/60 space-y-0.5 text-center">
-                    <span class="text-[10px] font-mono text-slate-500 font-semibold block uppercase">
-                      10 - 20 Mnt
-                    </span>
-                    <p id="rule-lbl-telat-3" class="text-sm font-bold text-rose-600 font-mono">
-                      -5 Poin
-                    </p>
-                    <p class="text-[10px] text-slate-400">Sedang</p>
-                  </div>
-                  <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/60 space-y-0.5 text-center">
-                    <span class="text-[10px] font-mono text-slate-500 font-semibold block uppercase">
-                      20 - 30 Mnt
-                    </span>
-                    <p id="rule-lbl-telat-4" class="text-sm font-bold text-rose-600 font-mono">
-                      -30 Poin
-                    </p>
-                    <p class="text-[10px] text-slate-400">Berat</p>
-                  </div>
-                  <div class="p-2.5 rounded-lg bg-rose-50/50 border border-rose-200/60 space-y-0.5 text-center col-span-2 sm:col-span-1">
-                    <span class="text-[10px] font-mono text-rose-500 font-semibold block uppercase">
-                      &gt; 30 Mnt
-                    </span>
-                    <p id="rule-lbl-telat-5" class="text-sm font-bold text-rose-700 font-mono">
-                      -40 Poin
-                    </p>
-                    <p class="text-[10px] text-rose-500">Sangat Berat</p>
-                  </div>
-                </div>
-                <p id="rule-lbl-alpa-bolos" class="text-[11px] text-slate-500 font-mono">
-                  Tanpa keterangan (Alpa): -10 Poin • Bolos pulang: -10 Poin
-                </p>
+                <button
+                  type="button"
+                  id="btn-close-poin-history"
+                  class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer"
+                  aria-label="Tutup riwayat poin"
+                >
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+                </button>
               </div>
 
-              <!-- Log Catatan Pengurangan Poin Siswa -->
-              <div class="space-y-2 pt-2 border-t border-slate-100">
-                <div class="flex items-center justify-between">
-                  <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-sm text-slate-500">
-                      history_edu
-                    </span>
-                    <span>Riwayat Pengurangan Poin:</span>
-                  </h4>
-                  <span
-                    id="poin-history-count"
-                    class="text-[10px] font-mono font-medium text-slate-400"
-                  >
-                    Memuat catatan...
-                  </span>
-                </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-600 space-y-1">
+                <p><strong class="text-slate-800">Poin &lt; 10:</strong> Pembinaan kedisiplinan oleh guru piket.</p>
+                <p><strong class="text-slate-800">Poin 0:</strong> Kartu terkunci hingga direset Kepsek / Waka.</p>
+              </div>
 
-                <div id="poin-history-container" class="space-y-2">
-                  <!-- Render dinamis via JS -->
-                </div>
+              <div id="poin-history-container" class="space-y-2 overflow-y-auto pr-1">
+                <!-- Render dinamis via JS -->
               </div>
             </div>
           </div>
@@ -5363,20 +5378,21 @@ import Layout from "../layouts/Layout.astro";
 
     async function updatePointsDisplay(studentLogs: any[] = [], fetchNetwork = true) {
       if (cachedProfileSettings) {
-        [
-          ["rule-lbl-telat-1", cachedProfileSettings.poinTelat1 ?? "2"],
-          ["rule-lbl-telat-2", cachedProfileSettings.poinTelat2 ?? "3"],
-          ["rule-lbl-telat-3", cachedProfileSettings.poinTelat3 ?? "5"],
-          ["rule-lbl-telat-4", cachedProfileSettings.poinTelat4 ?? "30"],
-          ["rule-lbl-telat-5", cachedProfileSettings.poinTelat5 ?? "40"],
-        ].forEach(([elId, val]) => {
-          const el = document.getElementById(elId);
-          if (el) el.textContent = `-${val} Poin`;
-        });
-        const alpaBolosEl = document.getElementById("rule-lbl-alpa-bolos");
-        if (alpaBolosEl) {
-          alpaBolosEl.textContent = `Tanpa keterangan (Alpa): -${cachedProfileSettings.poinAlpa ?? "10"} Poin • Bolos pulang: -${cachedProfileSettings.poinBolos ?? "10"} Poin`;
-        }
+        const t1 = cachedProfileSettings.poinTelat1 ?? "2";
+        const t2 = cachedProfileSettings.poinTelat2 ?? "3";
+        const t3 = cachedProfileSettings.poinTelat3 ?? "5";
+        const t4 = cachedProfileSettings.poinTelat4 ?? "30";
+        const t5 = cachedProfileSettings.poinTelat5 ?? "40";
+        const pAlpa = cachedProfileSettings.poinAlpa ?? "10";
+        const pBolos = cachedProfileSettings.poinBolos ?? "10";
+        const r1 = document.getElementById("rule-radial-1");
+        const r2 = document.getElementById("rule-radial-2");
+        const r3 = document.getElementById("rule-radial-3");
+        const r4 = document.getElementById("rule-radial-4");
+        if (r1) r1.textContent = `Potongan -${t1} s/d -${t2} Poin`;
+        if (r2) r2.textContent = `Potongan -${t3} s/d -${t4} Poin`;
+        if (r3) r3.textContent = `Potongan -${t5} Poin`;
+        if (r4) r4.textContent = `Alpa -${pAlpa} Poin • Bolos -${pBolos} Poin`;
       }
       if (!currentCivitas) return;
       const isGuru = currentCivitas.role === "guru";
@@ -5553,24 +5569,23 @@ import Layout from "../layouts/Layout.astro";
         // 2. Update Big Points Circle
         if (poinDisplayVal) poinDisplayVal.textContent = String(points);
         if (circleContainer) {
+          const baseCircleCls =
+            "w-44 h-44 sm:w-48 sm:h-48 rounded-full border-4 bg-white shadow-sm flex flex-col items-center justify-center text-center p-4 transition-all";
           if (points >= 50) {
-            circleContainer.className =
-              "w-28 h-28 rounded-full border-4 border-emerald-500/20 flex flex-col items-center justify-center bg-emerald-50/40 relative transition-all mx-auto my-2";
+            circleContainer.className = `${baseCircleCls} border-emerald-500/30`;
             if (poinDisplayVal)
               poinDisplayVal.className =
-                "text-3xl font-bold text-emerald-600 font-mono";
+                "text-4xl sm:text-5xl font-black text-emerald-600 font-mono leading-none mt-1";
           } else if (points >= 10) {
-            circleContainer.className =
-              "w-28 h-28 rounded-full border-4 border-amber-500/20 flex flex-col items-center justify-center bg-amber-50/40 relative transition-all mx-auto my-2";
+            circleContainer.className = `${baseCircleCls} border-amber-500/40`;
             if (poinDisplayVal)
               poinDisplayVal.className =
-                "text-3xl font-bold text-amber-700 font-mono";
+                "text-4xl sm:text-5xl font-black text-amber-700 font-mono leading-none mt-1";
           } else {
-            circleContainer.className =
-              "w-28 h-28 rounded-full border-4 border-rose-500/20 flex flex-col items-center justify-center bg-rose-50/40 relative transition-all mx-auto my-2";
+            circleContainer.className = `${baseCircleCls} border-rose-500/40`;
             if (poinDisplayVal)
               poinDisplayVal.className =
-                "text-3xl font-bold text-rose-700 font-mono";
+                "text-4xl sm:text-5xl font-black text-rose-700 font-mono leading-none mt-1";
           }
         }
 
@@ -5663,7 +5678,11 @@ import Layout from "../layouts/Layout.astro";
           }
         }
 
-        // 4. Update History Count
+        // 4. Update History Count & Button
+        const poinHistoryBtnLabel = document.getElementById("poin-history-btn-label");
+        if (poinHistoryBtnLabel) {
+          poinHistoryBtnLabel.textContent = `Riwayat (${deductions.length})`;
+        }
         if (poinHistoryCount) {
           poinHistoryCount.textContent =
             deductions.length > 0
@@ -5756,6 +5775,24 @@ import Layout from "../layouts/Layout.astro";
         }
 
         // 6. Render Item Linimasa Presensi (Section yang Dipilih User)
+        const poinHistoryModal = document.getElementById("poin-history-modal");
+        const btnOpenPoinHist = document.getElementById("btn-open-poin-history");
+        const btnClosePoinHist = document.getElementById("btn-close-poin-history");
+        if (poinHistoryModal && !(poinHistoryModal as any).dataset.bound) {
+          (poinHistoryModal as any).dataset.bound = "1";
+          const closeModal = () => {
+            poinHistoryModal.classList.add("hidden");
+            poinHistoryModal.classList.remove("flex");
+          };
+          btnOpenPoinHist?.addEventListener("click", () => {
+            poinHistoryModal.classList.remove("hidden");
+            poinHistoryModal.classList.add("flex");
+          });
+          btnClosePoinHist?.addEventListener("click", closeModal);
+          poinHistoryModal.addEventListener("click", (e) => {
+            if (e.target === poinHistoryModal) closeModal();
+          });
+        }
         const tlPoinNode = document.getElementById("timeline-item-poin-node");
         const tlPoinCard = document.getElementById("timeline-poin-card");
         const tlPoinDot = document.getElementById("timeline-poin-dot");
@@ -5783,13 +5820,12 @@ import Layout from "../layouts/Layout.astro";
             if (deductions.length === 0) {
               if (tlPoinDot)
                 tlPoinDot.className =
-                  "absolute -left-6 top-4 w-4 h-4 rounded-full bg-white border-2 border-emerald-500 shadow-2xs -translate-x-1/2 flex items-center justify-center";
+                  "w-20 h-20 rounded-full bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-700";
               if (tlPoinDotInner)
-                tlPoinDotInner.className =
-                  "w-1.5 h-1.5 rounded-full bg-emerald-500";
+                tlPoinDotInner.className = "material-symbols-outlined text-3xl";
               if (tlPoinCard)
                 tlPoinCard.className =
-                  "p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs space-y-2 hover:border-slate-300 transition-colors";
+                  "p-4 rounded-2xl bg-slate-50/80 md:bg-white border border-slate-200/80 space-y-2";
               if (tlPoinBadge) {
                 tlPoinBadge.textContent = "100 Poin (Utuh)";
                 tlPoinBadge.className =
@@ -5807,13 +5843,12 @@ import Layout from "../layouts/Layout.astro";
               const latest = deductions[0];
               if (tlPoinDot)
                 tlPoinDot.className =
-                  "absolute -left-6 top-4 w-4 h-4 rounded-full bg-white border-2 border-rose-500 shadow-2xs -translate-x-1/2 flex items-center justify-center";
+                  "w-20 h-20 rounded-full bg-rose-50 border border-rose-200/80 flex items-center justify-center text-rose-700";
               if (tlPoinDotInner)
-                tlPoinDotInner.className =
-                  "w-1.5 h-1.5 rounded-full bg-rose-500";
+                tlPoinDotInner.className = "material-symbols-outlined text-3xl";
               if (tlPoinCard)
                 tlPoinCard.className =
-                  "p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs space-y-2 hover:border-slate-300 transition-colors";
+                  "p-4 rounded-2xl bg-slate-50/80 md:bg-white border border-rose-200/80 space-y-2";
               if (tlPoinBadge) {
                 tlPoinBadge.textContent = `-${latest.pointsDeducted} Poin`;
                 tlPoinBadge.className =
