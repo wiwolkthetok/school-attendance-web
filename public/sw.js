@@ -4,13 +4,14 @@
  * Menyediakan kapabilitas offline 100% compliant PWA dengan strategi Network-First.
  */
 
-const CACHE_NAME = 'smart-absen-v7';
+const CACHE_NAME = 'smart-absen-v8';
 const PUBLIC_HTML_ROUTES = new Set(['/login', '/offline.html']);
 const PRECACHE_ASSETS = [
   '/offline.html',
   '/manifest.webmanifest',
   '/manifest.json',
   '/assets/font/LOUREND.ttf',
+  '/assets/font/MaterialSymbolsOutlined.woff2',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable.png',

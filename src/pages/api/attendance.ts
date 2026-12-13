@@ -1,4 +1,5 @@
 export const prerender = false;
+import { timingSafeEqual } from 'node:crypto';
 import type { APIRoute } from 'astro';
 import { getVerifiedSession, jsonAuthError } from '../../utils/authSession';
 import { getStudentById, findStudentByRfid, getLogs, saveLog, clearLogs, deleteStudentAlpaLogsForDate, syncDailyAttendanceAndPermissions, type AttendanceLog } from '../../utils/attendanceStorage';
@@ -102,15 +103,36 @@ function extractPayloadValue(body: any, fallbackText: string): string {
   return fallbackText || '';
 }
 
+function isDeviceTokenValid(provided: string, expected: string): boolean {
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 export const POST: APIRoute = async ({ request, cookies }) => {
   try {
-    const currentTime = Date.now();
-    if (currentTime - lastSyncTimestamp > SYNC_THROTTLE_MS) {
-      lastSyncTimestamp = currentTime;
-      // Jalankan sinkronisasi mandiri di background tanpa menahan proses tap RFID
-      syncDailyAttendanceAndPermissions().catch(() => {});
+    const authSession = getVerifiedSession(request, cookies);
+    const isPureAdmin = Boolean(authSession?.isPureAdmin);
+    const metaEnv = ((import.meta as any).env || {}) as Record<string, string | undefined>;
+    const expectedDeviceToken = (metaEnv.DEVICE_TOKEN || process.env.DEVICE_TOKEN || '').trim();
+    if (expectedDeviceToken) {
+      const providedToken = (request.headers.get('x-device-token') || '').trim();
+      const hasValidToken = providedToken !== '' && isDeviceTokenValid(providedToken, expectedDeviceToken);
+      const hasAdminSession = Boolean(authSession?.isAdmin || isPureAdmin);
+      if (!hasValidToken && !hasAdminSession) {
+        return new Response(
+          JSON.stringify({
+            status: 'error',
+            code: 'UNAUTHORIZED_DEVICE',
+            message: 'Token perangkat tidak valid atau tidak ditemukan.',
+            lcd: { line1: 'AKSES DITOLAK', line2: 'TOKEN TDK VALID' },
+            beep: 3,
+            gate: false,
+          }),
+          { status: 401, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
     }
-
     const contentType = request.headers.get('content-type') || '';
     let body: any = {};
     let rawInput = '';
@@ -126,6 +148,16 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       } catch {
         rawInput = text;
       }
+    }
+
+    const isOfflineSync = body?.is_offline_sync === true;
+    const rawEventId = typeof body?.event_id === 'string' ? body.event_id.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) : '';
+    const eventLogId = rawEventId ? `ATT-EVT-${rawEventId}` : '';
+    const currentTime = Date.now();
+    if (!isOfflineSync && currentTime - lastSyncTimestamp > SYNC_THROTTLE_MS) {
+      lastSyncTimestamp = currentTime;
+      // Jalankan sinkronisasi mandiri di background tanpa menahan proses tap RFID
+      syncDailyAttendanceAndPermissions().catch(() => {});
     }
 
     const uid = extractDecimalUid(rawInput);
@@ -158,17 +190,31 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const masukMinutes = timeToMinutes(settings.jamMasuk);
     const pulangMinutes = timeToMinutes(settings.jamPulang);
 
-    // Proteksi: Simulasi waktu hanya boleh digunakan oleh Admin Murni
-    const authSession = getVerifiedSession(request, cookies);
-    const isPureAdmin = Boolean(authSession?.isPureAdmin);
+    // Waktu WIB, Support ESP32 captured_at & time_valid, serta Simulasi Waktu (Khusus Admin Murni)
+    const hasCapturedAtField = typeof body === 'object' && body !== null && Object.prototype.hasOwnProperty.call(body, 'captured_at');
+    const rawCapturedAt = body?.captured_at;
+    let tapDate = new Date();
+    let isNtpMissingFallback = body?.time_valid === false;
 
-    // Waktu WIB & Support Simulasi Waktu (Khusus Admin Murni)
-    const now = new Date();
-    const dateStr = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
-    const realTimeStr = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' });
+    if (!isNtpMissingFallback && hasCapturedAtField) {
+      if (rawCapturedAt === null || (typeof rawCapturedAt === 'string' && rawCapturedAt.trim() === '')) {
+        isNtpMissingFallback = true;
+      } else if (typeof rawCapturedAt === 'string') {
+        const parsedCapturedAt = new Date(rawCapturedAt.trim());
+        if (Number.isNaN(parsedCapturedAt.getTime())) {
+          return makeDeniedResponse('INVALID_CAPTURED_AT', 'Format captured_at harus ISO-8601 yang valid atau null', 'FORMAT WAKTU SALAH', 'CEK CAPTURED_AT', 2);
+        }
+        tapDate = parsedCapturedAt;
+      } else {
+        return makeDeniedResponse('INVALID_CAPTURED_AT', 'Format captured_at harus string ISO-8601 atau null', 'FORMAT WAKTU SALAH', 'CEK CAPTURED_AT', 2);
+      }
+    }
+
+    const dateStr = tapDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const realTimeStr = tapDate.toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' });
     const rawCustomTime = (body.simulatedTime || body.time || body.scanTime || '').trim();
     let customTime = '';
-    if (isPureAdmin && rawCustomTime) {
+    if (isPureAdmin && rawCustomTime && !hasCapturedAtField) {
       const tm = rawCustomTime.match(/^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/);
       if (!tm) {
         return makeDeniedResponse('INVALID_SIMULATED_TIME', 'Format waktu simulasi harus HH:MM (00:00 - 23:59)', 'FORMAT WAKTU SALAH', 'GUNAKAN HH:MM', 2);
@@ -182,7 +228,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     // Tentukan Sesi Presensi: Pagi (Masuk) atau Siang (Pulang)
     const validCustomType = (isPureAdmin && (body.type === 'masuk' || body.type === 'pulang')) ? body.type : undefined;
-    const session: 'masuk' | 'pulang' = validCustomType || (totalMinutes < pulangMinutes ? 'masuk' : 'pulang');
+    const session: 'masuk' | 'pulang' = validCustomType || (isNtpMissingFallback ? 'masuk' : (totalMinutes < pulangMinutes ? 'masuk' : 'pulang'));
 
     const isStaff = student.role === 'guru';
 
@@ -194,20 +240,23 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     // Step 2: Cek jadwal gerbang umum (05:00 - 22:59 WIB; tutup tepat pukul 23:00 untuk arsip harian)
-    if (totalMinutes < 5 * 60 || totalMinutes >= 23 * 60) {
+    if (!isNtpMissingFallback && (totalMinutes < 5 * 60 || totalMinutes >= 23 * 60)) {
       return makeDeniedResponse('OUT_OF_HOURS', 'Di luar jadwal operasional gerbang (05:00 - 22:59 WIB, tutup pukul 23:00 WIB)', 'GERBANG DITUTUP', 'LUAR JADWAL KBM', 3);
     }
+
+    const studentRfidUpper = (student.rfidUid || '').trim().toUpperCase();
+    let cachedDayLogs: AttendanceLog[] | null = null;
 
     // Step 2b: Cek jadwal khusus siswa (tolak jika punya izin aktif atau di luar jadwal operasional)
     if (!isStaff) {
       const toleransiMinutes = timeToMinutes(settings.jamToleransi || '07:40');
       const tutupPulangMinutes = timeToMinutes(settings.jamTutupPulang || '15:00');
 
-      const studentRfidUpper = (student.rfidUid || '').trim().toUpperCase();
       const [currentLogs, allPermissions] = await Promise.all([
         getLogs(true, dateStr),
-        getPermissions(true),
+        getPermissions(),
       ]);
+      cachedDayLogs = currentLogs;
 
       const activePermit = allPermissions.find(
         (p) =>
@@ -245,7 +294,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       );
 
       // Jika waktu berada di antara batas toleransi masuk dan jam buka kepulangan (misal 11:00 - 13:30 WIB)
-      if (totalMinutes > toleransiMinutes && totalMinutes < pulangMinutes) {
+      if (!isNtpMissingFallback && totalMinutes > toleransiMinutes && totalMinutes < pulangMinutes) {
         if (hasMorningTap) {
           // Siswa sudah hadir pagi dan mencoba keluar/pulang sebelum jamnya
           return makeDeniedResponse('EARLY_LEAVE', `Presensi kepulangan belum dibuka (Jam pulang pukul ${settings.jamPulang} WIB)`, 'BLM JAM PULANG', `PULANG: ${settings.jamPulang} WIB`, 2);
@@ -255,7 +304,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         }
       }
 
-      if (session === 'masuk') {
+      if (!isNtpMissingFallback && session === 'masuk') {
         if (totalMinutes < bukaMinutes) {
           return makeDeniedResponse('BEFORE_OPEN', `Presensi masuk belum dibuka (Gerbang buka pukul ${settings.jamBuka} WIB)`, 'BELUM BUKA', `BUKA: ${settings.jamBuka} WIB`, 2);
         }
@@ -264,7 +313,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         }
       }
 
-      if (session === 'pulang') {
+      if (!isNtpMissingFallback && session === 'pulang') {
         if (totalMinutes < pulangMinutes) {
           return makeDeniedResponse('EARLY_LEAVE', `Presensi pulang belum dibuka (Kepulangan pukul ${settings.jamPulang} WIB)`, 'BLM JAM PULANG', `PULANG: ${settings.jamPulang} WIB`, 2);
         }
@@ -274,9 +323,31 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       }
     }
 
-    // Step 3: Cek Anti Double-Tap (Staff: hanya 1x sehari, Siswa: 1x per sesi)
-    const studentRfidUpper = (student.rfidUid || '').trim().toUpperCase();
-    const logs = await getLogs(true, dateStr);
+    // Step 3: Idempotency 2 Tahap
+    // Tahap 1: Retry event_id yang sama akibat timeout -> balas HTTP 200 (RETRY_ACK) tanpa simpan ulang
+    const logs = cachedDayLogs ?? (await getLogs(true, dateStr));
+    if (eventLogId) {
+      const existingEventLog = logs.find((l) => l.id === eventLogId && l.date === dateStr);
+      if (existingEventLog) {
+        return new Response(
+          JSON.stringify({
+            status: 'success',
+            code: 'RETRY_ACK',
+            message: `Sync ulang event_id (${rawEventId}) sudah tercatat sebelumnya (${existingEventLog.status} jam ${existingEventLog.time} WIB)`,
+            lcd: {
+              line1: student.name.slice(0, 16).toUpperCase(),
+              line2: `${existingEventLog.time ? existingEventLog.time.slice(0, 5) : ''} WIB`,
+            },
+            beep: 0,
+            gate: false,
+            data: existingEventLog,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
+    // Tahap 2: Cek Anti Double-Tap beda event_id (Staff: hanya 1x sehari, Siswa: 1x per sesi)
     const existing = logs.find((l) => {
       const matchRfid =
         studentRfidUpper !== '' &&
@@ -327,7 +398,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       status = 'Hadir';
       message = `Presensi Pendidik Berhasil (${student.name}) - Hadir Bertugas`;
     } else if (session === 'masuk') {
-      const isLate = totalMinutes > masukMinutes;
+      const isLate = !isNtpMissingFallback && totalMinutes > masukMinutes;
       status = isLate ? 'Terlambat' : 'Hadir';
 
       if (isLate) {
@@ -434,7 +505,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     const newLog: AttendanceLog = {
-      id: `ATT-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
+      id: eventLogId || `ATT-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
       rfidUid: student.rfidUid,
       name: student.name,
       className: student.className,

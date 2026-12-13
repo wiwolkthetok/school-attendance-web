@@ -977,7 +977,7 @@ const guruCount = 0;
         <div id="step-panel-4" class="step-panel space-y-4 hidden">
           <div class="border-b border-slate-100 pb-3">
             <h3 class="text-sm font-extrabold text-slate-900">Pairing RFID</h3>
-            <p class="text-[11px] text-slate-500">
+            <p id="step-4-subtitle" class="text-[11px] text-slate-500">
               Hubungkan kartu fisik dengan profil siswa.
             </p>
           </div>
@@ -988,7 +988,7 @@ const guruCount = 0;
                 <span class="material-symbols-outlined text-blue-600 text-base">
                   contactless
                 </span>
-                <span>UID RFID *</span>
+                <span id="label-uid-input">UID RFID *</span>
               </span>
               <button
                 type="button"
@@ -1028,7 +1028,7 @@ const guruCount = 0;
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-slate-400">Kelas:</span>
+              <span id="summary-class-label" class="text-slate-400">Kelas:</span>
               <span id="summary-class" class="font-bold text-blue-700">
                 -
               </span>
@@ -2106,6 +2106,15 @@ const guruCount = 0;
       let activeRadio = radioSiswa;
       let activeColor = "blue";
 
+      if (modalTitle && !idInput?.value) {
+        modalTitle.textContent =
+          role === "admin"
+            ? "Pendaftaran Administrator Baru"
+            : role === "guru"
+              ? "Pendaftaran Guru / Pejabat Baru"
+              : "Pendaftaran Siswa Baru";
+      }
+
       if (role === "siswa") {
         activeCard = roleCardSiswa;
         activeRadio = radioSiswa;
@@ -2197,13 +2206,29 @@ const guruCount = 0;
       const labelCategory = document.getElementById("label-category-select");
       const labelClass = document.getElementById("label-class-input");
       const labelParentPhone = document.getElementById("label-parent-phone");
+      const step4Subtitle = document.getElementById("step-4-subtitle");
+      const labelUidInput = document.getElementById("label-uid-input");
+      const summaryClassLabel = document.getElementById("summary-class-label");
+
+      if (modalTitle && !idInput?.value) {
+        modalTitle.textContent =
+          role === "admin"
+            ? "Pendaftaran Administrator Baru"
+            : role === "guru"
+              ? "Pendaftaran Guru / Pejabat Baru"
+              : "Pendaftaran Siswa Baru";
+      }
 
       if (role === "siswa") {
         if (step2Title) step2Title.textContent = "Identitas Siswa";
         if (step2Subtitle) step2Subtitle.textContent = "Nama dan NISN siswa.";
         if (labelIdentifier) labelIdentifier.textContent = "NISN *";
-        if (identInput)
+        if (identInput) {
+          identInput.type = "tel";
+          identInput.inputMode = "numeric";
+          identInput.setAttribute("pattern", "[0-9]*");
           identInput.placeholder = "Contoh: 0068472911 (10 digit)";
+        }
         if (avatarLabel) avatarLabel.textContent = "Foto Siswa";
         if (step3Title) step3Title.textContent = "Rombel & Jurusan";
         if (step3Subtitle)
@@ -2220,6 +2245,11 @@ const guruCount = 0;
         if (labelClass) labelClass.textContent = "Kelas Aktif *";
         if (classInput) classInput.placeholder = "Contoh: XII RPL";
         if (labelParentPhone) labelParentPhone.textContent = "WhatsApp Siswa *";
+        if (step4Subtitle)
+          step4Subtitle.textContent =
+            "Hubungkan kartu fisik dengan profil siswa.";
+        if (labelUidInput) labelUidInput.textContent = "UID RFID *";
+        if (summaryClassLabel) summaryClassLabel.textContent = "Kelas:";
       } else {
         const isAdm = role === "admin" || tag === "waka" || tag === "kepsek";
         if (step2Title)
@@ -2228,8 +2258,12 @@ const guruCount = 0;
             : "Identitas Guru / Staf";
         if (step2Subtitle) step2Subtitle.textContent = "Nama dan NIP/NUPTK/ID.";
         if (labelIdentifier) labelIdentifier.textContent = "NIP / NUPTK / ID *";
-        if (identInput)
-          identInput.placeholder = "Contoh: 198503152010011002 atau NUPTK";
+        if (identInput) {
+          identInput.type = "text";
+          identInput.inputMode = "text";
+          identInput.removeAttribute("pattern");
+          identInput.placeholder = "Contoh: 198503152010011002 atau ADM-01";
+        }
         if (avatarLabel)
           avatarLabel.textContent = isAdm ? "Foto Pejabat" : "Foto Guru";
 
@@ -2239,14 +2273,14 @@ const guruCount = 0;
         if (labelCategory) labelCategory.textContent = "Kategori Penugasan *";
         if (catSelect) {
           catSelect.innerHTML = `
-            <option value="guru" ${tag === "" ? "selected" : ""}>Dewan Guru (Umum)</option>
+            <option value="guru" ${role === "guru" && tag === "" ? "selected" : ""}>Dewan Guru (Umum)</option>
             <option value="waka" ${tag === "waka" ? "selected" : ""}>Waka Kesiswaan (Akses Admin)</option>
             <option value="kepsek" ${tag === "kepsek" ? "selected" : ""}>Kepala Sekolah (Akses Admin)</option>
             <option value="bendahara" ${tag === "bendahara" ? "selected" : ""}>Bendahara / TU (Keuangan)</option>
             <option value="admin" ${role === "admin" ? "selected" : ""}>Administrator Sistem (Full Access)</option>
           `;
         }
-        if (labelClass) labelClass.textContent = "Nama Jabatan / Rombel *";
+        if (labelClass) labelClass.textContent = "Nama Jabatan *";
         if (classInput) {
           if (tag === "waka")
             classInput.value = "Wakil Kepala Sekolah (Kesiswaan)";
@@ -2260,15 +2294,47 @@ const guruCount = 0;
         }
         if (labelParentPhone)
           labelParentPhone.textContent = "WhatsApp Pribadi *";
+        if (step4Subtitle)
+          step4Subtitle.textContent =
+            role === "admin"
+              ? "Hubungkan kartu / kode login dengan profil administrator."
+              : "Hubungkan kartu fisik dengan profil guru / pejabat.";
+        if (labelUidInput)
+          labelUidInput.textContent =
+            role === "admin" ? "Kode Login / UID *" : "UID RFID *";
+        if (summaryClassLabel) summaryClassLabel.textContent = "Jabatan:";
       }
 
       const guruTagBox = document.getElementById("guru-tag-container");
       if (guruTagBox) {
-        if (role === "guru" || role === "admin") {
-          guruTagBox.classList.remove("hidden");
-        } else {
-          guruTagBox.classList.add("hidden");
-        }
+        guruTagBox.classList.add("hidden");
+      }
+
+      // Sinkronkan tag & jabatan saat Kategori Penugasan diubah di Tahap 3 (khusus Non-Siswa)
+      if (catSelect && !(catSelect as any).dataset.syncBound) {
+        (catSelect as any).dataset.syncBound = "1";
+        catSelect.addEventListener("change", () => {
+          if (selectedRole === "siswa") return;
+          const catVal = catSelect.value;
+          const newTag = catVal === "guru" ? "" : catVal;
+          selectedTag = newTag;
+          selectedRole = catVal === "admin" ? "admin" : "guru";
+          if (modalTitle && !idInput?.value) {
+            modalTitle.textContent =
+              selectedRole === "admin"
+                ? "Pendaftaran Administrator Baru"
+                : "Pendaftaran Guru / Pejabat Baru";
+          }
+          const tagSel = document.getElementById("student-tag-select") as HTMLSelectElement | null;
+          if (tagSel) tagSel.value = newTag;
+          if (classInput) {
+            if (catVal === "waka") classInput.value = "Wakil Kepala Sekolah (Kesiswaan)";
+            else if (catVal === "kepsek") classInput.value = "Kepala SMK Ma'arif Padang Ratu";
+            else if (catVal === "bendahara") classInput.value = "Bendahara Sekolah";
+            else if (catVal === "admin") classInput.value = "Administrator Sekolah";
+            else classInput.placeholder = "Contoh: Guru Pemrograman Web / Guru Kejuruan";
+          }
+        });
       }
 
       const quickMode = isQuickStudentMode();
@@ -2459,7 +2525,9 @@ const guruCount = 0;
         if (!nameInput?.value.trim()) {
           if (formError) {
             formError.textContent =
-              "Mohon isi nama lengkap siswa terlebih dahulu.";
+              selectedRole === "siswa"
+                ? "Mohon isi nama lengkap siswa terlebih dahulu."
+                : "Mohon isi nama lengkap terlebih dahulu.";
             formError.classList.remove("hidden");
           }
           nameInput?.focus();

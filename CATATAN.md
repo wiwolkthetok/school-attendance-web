@@ -11,7 +11,7 @@
   - Filter jurusan di `/siswa-guru`, dashboard `/`, dan `/rekapitulasi` tetap membaca `category` (`rpl` / `akl`) meski siswa belum memilih kelas, disertai tab filter `Belum Lengkap` dan opsi `Belum Pilih Kelas`.
   - Saat login perdana, siswa disambut animasi full-screen robot sebelum masuk ke wizard pengisian kelas & biodata tersisa dengan jurusan terkunci sesuai pilihan Admin.
 
-- [ ] **Penyesuaian Form Multi-Step Role Non-Siswa:**
+- [x] **Penyesuaian Form Multi-Step Role Non-Siswa:**
   - Menyesuaikan kolom, label, dan validasi di dalam Tahap 2, Tahap 3, dan Tahap 4 secara khusus untuk role **`Guru Biasa`**, **`Waka Kesiswaan`**, **`Kepala Sekolah`**, **`Bendahara`**, dan **`Administrator`** sesuai kesepakatan detail per role.
 
 - [ ] **Verifikasi Akhir:**
@@ -92,3 +92,42 @@
 ## Checklist Serah-Terima Client (Pra-Rilis Live)
 
 - [ ] **Verifikasi Produksi & Perangkat Keras:** Pastikan env vars Vercel (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `CRON_SECRET`, opsional `SESSION_SECRET`) aktif setelah push, bersihkan sisa data uji di Turso jika ada, verifikasi tag `kepsek`/`waka` di `/siswa-guru`, ubah ID akun default `admin` (`123456789`) bila perlu, dan uji tap kartu RFID fisik di gerbang sekolah.
+
+---
+
+## Rencana Penyesuaian API untuk ESP32 Offline Sync (JSON)
+
+### Batasan Wajib
+- Tidak mengubah skema tabel database, tidak menambah kolom baru, dan tidak menambah indeks baru.
+- Tidak menambah halaman UI baru (tanpa antrean verifikasi manual/`needs_review`).
+- Semua validasi usulan (`event_id`, `captured_at`, `time_valid`/fallback `null`, `is_offline_sync`) ditangani **di sisi backend (`src/pages/api/attendance.ts`)**, bukan menambah struktur baru di database.
+- Tetap hemat kuota baca Turso dan aman untuk Vercel Hobby.
+
+### Target Payload JSON dari ESP32 (`POST /api/attendance`)
+- Dikirim **terpisah per siswa (1 JSON = 1 tap, satu per satu secara berurutan)**, bukan digabung jadi 1 JSON batch/raksasa.
+```json
+{
+  "uid": "1234567890",
+  "event_id": "240AC4123456-1-3",
+  "captured_at": "2026-12-04T06:50:12+07:00",
+  "is_offline_sync": true
+}
+```
+*(Opsional: `"time_valid": true/false` jika dikirim firmware).*
+
+### Penyesuaian yang Harus Dikerjakan di `src/pages/api/attendance.ts` (Urutan Prioritas)
+- [x] **1. Perbaiki Pemborosan Query Turso (Prioritas Utama):**
+  - Pakai ulang `currentLogs` dari pemanggilan pertama (hapus panggilan `getLogs(true, dateStr)` kedua di baris 279), ubah `getPermissions(true)` menjadi `getPermissions()` agar memakai cache, dan pindahkan trigger background `syncDailyAttendanceAndPermissions()` ke setelah parsing body agar dilewati saat `is_offline_sync === true`.
+- [x] **2. Acuan Waktu `captured_at` & Fallback NTP Mati (Pengaman Poin):**
+  - Gunakan `captured_at` (zona `Asia/Jakarta`) untuk seluruh kalkulasi tanggal, jam, sesi (`masuk`/`pulang`), keterlambatan, dan log. Jika `captured_at` bernilai `null`/kosong atau `time_valid === false`, lewati penolakan batas jam gerbang (`OUT_OF_HOURS` untuk siswa & guru, serta batas jam masuk/pulang siswa) dan catat sebagai `Hadir` tepat waktu tanpa memotong poin (simulator web tanpa `captured_at` tetap memakai jam server/simulasi).
+- [x] **3. Idempotency 2 Tahap (`event_id` vs Tap Ulang) Tanpa Ubah Skema DB:**
+  - Sanitasi `event_id` untuk dijadikan `newLog.id` (`ATT-EVT-<event_id>`, fallback `ATT-<timestamp>-<uuid>` jika kosong).
+  - **Tahap 1 (Retry `event_id`):** Jika `l.id === ATT-EVT-<event_id>` sudah ada pada tanggal `dateStr`, langsung balas HTTP 200 (`status: 'success'`, `code: 'RETRY_ACK'`, `gate: false`) tanpa insert ulang dan tanpa potong poin.
+  - **Tahap 2 (Tap Ganda Sesi):** Jika `event_id` berbeda tetapi `rfidUid + date + session` sudah ada (termasuk kasus `ALPA_DENIED_GATE` dengan `ATT-ALPA-PULANG-...`), balas HTTP 200 `ALREADY_TAPPED` (`status: 'warning'`, `beep: 2`, `gate: false`).
+- [x] **4. Proteksi Opsional Token Perangkat (`DEVICE_TOKEN`):**
+  - Validasi header `x-device-token` terhadap `process.env.DEVICE_TOKEN` (atau sesi admin login untuk simulator web), hanya aktif otomatis bila `DEVICE_TOKEN` sudah diisi di `.env` Vercel.
+
+### Catatan Risiko & Syarat Firmware ESP32
+- **Firmware ESP32:** Wajib kirim antrean FIFO secara berurutan satu per satu (tap paling lama/pagi lebih dulu sebelum tap siang/pulang, tunggu HTTP 200 selesai sebelum kirim berikutnya), jeda singkat 200-500 ms antar kirim, HTTP timeout minimal 8-10 detik, jeda backoff bila koneksi gagal, `bootId` persisten di NVS/EEPROM, dan kirim `captured_at: null` jika NTP belum sinkron.
+- **Batasan yang Diketahui:** Pengecekan anti-dobel `attendance_logs` berlaku pada hari berjalan sebelum arsip harian pukul 23:00 WIB; jika `captured_at: null` dipakai, siswa langsung tercatat `Hadir` tanpa antrean `needs_review`; endpoint belum memakai token perangkat khusus.
+- **Alasan Tidak Memakai `event_id UNIQUE` (Kolom Baru) & `needs_review`:** Menghindari perubahan 2 tabel (`attendance_logs` + `attendance_history`), menghindari tambahan operasi tulis index `UNIQUE` saat insert/arsip, menghindari query baca/update tambahan serta kerumitan UI `needs_review`, dan menghindari beban verifikasi manual admin.
