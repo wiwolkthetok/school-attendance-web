@@ -13,7 +13,7 @@ const { hasStaffBackInitial, staffBackHrefInitial, staffBackLabelInitial, mobile
     class="fixed bottom-0 inset-x-0 z-40 w-full bg-white border-t border-slate-200/90 shadow-[0_-4px_25px_rgba(0,0,0,0.06)] md:hidden select-none safe-bottom transition-all duration-200 touch-manipulation print:hidden"
   >
     <div
-      class="grid grid-cols-5 items-center px-1 py-1.5 w-full relative touch-manipulation"
+      class="grid grid-cols-6 items-center px-1 py-1.5 w-full relative touch-manipulation"
       id="profile-bottom-nav"
     >
       <!-- 1. Biodata -->
@@ -118,5 +118,23 @@ const { hasStaffBackInitial, staffBackHrefInitial, staffBackLabelInitial, mobile
           {mobileBackLabelInitial}
         </span>
       </a>
+
+      <!-- 6B. Logout (Khusus Siswa di Mobile) -->
+      {!hasStaffBackInitial && (
+        <button
+          type="button"
+          onclick="window.performLogout?.()"
+          class="flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative text-rose-500 hover:text-rose-600 touch-manipulation cursor-pointer"
+          aria-label="Keluar akun"
+          title="Logout"
+        >
+          <div class="w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-rose-500 group-hover:text-rose-600 group-hover:bg-rose-50 ease-[cubic-bezier(0.32,0.72,0,1)]">
+            <span class="material-symbols-outlined text-[20px]">logout</span>
+          </div>
+          <span class="text-[9.5px] tracking-tight leading-tight whitespace-nowrap text-rose-600 font-medium mt-1">
+            Logout
+          </span>
+        </button>
+      )}
     </div>
   </nav>
