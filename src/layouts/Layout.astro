@@ -2,35 +2,29 @@
 /**
  * @file src/layouts/Layout.astro
  * @description Master layout untuk SI-HADIR SMK
- * Mengintegrasikan Sidebar Kiri (modular), Navbar Atas (modular), slot konten ber-padding responsif,
- * serta styling global untuk zebra-striping tabel, sticky header, dan accessibility focus-rings.
  */
 import Sidebar from "../components/Sidebar.astro";
 import Navbar from "../components/Navbar.astro";
 import BottomNav from "../components/BottomNav.astro";
 import PwaMeta from "../components/PwaMeta.astro";
+import AdminSimulator from "../features/layout/AdminSimulator.astro";
+import { getRouteByPath, type AppActiveNav } from "../config/routes";
 import { CLIENT_DATA_CACHE_KEYS } from "../utils/clientCache";
 import { getVerifiedSession } from "../utils/authSession";
-
-// === TAMBAHKAN IMPOR CSS STITCH ANDA DI SINI ===
-// Sesuaikan nama file 'global.css' dengan nama file asli di folder src/styles/ Anda!
 import "../styles/global.css";
 
 interface Props {
   title: string;
-  activeNav?:
-    | "data-presensi"
-    | "jadwal-agenda"
-    | "izin-dispensasi"
-    | "siswa-guru"
-    | "rekap"
-    | "pengaturan"
-    | "profil-siswa"
-    | "login";
+  activeNav?: AppActiveNav;
   fullscreen?: boolean;
 }
 
-const { title, activeNav = "data-presensi", fullscreen = false } = Astro.props;
+const routeMeta = getRouteByPath(Astro.url.pathname);
+const {
+  title,
+  activeNav = routeMeta?.activeNav ?? "data-presensi",
+  fullscreen = false,
+} = Astro.props;
 const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
 ---
 
@@ -106,9 +100,7 @@ const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
           var isAllowed =
             canAccessDashboard ||
             (effectiveRole === "guru" && path.startsWith("/jadwal")) ||
-            path.startsWith("/profil-siswa") ||
-            path.startsWith("/rapor-siswa") ||
-            path.startsWith("/buku-catatan");
+            path.startsWith("/profil-siswa");
           if (!isAllowed) {
             document.documentElement.style.display = "none";
             var civId = serverSessionId || (civObj ? civObj.id : "");
@@ -228,7 +220,7 @@ const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
     class={
       fullscreen
         ? "bg-[#f4f7fe] text-slate-800 min-h-screen font-sans antialiased relative selection:bg-blue-600 selection:text-white"
-        : "bg-[#d8def2] text-slate-800 min-h-screen md:h-screen md:overflow-hidden font-sans antialiased p-0 sm:p-5 lg:p-6 flex items-center justify-center relative selection:bg-blue-600 selection:text-white"
+        : "bg-[#005461] text-slate-800 min-h-screen md:h-screen md:overflow-hidden font-sans antialiased p-0 sm:p-5 lg:p-6 flex items-center justify-center relative selection:bg-blue-600 selection:text-white"
     }
   >
     {fullscreen ? (
@@ -252,7 +244,11 @@ const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
           class="flex-1 bg-[#f4f7fe] flex flex-col md:overflow-y-auto min-w-0"
           id="main-content"
         >
-          <Navbar title={title} />
+          {Astro.slots.has("navbar") ? (
+            <slot name="navbar" />
+          ) : (
+            <Navbar title={title} />
+          )}
 
           <div
             class="p-3.5 sm:p-6 lg:p-8 space-y-6 flex-1 pb-24 md:pb-8"
@@ -264,7 +260,6 @@ const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
       </div>
     )}
 
-    <!-- 3. FLOATING BOTTOM NAVIGATION BAR (KHUSUS MOBILE / ANDROID - DESAIN NO. 02) -->
     {!fullscreen &&
       (Astro.slots.has("bottom-nav") ? (
         <slot name="bottom-nav" />
@@ -272,796 +267,25 @@ const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
         <BottomNav activeNav={activeNav} />
       ))}
 
-    <!-- Floating Toast Notifications Container -->
     <div
       id="toast-container"
       class="fixed top-6 right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"
     ></div>
 
-    <script>
-      import { clearPrivateHtmlCaches } from "../utils/clientCache";
-      (window as any).__clearPrivateHtmlCaches = clearPrivateHtmlCaches;
-      // === AUTHENTICATION & ROLE-BASED ACCESS CONTROL (RBAC) ===
-      try {
-        const path = window.location.pathname;
-        const isLoginPage = path.startsWith("/login");
-        const isProfilePage = path.startsWith("/profil-siswa");
-        const isRaporPage = path.startsWith("/rapor-siswa");
-        const isBukuCatatanPage = path.startsWith("/buku-catatan");
-        const authRaw = localStorage.getItem("auth_civitas");
-        let civitas: any = null;
-        try {
-          if (authRaw) civitas = JSON.parse(authRaw);
-        } catch {}
-
-        let cookieRole = "";
-        if (typeof document !== "undefined") {
-          for (const rawPart of document.cookie.split(";")) {
-            const part = rawPart.trim();
-            if (part.startsWith("auth_session=")) {
-              const val = decodeURIComponent(part.slice(13)).trim();
-              if (val && val !== '""') cookieRole = val;
-              break;
-            }
-          }
-        }
-
-        const sessionRole = document.body.dataset.sessionRole || "";
-        const sessionId = document.body.dataset.sessionId || "";
-        const sessionIsAdmin = document.body.dataset.sessionIsAdmin === "true";
-        const authRole =
-          sessionRole || localStorage.getItem("auth_role") || civitas?.role || cookieRole || "";
-        const civitasTag = civitas?.tag || "";
-        const isKepsek =
-          civitasTag === "kepsek" ||
-          (civitas?.className &&
-            civitas.className.toLowerCase().includes("kepala sekolah"));
-        const isWaka =
-          civitasTag === "waka" ||
-          (civitas?.className &&
-            civitas.className.toLowerCase().includes("waka"));
-        const isAdmin = authRole === "admin";
-        const isAllowedAdmin =
-          sessionIsAdmin ||
-          isAdmin ||
-          isKepsek ||
-          isWaka ||
-          cookieRole === "admin";
-        const isAllowedRolePage =
-          isProfilePage ||
-          isRaporPage ||
-          isBukuCatatanPage ||
-          (authRole === "guru" && path.startsWith("/jadwal"));
-
-        // 1. Jika belum login sama sekali, arahkan ke /login
-        if (!isLoginPage && !sessionRole && !authRaw && !authRole && !cookieRole) {
-          window.location.replace("/login");
-        } else if (!isAllowedAdmin && !isAllowedRolePage && !isLoginPage) {
-          // 2. PROTEKSI HAK AKSES DASHBOARD: selain Admin/Kepsek/Waka tetap di halaman yang diizinkan
-          const studentId = sessionId || civitas?.id || "";
-          window.location.replace(
-            studentId
-              ? `/profil-siswa?id=${encodeURIComponent(studentId)}&auth=true`
-              : "/profil-siswa",
-          );
-        }
-      } catch (e) {}
-
-      function updateClock() {
-        const now = new Date();
-        const options: Intl.DateTimeFormatOptions = {
-          timeZone: "Asia/Jakarta",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: false,
-        };
-        const timeParts = new Intl.DateTimeFormat("id-ID", options)
-          .format(now)
-          .replace(/\./g, ":");
-
-        const clockElement = document.getElementById("liveClockDisplay");
-        if (clockElement) {
-          clockElement.textContent = timeParts + " WIB";
-        }
-
-        const wibParts = new Intl.DateTimeFormat("en-US", {
-          timeZone: "Asia/Jakarta",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        }).formatToParts(now);
-        const currentHour = Number(wibParts.find((p) => p.type === "hour")?.value || 0) % 24;
-        const currentMinute = Number(wibParts.find((p) => p.type === "minute")?.value || 0);
-        let hoursLeft = 23 - currentHour;
-        let minutesLeft = 60 - currentMinute;
-        if (minutesLeft === 60) {
-          minutesLeft = 0;
-        } else {
-          hoursLeft -= 1;
-        }
-        const resetCountdownEl = document.getElementById("resetCountdown");
-        if (resetCountdownEl) {
-          if (hoursLeft >= 0) {
-            resetCountdownEl.textContent = `Reset dlm ${hoursLeft}j ${minutesLeft}m`;
-          } else {
-            resetCountdownEl.textContent = "Reset Selesai (23:00)";
-          }
-        }
-      }
-      setInterval(updateClock, 1000);
-      updateClock();
-
-      // === IOT TESTING TOOLS UNTUK BROWSER CONSOLE & POPUP UI ===
-      function showToast(
-        message: string,
-        type: "success" | "warning" | "error" | "info" = "info",
-      ) {
-        const container = document.getElementById("toast-container");
-        if (!container) return;
-        const toast = document.createElement("div");
-        const colors = {
-          success: "bg-emerald-600 text-white shadow-emerald-500/30",
-          warning: "bg-amber-500 text-white shadow-amber-500/30",
-          error: "bg-rose-600 text-white shadow-rose-500/30",
-          info: "bg-blue-600 text-white shadow-blue-500/30",
-        };
-        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl font-bold text-xs flex items-center gap-2 animate-toast transition-all duration-300 ${colors[type]}`;
-        toast.textContent = message;
-        container.appendChild(toast);
-        setTimeout(() => {
-          toast.style.opacity = "0";
-          toast.style.transform = "translateY(-10px)";
-          setTimeout(() => toast.remove(), 300);
-        }, 4000);
-      }
-      (window as any).showToast = showToast;
-
-      (window as any).listStudents = async function () {
-        const res = await fetch("/api/students");
-        const data = await res.json();
-        console.table(data);
-        return data;
-      };
-
-      (window as any).listAttendance = async function () {
-        const res = await fetch("/api/attendance");
-        const data = await res.json();
-        if (!data.length)
-          console.info("ℹ️ Belum ada presensi tercatat hari ini.");
-        else console.table(data);
-        return data;
-      };
-
-      (window as any).resetAttendance = async function () {
-        const res = await fetch("/api/attendance", { method: "DELETE" });
-        const data = await res.json();
-        console.log("🔄", data.message);
-        showToast("🔄 Riwayat presensi berhasil direset", "info");
-        window.dispatchEvent(new CustomEvent("attendance-updated"));
-        return data;
-      };
-
-      (window as any).tap = (window as any).tapCard = async function (
-        input: string,
-        options: any = {},
-      ) {
-        if (!input) {
-          console.warn(
-            '⚠️ Masukkan UID kartu atau nama siswa, contoh: tap("A1B2C3D4") atau tap("Alya")',
-          );
-          return;
-        }
-        let uid = String(input).trim();
-        if (uid.length < 8 || !/^[0-9a-fA-F]+$/.test(uid)) {
-          const studentsRes = await fetch("/api/students");
-          const students = await studentsRes.json();
-          const found = students.find((s: any) =>
-            s.name.toLowerCase().includes(uid.toLowerCase()),
-          );
-          if (found) {
-            uid = found.rfidUid;
-            console.log(`🔍 Siswa Ditemukan: ${found.name} (UID: ${uid})`);
-          }
-        }
-
-        const bodyPayload: any = { uid };
-        if (options.simulatedTime)
-          bodyPayload.simulatedTime = options.simulatedTime;
-        if (options.type) bodyPayload.type = options.type;
-
-        const res = await fetch("/api/attendance", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(bodyPayload),
-        });
-        const result = await res.json();
-
-        if (result.status === "success") {
-          const timeBadge = result.data.time || "";
-          console.log(
-            `%c✅ [${result.data.status.toUpperCase()}] ${result.data.name} (${result.data.className}) - ${timeBadge} WIB`,
-            "color: #10b981; font-weight: bold; font-size: 12px;",
-          );
-          showToast(
-            `✅ ${result.data.name} - ${result.data.status} (${timeBadge} WIB)`,
-            result.data.status === "Terlambat" ? "warning" : "success",
-          );
-        } else if (result.status === "warning") {
-          console.warn(`⚠️ [DOUBLE-TAP] ${result.message}`);
-          showToast(`⚠️ ${result.message}`, "warning");
-        } else {
-          console.error(`❌ [ERROR] ${result.message}`);
-          showToast(`❌ ${result.message}`, "error");
-        }
-
-        window.dispatchEvent(
-          new CustomEvent("attendance-updated", { detail: result }),
-        );
-        return result;
-      };
-
-      // Helper Mode Hari & Libur Sekolah
-      let schoolHolidays: Array<{ id: string; startDate: string; endDate: string; label: string; isActive?: boolean }> = [];
-
-      function getTodayWib(): string {
-        return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-      }
-
-      async function loadSchoolHolidays() {
-        try {
-          const res = await fetch("/api/holidays?active=1", { cache: "no-store" });
-          if (!res.ok) return;
-          const data = await res.json();
-          if (Array.isArray(data.holidays)) {
-            schoolHolidays = data.holidays;
-            (window as any).__schoolHolidays = schoolHolidays;
-            window.dispatchEvent(new CustomEvent("holidays-updated", { detail: schoolHolidays }));
-          }
-        } catch {}
-      }
-      loadSchoolHolidays();
-
-      function getSimDayMode(): string {
-        return localStorage.getItem("sim_day_mode") || "auto";
-      }
-      function getSchoolHolidayLabel(dateStr?: string): string | null {
-        const target = dateStr || getTodayWib();
-        const matched = schoolHolidays.find((h) => h.isActive !== false && target >= h.startDate && target <= h.endDate);
-        if (matched) return matched.label;
-        const isSun = new Date(target + "T12:00:00+07:00").getDay() === 0;
-        return isSun ? "Hari Libur Sekolah (Akhir Pekan / Tidak Ada KBM)" : null;
-      }
-      function isSchoolHoliday(dateStr?: string): boolean {
-        const mode = getSimDayMode();
-        if (mode === "sunday") return true;
-        if (mode === "weekday") return false;
-        const target = dateStr || getTodayWib();
-        if (schoolHolidays.some((h) => h.isActive !== false && target >= h.startDate && target <= h.endDate)) return true;
-        return new Date(target + "T12:00:00+07:00").getDay() === 0;
-      }
-      (window as any).getSimDayMode = getSimDayMode;
-      (window as any).isSchoolHoliday = isSchoolHoliday;
-      (window as any).getSchoolHolidayLabel = getSchoolHolidayLabel;
-      (window as any).reloadSchoolHolidays = loadSchoolHolidays;
-
-      // === HYBRID REALTIME: SSE (Persistent) + Smart Polling Fallback (Serverless) ===
-      let eventSource: EventSource | null = null;
-      let sseAlive = false;
-      let pollingTimer: ReturnType<typeof setInterval> | null = null;
-      let connectTimeout: ReturnType<typeof setTimeout> | null = null;
-      let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
-      let lastHeartbeat = 0;
-
-      const realtimeRole = (
-        document.body.dataset.sessionRole ||
-        localStorage.getItem("auth_role") ||
-        ""
-      ).toLowerCase();
-      const isStaffRealtime =
-        document.body.dataset.sessionIsStaff === "true" ||
-        realtimeRole === "admin" ||
-        realtimeRole === "guru";
-      const isRealtimeAllowed = isStaffRealtime || realtimeRole === "siswa";
-      let realtimeCivitas: any = null;
-      try {
-        realtimeCivitas = JSON.parse(localStorage.getItem("auth_civitas") || "null");
-      } catch {}
-
-      const pollIntervalMs = (isStaffRealtime ? 45000 : 120000) + Math.floor(Math.random() * 5000);
-      const sseRetryMs = isStaffRealtime ? 30000 : 60000;
-      let lastFocusRefresh = 0;
-      let sseDisabledByServer = false;
-
-      function isRelevantRealtimeEvent(payload: any): boolean {
-        if (isStaffRealtime || !payload) return true;
-        const myId = (realtimeCivitas?.id || "").trim();
-        const myRfid = (realtimeCivitas?.rfidUid || "").trim().toUpperCase();
-        const myName = (realtimeCivitas?.name || "").trim().toLowerCase();
-
-        if ((payload.type === "new_log" || payload.type === "bolos_penalized") && payload.log) {
-          const logRfid = (payload.log.rfidUid || "").trim().toUpperCase();
-          const logName = (payload.log.name || "").trim().toLowerCase();
-          return Boolean((myRfid && logRfid === myRfid) || (myName && logName === myName));
-        }
-        if (payload.type === "points_deducted" || payload.type === "points_reset") {
-          const evId = (payload.studentId || "").trim();
-          const evRfid = (payload.rfidUid || "").trim().toUpperCase();
-          return Boolean((myId && evId === myId) || (myRfid && evRfid === myRfid));
-        }
-        if (payload.type === "permission_updated" && payload.data) {
-          const d = payload.data;
-          const dRfid = (d.rfidUid || "").trim().toUpperCase();
-          const dName = (d.name || "").trim().toLowerCase();
-          return Boolean((myId && d.studentId === myId) || (myRfid && dRfid === myRfid) || (myName && dName === myName));
-        }
-        return true;
-      }
-
-      function startSmartPolling() {
-        if (!isRealtimeAllowed || pollingTimer) return;
-        pollingTimer = setInterval(() => {
-          if (document.visibilityState === "visible" && navigator.onLine !== false) {
-            window.dispatchEvent(
-              new CustomEvent("attendance-updated", {
-                detail: { type: "poll" },
-              }),
-            );
-          }
-        }, pollIntervalMs);
-        console.log(
-          `%c🔄 [Realtime] Mode: Smart Polling (${Math.round(pollIntervalMs / 1000)}s)`,
-          "background: #f59e0b; color: #000; font-weight: bold; padding: 4px 8px; border-radius: 6px;",
-        );
-      }
-
-      function stopSmartPolling() {
-        if (pollingTimer) {
-          clearInterval(pollingTimer);
-          pollingTimer = null;
-        }
-      }
-
-      function connectSSE() {
-        if (!isRealtimeAllowed) return;
-        if (sseDisabledByServer) {
-          startSmartPolling();
-          return;
-        }
-        if (eventSource) {
-          try {
-            eventSource.close();
-          } catch {}
-          eventSource = null;
-        }
-        if (connectTimeout) clearTimeout(connectTimeout);
-        if (reconnectTimeout) clearTimeout(reconnectTimeout);
-
-        sseAlive = false;
-        lastHeartbeat = 0;
-
-        if (typeof window.EventSource === "undefined") {
-          startSmartPolling();
-          return;
-        }
-
-        try {
-          eventSource = new EventSource("/api/attendance-stream");
-        } catch {
-          startSmartPolling();
-          return;
-        }
-
-        // Deteksi cepat 4 detik: jika SSE belum memberi sinyal, aktifkan polling sementara
-        connectTimeout = setTimeout(() => {
-          if (!sseAlive) startSmartPolling();
-        }, 4000);
-
-        eventSource.addEventListener("serverless", () => {
-          sseDisabledByServer = true;
-          sseAlive = false;
-          if (connectTimeout) clearTimeout(connectTimeout);
-          if (reconnectTimeout) clearTimeout(reconnectTimeout);
-          try {
-            eventSource?.close();
-          } catch {}
-          eventSource = null;
-          startSmartPolling();
-        });
-
-        eventSource.addEventListener("connected", () => {
-          sseAlive = true;
-          lastHeartbeat = Date.now();
-          stopSmartPolling();
-          console.log(
-            "%c📡 [Realtime] Mode: SSE Terhubung",
-            "background: #22c55e; color: #fff; font-weight: bold; padding: 4px 8px; border-radius: 6px;",
-          );
-        });
-
-        eventSource.addEventListener("heartbeat", () => {
-          if (!sseAlive) {
-            sseAlive = true;
-            stopSmartPolling();
-            console.log(
-              "%c📡 [Realtime] Mode: SSE (Instan)",
-              "background: #22c55e; color: #fff; font-weight: bold; padding: 4px 8px; border-radius: 6px;",
-            );
-          }
-          lastHeartbeat = Date.now();
-        });
-
-        eventSource.addEventListener("attendance", (e: MessageEvent) => {
-          try {
-            const payload = JSON.parse(e.data);
-            if (payload.type === "holidays_updated") {
-              loadSchoolHolidays();
-              return;
-            }
-            if (!isRelevantRealtimeEvent(payload)) return;
-            window.dispatchEvent(
-              new CustomEvent("attendance-updated", { detail: payload }),
-            );
-
-            if (isStaffRealtime) {
-              if (payload.type === "new_log" && payload.log) {
-                const log = payload.log;
-                showToast(
-                  `📡 [Realtime] ${log.name} - ${log.status} (${log.time} WIB)`,
-                  log.status === "Terlambat" ? "warning" : "success",
-                );
-              } else if (payload.type === "reset") {
-                showToast("🔄 [Realtime] Seluruh data presensi direset", "info");
-              }
-            }
-          } catch (err) {
-            console.error("SSE Parse Error:", err);
-          }
-        });
-
-        eventSource.onerror = () => {
-          try {
-            eventSource?.close();
-          } catch {}
-          eventSource = null;
-          sseAlive = false;
-          if (document.visibilityState === "visible") startSmartPolling();
-          if (sseDisabledByServer) return;
-          reconnectTimeout = setTimeout(() => {
-            if (document.visibilityState === "visible" && !sseDisabledByServer) connectSSE();
-          }, sseRetryMs);
-        };
-      }
-
-      // Refresh ringan saat tab kembali aktif (dengan jeda minimal 5 detik) & hentikan polling saat tab tersembunyi
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") {
-          const nowTs = Date.now();
-          if (nowTs - lastFocusRefresh >= 5000) {
-            lastFocusRefresh = nowTs;
-            window.dispatchEvent(
-              new CustomEvent("attendance-updated", {
-                detail: { type: "focus" },
-              }),
-            );
-          }
-          if (isRealtimeAllowed && !sseAlive) {
-            if (sseDisabledByServer) startSmartPolling();
-            else connectSSE();
-          }
-        } else {
-          stopSmartPolling();
-        }
-      });
-
-      if (isRealtimeAllowed) {
-        connectSSE();
-
-        // Watchdog: jika koneksi SSE macet > 25 detik tanpa heartbeat saat tab aktif, alihkan ke polling
-        setInterval(() => {
-          if (document.visibilityState !== "visible" || sseDisabledByServer) return;
-          if (sseAlive && lastHeartbeat && Date.now() - lastHeartbeat > 25000) {
-            sseAlive = false;
-            startSmartPolling();
-            try {
-              eventSource?.close();
-            } catch {}
-            eventSource = null;
-            connectSSE();
-          }
-        }, 15000);
-      }
-
-      console.log(
-        "%c📡 [SI-HADIR IoT Tester Ready - Hybrid Realtime]",
-        "background: #2563eb; color: #fff; font-weight: bold; padding: 4px 8px; border-radius: 6px;",
-      );
-    </script>
+    <AdminSimulator />
 
     <script>
-      const pc = document.getElementById("page-content");
-      if (pc) {
-        const kids = Array.from(pc.children).filter(
-          (el) =>
-            !el.id?.includes("modal") &&
-            !el.classList.contains("fixed") &&
-            el.tagName !== "SCRIPT" &&
-            el.tagName !== "STYLE",
-        );
-        kids.forEach((el) => el.setAttribute("data-reveal", ""));
+      import { initLayoutClock } from "../features/layout/layoutClock.client";
+      import {
+        initLayoutAuthGuard,
+        initLayoutRealtime,
+        initPageReveal,
+      } from "../features/layout/layoutRealtime.client";
 
-        const io = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((e) => {
-              if (e.isIntersecting) {
-                const idx = kids.indexOf(e.target as Element);
-                const delay = Math.min(idx * 110, 660);
-                (e.target as HTMLElement).style.animationDelay = `${delay}ms`;
-                e.target.classList.add("revealed");
-                io.unobserve(e.target);
-              }
-            });
-          },
-          { threshold: 0.08 },
-        );
-
-        kids.forEach((el) => io.observe(el));
-      }
-    </script>
-
-    <!-- ========================================================
-       FLOATING TEST SIMULATOR (KHUSUS ADMIN MURNI - BUKAN WAKA / KEPSEK)
-       ======================================================== -->
-    <div id="admin-sim-container" class="hidden">
-      <!-- Floating Button Trigger -->
-      <button
-        id="btn-toggle-sim"
-        type="button"
-        class="fixed bottom-20 md:bottom-6 right-5 z-40 items-center gap-2 px-3.5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white shadow-xl text-xs font-semibold border border-slate-700/80 transition-all active:scale-95 cursor-pointer"
-        title="Simulator Presensi Cepat (Khusus Admin Murni)"
-      >
-        <span class="material-symbols-outlined text-base text-blue-400">
-          contactless
-        </span>
-        <span>Simulator Tap</span>
-      </button>
-
-      <!-- Floating Popup Panel -->
-      <div
-        id="panel-sim"
-        class="hidden fixed bottom-32 md:bottom-18 right-5 z-50 w-80 bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-4 space-y-3.5 text-slate-800 animate-in fade-in zoom-in-95 duration-150"
-      >
-        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-slate-900">Simulator RFID</span>
-            <span class="text-[11px] font-mono font-semibold text-slate-600">
-              Admin
-            </span>
-          </div>
-          <button
-            id="btn-close-sim"
-            type="button"
-            class="text-slate-400 hover:text-slate-600 p-1 rounded-lg transition cursor-pointer"
-            title="Tutup"
-          >
-            <span class="material-symbols-outlined text-sm">close</span>
-          </button>
-        </div>
-
-        <!-- Pilih Civitas -->
-        <div class="space-y-1">
-          <label
-            for="sim-select-student"
-            class="block text-[10px] font-bold uppercase tracking-wider text-slate-500"
-          >
-            Pilih Civitas
-          </label>
-          <select
-            id="sim-select-student"
-            class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
-          >
-            <option value="">Memuat data civitas...</option>
-          </select>
-        </div>
-
-        <!-- Preset Waktu Cepat -->
-        <div class="space-y-1.5">
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            Preset Skenario Waktu
-          </label>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button
-              type="button"
-              class="btn-preset-time px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-semibold border border-emerald-200/80 text-left transition cursor-pointer"
-              data-time="07:15"
-            >
-              07:15 (Tepat)
-            </button>
-            <button
-              type="button"
-              class="btn-preset-time px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-semibold border border-amber-200/80 text-left transition cursor-pointer"
-              data-time="07:35"
-            >
-              07:35 (Telat)
-            </button>
-            <button
-              type="button"
-              class="btn-preset-time px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-[11px] font-semibold border border-rose-200/80 text-left transition cursor-pointer"
-              data-time="07:45"
-            >
-              07:45 (Tutup)
-            </button>
-            <button
-              type="button"
-              class="btn-preset-time px-2 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-[11px] font-semibold border border-blue-200/80 text-left transition cursor-pointer"
-              data-time="13:35"
-            >
-              13:35 (Pulang)
-            </button>
-          </div>
-        </div>
-
-        <!-- Input Jam Manual -->
-        <div class="space-y-1">
-          <label
-            for="sim-input-time"
-            class="block text-[10px] font-bold uppercase tracking-wider text-slate-500"
-          >
-            Waktu Simulasi (Jam:Menit)
-          </label>
-          <input
-            type="time"
-            id="sim-input-time"
-            value="07:15"
-            class="w-full text-xs font-mono font-bold bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
-          />
-        </div>
-
-        <!-- Pesan Validasi -->
-        <p id="sim-error-msg" class="hidden text-[11px] font-medium text-rose-600"></p>
-
-        <!-- Eksekusi Tap -->
-        <button
-          id="btn-execute-sim"
-          type="button"
-          class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-xs transition shadow-sm active:scale-98 flex items-center justify-center gap-1.5 cursor-pointer"
-        >
-          <span class="material-symbols-outlined text-sm">sensors</span>
-          <span id="btn-execute-sim-label">Tap Kartu Sekarang</span>
-        </button>
-      </div>
-    </div>
-
-    <script>
-      (function initAdminSimulator() {
-        const container = document.getElementById("admin-sim-container");
-        const btnToggle = document.getElementById("btn-toggle-sim");
-        const panel = document.getElementById("panel-sim");
-        const btnClose = document.getElementById("btn-close-sim");
-        const selectStudent = document.getElementById(
-          "sim-select-student",
-        ) as HTMLSelectElement | null;
-        const inputTime = document.getElementById(
-          "sim-input-time",
-        ) as HTMLInputElement | null;
-        const btnExecute = document.getElementById("btn-execute-sim");
-
-        if (!container || !btnToggle || !panel) return;
-
-        // Filter hak akses ketat: HANYA tag admin murni. Waka Kesiswaan dan Kepsek DIKECUALIKAN!
-        const hasServerSession = Boolean(document.body.dataset.sessionRole);
-        const isPureAdminServer =
-          document.body.dataset.sessionIsPureAdmin === "true";
-        const role = (
-          document.body.dataset.sessionRole ||
-          localStorage.getItem("auth_role") ||
-          ""
-        )
-          .toLowerCase()
-          .trim();
-        const cookieStr = document.cookie || "";
-        const cookieTagMatch = cookieStr.match(/auth_tag=([^;]+)/);
-        const cookieTag = (cookieTagMatch ? cookieTagMatch[1] : "")
-          .toLowerCase()
-          .trim();
-
-        const isWaka = cookieTag === "waka";
-        const isKepsek = cookieTag === "kepsek";
-        const isAdmin = hasServerSession
-          ? isPureAdminServer
-          : (role === "admin" || cookieTag === "admin") && !isWaka && !isKepsek;
-
-        if (!isAdmin) {
-          container.remove();
-          return;
-        }
-
-        container.classList.remove("hidden");
-
-        // Muat daftar civitas untuk dropdown
-        let cachedCivitas: any[] = [];
-        async function loadCivitasOptions() {
-          if (!selectStudent) return;
-          try {
-            const res = await fetch("/api/students?t=" + Date.now());
-            const students = await res.json();
-            cachedCivitas = students;
-            selectStudent.innerHTML = students
-              .filter((s: any) => s.role !== "admin")
-              .map(
-                (s: any) =>
-                  `<option value="${s.rfidUid || s.id}">${s.name} (${s.className || s.role})</option>`,
-              )
-              .join("");
-          } catch {
-            selectStudent.innerHTML =
-              '<option value="">Gagal memuat civitas</option>';
-          }
-        }
-
-        btnToggle.addEventListener("click", () => {
-          const isClosed = panel.classList.contains("hidden");
-          if (isClosed) {
-            panel.classList.remove("hidden");
-            if (cachedCivitas.length === 0) loadCivitasOptions();
-          } else {
-            panel.classList.add("hidden");
-          }
-        });
-
-        btnClose?.addEventListener("click", () => {
-          panel.classList.add("hidden");
-        });
-
-        // Preset buttons
-        panel.querySelectorAll(".btn-preset-time").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const t = (btn as HTMLElement).dataset.time;
-            if (t && inputTime) inputTime.value = t;
-          });
-        });
-
-        // Eksekusi Tap
-        const simErrorMsg = document.getElementById("sim-error-msg");
-        const btnExecuteLabel = document.getElementById("btn-execute-sim-label");
-        selectStudent?.addEventListener("change", () => {
-          simErrorMsg?.classList.add("hidden");
-        });
-        btnExecute?.addEventListener("click", async () => {
-          const uid = selectStudent?.value || "";
-          const simTime = inputTime?.value || "";
-          if (!uid) {
-            if (simErrorMsg) {
-              simErrorMsg.textContent = "Pilih siswa atau guru terlebih dahulu.";
-              simErrorMsg.classList.remove("hidden");
-            }
-            return;
-          }
-          simErrorMsg?.classList.add("hidden");
-          const btnEl = btnExecute as HTMLButtonElement;
-          if (btnEl.disabled) return;
-          btnEl.disabled = true;
-          if (btnExecuteLabel) btnExecuteLabel.textContent = "Memproses...";
-
-          try {
-            const tapFn = (window as any).tap || (window as any).tapCard;
-            if (typeof tapFn === "function") {
-              await tapFn(uid, { simulatedTime: simTime });
-            } else {
-              // Direct fallback fetch
-              await fetch("/api/attendance", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ uid, simulatedTime: simTime }),
-              });
-              window.dispatchEvent(new CustomEvent("attendance-updated"));
-            }
-          } finally {
-            btnEl.disabled = false;
-            if (btnExecuteLabel) btnExecuteLabel.textContent = "Tap Kartu Sekarang";
-          }
-        });
-      })();
+      initLayoutAuthGuard();
+      initLayoutClock();
+      initLayoutRealtime();
+      initPageReveal();
     </script>
   </body>
 </html>

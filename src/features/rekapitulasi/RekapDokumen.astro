@@ -1,0 +1,292 @@
+    <!-- ========================================================
+         SECTION 2: DOKUMEN & CETAK PDF (DUAL-COLUMN BERISI & MINIMALIS)
+         ======================================================== -->
+    <section
+      id="sec-dokumen"
+      class="rekap-section space-y-4 sm:space-y-5 hidden"
+    >
+      <!-- Grid 2 Kolom: Kiri Katalog Dokumen (7 cols), Kanan Validasi Pengesahan (5 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        <!-- KOLOM KIRI (7 Kolom): Berita Acara & Dokumen Siap Diterbitkan -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Card Generator Dokumen Berjenjang -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-5">
+            <!-- Header Form -->
+            <div class="pb-3 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-slate-900">
+                Ekspor Dokumen & PDF
+              </h2>
+            </div>
+
+            <!-- STEP 1: PILIH JURUSAN / KATEGORI -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                  <span class="w-4 h-4 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-mono font-bold flex items-center justify-center">
+                    1
+                  </span>
+                  <span>Pilih Jurusan / Kategori</span>
+                </label>
+                <span
+                  id="gen-jurusan-badge"
+                  class="text-[11px] font-mono font-bold text-blue-700"
+                >
+                  Semua Jurusan
+                </span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button
+                  type="button"
+                  class="gen-dept-btn px-2.5 sm:px-3 py-2 rounded-lg border-2 border-blue-600 bg-blue-50/70 text-blue-900 font-semibold text-xs flex flex-col items-center gap-1 transition-all active:scale-95 cursor-pointer text-center"
+                  data-dept="all"
+                >
+                  <span class="material-symbols-outlined text-base text-blue-600">
+                    domain
+                  </span>
+                  <span>Semua</span>
+                </button>
+                <button
+                  type="button"
+                  class="gen-dept-btn px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs flex flex-col items-center gap-1 transition-all active:scale-95 cursor-pointer text-center"
+                  data-dept="akl"
+                >
+                  <span class="material-symbols-outlined text-base text-slate-500">
+                    account_balance
+                  </span>
+                  <span>AKL</span>
+                </button>
+                <button
+                  type="button"
+                  class="gen-dept-btn px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs flex flex-col items-center gap-1 transition-all active:scale-95 cursor-pointer text-center"
+                  data-dept="rpl"
+                >
+                  <span class="material-symbols-outlined text-base text-slate-500">
+                    terminal
+                  </span>
+                  <span>RPL</span>
+                </button>
+                <button
+                  type="button"
+                  class="gen-dept-btn px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs flex flex-col items-center gap-1 transition-all active:scale-95 cursor-pointer text-center"
+                  data-dept="guru"
+                >
+                  <span class="material-symbols-outlined text-base text-slate-500">
+                    co_present
+                  </span>
+                  <span>Dewan Guru</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 2: PILIH KELAS / ROMBEL -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label
+                  for="gen-class-select"
+                  class="text-xs font-semibold text-slate-800 flex items-center gap-1.5"
+                >
+                  <span class="w-4 h-4 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-mono font-bold flex items-center justify-center">
+                    2
+                  </span>
+                  <span>Pilih Kelas / Rombel</span>
+                </label>
+                <span
+                  id="gen-class-count"
+                  class="text-[10px] font-mono text-slate-400"
+                >
+                  Pilihan dinamis
+                </span>
+              </div>
+              <div class="relative" id="custom-class-dropdown-container">
+                <!-- Native hidden select for seamless script compatibility -->
+                <select id="gen-class-select" class="sr-only">
+                  <option value="all">Semua Kelas & Seluruh Siswa</option>
+                  <option value="X RPL">X RPL</option>
+                  <option value="XI RPL">XI RPL</option>
+                  <option value="XII RPL">XII RPL</option>
+                  <option value="X AKL">X AKL</option>
+                  <option value="XI AKL">XI AKL</option>
+                  <option value="XII AKL">XII AKL</option>
+                  <option value="__unassigned__">Belum Pilih Kelas</option>
+                  <option value="guru">Dewan Guru & Staf</option>
+                </select>
+
+                <!-- Modern Custom Trigger Button -->
+                <button
+                  type="button"
+                  id="custom-class-trigger"
+                  class="w-full px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100/70 border border-slate-200 text-xs font-semibold text-slate-800 flex items-center justify-between transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600/30"
+                >
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="material-symbols-outlined text-slate-400 text-base shrink-0">
+                      school
+                    </span>
+                    <span id="custom-class-label" class="truncate">
+                      Semua Kelas & Seluruh Siswa
+                    </span>
+                  </div>
+                  <span
+                    id="custom-class-chevron"
+                    class="material-symbols-outlined text-slate-400 text-base shrink-0 transition-transform duration-200"
+                  >
+                    expand_more
+                  </span>
+                </button>
+
+                <!-- Custom Dropdown Menu -->
+                <div
+                  id="custom-class-menu"
+                  class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 bg-white rounded-xl border border-slate-200/90 shadow-lg overflow-hidden py-1 max-h-60 overflow-y-auto animate-in fade-in zoom-in-95 duration-150"
+                >
+                  <!-- Diisi dinamis oleh renderCustomClassOptions() -->
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 3: PILIH RENTANG WAKTU -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                  <span class="w-4 h-4 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-mono font-bold flex items-center justify-center">
+                    3
+                  </span>
+                  <span>Pilih Rentang Waktu</span>
+                </label>
+                <span
+                  id="gen-period-badge"
+                  class="text-[11px] font-mono font-bold text-blue-700"
+                >
+                  Hari Ini
+                </span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button
+                  type="button"
+                  class="gen-time-btn px-2.5 sm:px-3 py-2 rounded-lg border-2 border-blue-600 bg-blue-50/70 text-blue-900 font-semibold text-xs transition-all active:scale-95 cursor-pointer text-center"
+                  data-time="today"
+                >
+                  Hari Ini
+                </button>
+                <button
+                  type="button"
+                  class="gen-time-btn px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs transition-all active:scale-95 cursor-pointer text-center"
+                  data-time="week"
+                >
+                  1 Minggu
+                </button>
+                <button
+                  type="button"
+                  class="gen-time-btn px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs transition-all active:scale-95 cursor-pointer text-center"
+                  data-time="month"
+                >
+                  1 Bulan
+                </button>
+                <button
+                  type="button"
+                  class="gen-time-btn px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs transition-all active:scale-95 cursor-pointer text-center"
+                  data-time="all"
+                >
+                  1 Tahun / Arsip
+                </button>
+              </div>
+            </div>
+
+            <!-- ACTION BUTTONS: DOWNLOAD PDF + PRINT PREVIEW + SALIN WA -->
+            <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button
+                  type="button"
+                  id="btn-gen-download-pdf"
+                  class="flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
+                >
+                  <span class="material-symbols-outlined text-base">
+                    download
+                  </span>
+                  <span>Download PDF</span>
+                </button>
+                <button
+                  type="button"
+                  id="btn-gen-preview"
+                  class="flex-1 sm:flex-none justify-center px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-200/80 flex items-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
+                >
+                  <span class="material-symbols-outlined text-base text-slate-500">
+                    visibility
+                  </span>
+                  <span>Pratinjau</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                id="btn-gen-copy-wa"
+                class="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100/70 text-emerald-700 border border-emerald-200 font-semibold text-xs flex items-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
+              >
+                <span class="material-symbols-outlined text-base text-emerald-600">
+                  chat
+                </span>
+                <span>Salin WA</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN (5 Kolom): Pejabat Pengesah -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 gap-2">
+              <h3 class="text-sm font-bold text-slate-900">
+                Pejabat Pengesah
+              </h3>
+              <a
+                href="/siswa-guru"
+                class="text-xs font-semibold text-blue-600 hover:underline"
+              >
+                Kelola Pendidik
+              </a>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 gap-2">
+                <div class="min-w-0">
+                  <p
+                    id="screen-kepsek-name"
+                    class="text-xs font-semibold text-slate-900 truncate"
+                  >
+                    Kepala Sekolah
+                  </p>
+                  <p
+                    id="screen-kepsek-nip"
+                    class="text-[11px] text-slate-500 font-mono truncate"
+                  >
+                    Memuat pengesah...
+                  </p>
+                </div>
+                <span class="text-[11px] font-mono font-semibold text-slate-500 shrink-0">
+                  Pengesah
+                </span>
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 gap-2">
+                <div class="min-w-0">
+                  <p
+                    id="screen-waka-name"
+                    class="text-xs font-semibold text-slate-900 truncate"
+                  >
+                    Waka Kesiswaan
+                  </p>
+                  <p
+                    id="screen-waka-nip"
+                    class="text-[11px] text-slate-500 font-mono truncate"
+                  >
+                    Memuat pemeriksa...
+                  </p>
+                </div>
+                <span class="text-[11px] font-mono font-semibold text-slate-500 shrink-0">
+                  Pemeriksa
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>

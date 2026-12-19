@@ -1,0 +1,104 @@
+<div class="flex flex-col gap-4 sm:gap-6">
+  <!-- Header Summary & Metrik -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
+    <!-- Card 1: Menunggu Verifikasi -->
+    <div class="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-xs flex flex-col justify-between min-h-[120px]">
+      <div>
+        <span class="text-xs font-semibold text-slate-600">Menunggu Persetujuan</span>
+        <div class="mt-2.5 flex items-baseline gap-2">
+          <h3 id="perm-stat-menunggu" class="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-mono">0</h3>
+          <span class="text-xs font-medium text-slate-500 font-mono">Surat Izin</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Disetujui Sah -->
+    <div class="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-xs flex flex-col justify-between min-h-[120px]">
+      <div>
+        <span class="text-xs font-semibold text-slate-600">Disetujui</span>
+        <div class="mt-2.5 flex items-baseline gap-2">
+          <h3 id="perm-stat-disetujui" class="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-mono">0</h3>
+          <span class="text-xs font-medium text-slate-600 font-mono">Izin Disetujui</span>
+        </div>
+      </div>
+      <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-end">
+        <a href="/rekapitulasi" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 transition">
+          <span>Rekap</span>
+          <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Card 3: Ditolak -->
+    <div class="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-xs flex flex-col justify-between min-h-[120px] sm:col-span-2 md:col-span-1">
+      <div>
+        <span class="text-xs font-semibold text-slate-600">Ditolak / Batal</span>
+        <div class="mt-2.5 flex items-baseline gap-2">
+          <h3 id="perm-stat-ditolak" class="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-mono">0</h3>
+          <span class="text-xs font-medium text-slate-600 font-mono">Surat Izin Ditolak</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Folder Tabs & Controls -->
+  <section class="space-y-0">
+    <div class="flex items-center gap-1 overflow-x-auto pb-0 select-none no-scrollbar">
+      <button id="tab-all" data-category="all" class="tab-category tab-notch-active whitespace-nowrap shrink-0 min-h-[44px] px-3.5 sm:px-4 py-2 text-xs font-semibold text-slate-900 transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-1">
+        <span>Semua surat</span>
+        <span id="count-all" class="text-[11px] font-mono font-bold text-blue-800">0</span>
+      </button>
+      <button id="tab-sakit" data-category="sakit" class="tab-category tab-notch-inactive whitespace-nowrap shrink-0 min-h-[44px] px-3.5 sm:px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-1">
+        <span>Izin Sakit</span>
+        <span id="count-sakit" class="text-[11px] font-mono font-semibold text-slate-600">0</span>
+      </button>
+      <button id="tab-dispensasi" data-category="dispensasi" class="tab-category tab-notch-inactive whitespace-nowrap shrink-0 min-h-[44px] px-3.5 sm:px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-1">
+        <span>Dispensasi</span>
+        <span id="count-dispensasi" class="text-[11px] font-mono font-semibold text-slate-600">0</span>
+      </button>
+      <button id="tab-keluarga" data-category="keluarga" class="tab-category tab-notch-inactive whitespace-nowrap shrink-0 min-h-[44px] px-3.5 sm:px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-1">
+        <span>Urusan Keluarga</span>
+        <span id="count-keluarga" class="text-[11px] font-mono font-semibold text-slate-600">0</span>
+      </button>
+    </div>
+
+    <div class="bg-white rounded-b-xl rounded-tr-xl p-3.5 sm:p-4 shadow-xs border border-slate-200/80">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-full sm:max-w-md">
+          <label for="search-izin-input" class="sr-only">Pencarian Izin dan Dispensasi</label>
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-base pointer-events-none" aria-hidden="true">search</span>
+          <input
+            id="search-izin-input"
+            class="w-full min-h-[44px] pl-9 pr-3 py-2 bg-slate-50/80 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder-slate-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition-colors"
+            placeholder="Cari siswa, guru, kelas, atau perihal..."
+            type="search"
+          />
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="btn-cleanup-total"
+            class="min-h-[44px] px-3.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-medium text-xs border border-rose-200/80 transition-colors flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-rose-500 active:scale-95 cursor-pointer shadow-2xs"
+            title="Pembersihan Total: Hapus berkas ditolak & arsipkan yang selesai"
+          >
+            <span class="material-symbols-outlined text-base text-rose-600">delete_sweep</span>
+            <span id="btn-cleanup-text">Bersihkan</span>
+          </button>
+          <button
+            id="btn-open-modal"
+            type="button"
+            class="min-h-[44px] px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-2xs transition-colors active:scale-95 flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-base">add_circle</span>
+            <span>Permohonan Baru</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- List Permohonan Izin & Dispensasi Dinamis -->
+  <div id="permissions-list" class="space-y-3 sm:space-y-3.5">
+    <div class="py-12 text-center text-slate-400 font-medium text-xs">Memuat data permohonan izin & dispensasi...</div>
+  </div>
+</div>

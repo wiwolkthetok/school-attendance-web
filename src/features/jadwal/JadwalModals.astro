@@ -1,0 +1,973 @@
+  <!-- Modal Dialog: Buat / Edit Agenda (Multi-Step Form) -->
+  <div
+    id="agenda-modal"
+    class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4 overflow-y-auto"
+  >
+    <div class="bg-white rounded-xl max-w-xl w-full p-4 sm:p-6 shadow-xl border border-slate-200 space-y-4 animate-in fade-in duration-200 my-auto max-h-[92vh] overflow-y-auto">
+      <!-- Top Header -->
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-blue-600 text-lg">
+            event_available
+          </span>
+          <div>
+            <h3
+              id="modal-agenda-title"
+              class="text-sm font-semibold text-slate-900"
+            >
+              Perencanaan Agenda
+            </h3>
+            <p class="text-[11px] text-slate-500">SMK Ma'arif Padang Ratu</p>
+          </div>
+        </div>
+        <button
+          id="btn-close-agenda-modal"
+          type="button"
+          class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition"
+          title="Tutup"
+        >
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <!-- Stepper Progress Bar (1 - 2 - 3 - 4) -->
+      <div class="px-2">
+        <div class="flex items-center justify-between relative">
+          <!-- Line connector -->
+          <div class="absolute top-3 left-6 right-6 h-0.5 bg-slate-200 -z-10">
+            <div
+              id="agenda-stepper-progress-line"
+              class="h-full bg-blue-600 transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+
+          <!-- Step 1 -->
+          <div
+            class="agenda-step-indicator flex flex-col items-center gap-1 cursor-pointer"
+            data-step="1"
+          >
+            <div
+              id="agenda-step-badge-1"
+              class="w-6 h-6 rounded-full bg-blue-600 text-white font-mono font-bold text-xs flex items-center justify-center transition-all"
+            >
+              1
+            </div>
+            <span
+              id="agenda-step-label-1"
+              class="text-[10px] font-semibold text-blue-700 whitespace-nowrap"
+            >
+              Identitas
+            </span>
+          </div>
+
+          <!-- Step 2 -->
+          <div
+            class="agenda-step-indicator flex flex-col items-center gap-1 cursor-pointer"
+            data-step="2"
+          >
+            <div
+              id="agenda-step-badge-2"
+              class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 font-mono font-medium text-xs flex items-center justify-center border border-slate-200 transition-all"
+            >
+              2
+            </div>
+            <span
+              id="agenda-step-label-2"
+              class="text-[10px] font-medium text-slate-400 whitespace-nowrap"
+            >
+              Privasi
+            </span>
+          </div>
+
+          <!-- Step 3 -->
+          <div
+            class="agenda-step-indicator flex flex-col items-center gap-1 cursor-pointer"
+            data-step="3"
+          >
+            <div
+              id="agenda-step-badge-3"
+              class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 font-mono font-medium text-xs flex items-center justify-center border border-slate-200 transition-all"
+            >
+              3
+            </div>
+            <span
+              id="agenda-step-label-3"
+              class="text-[10px] font-medium text-slate-400 whitespace-nowrap"
+            >
+              Waktu
+            </span>
+          </div>
+
+          <!-- Step 4 -->
+          <div
+            class="agenda-step-indicator flex flex-col items-center gap-1 cursor-pointer"
+            data-step="4"
+          >
+            <div
+              id="agenda-step-badge-4"
+              class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 font-mono font-medium text-xs flex items-center justify-center border border-slate-200 transition-all"
+            >
+              4
+            </div>
+            <span
+              id="agenda-step-label-4"
+              class="text-[10px] font-medium text-slate-400 whitespace-nowrap"
+            >
+              Detail
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Container -->
+      <form id="agenda-form" class="space-y-4">
+        <input type="hidden" id="agenda-id-input" value="" />
+        <input type="hidden" id="agenda-visibility-input" value="public" />
+        <input type="hidden" id="agenda-lead-days" value="0" />
+        <input type="hidden" id="agenda-duration-mode" value="single" />
+        <input type="hidden" id="agenda-category-input" value="kbm" />
+
+        <!-- ================= TAHAP 1: IDENTITAS AGENDA ================= -->
+        <div id="agenda-step-panel-1" class="agenda-step-panel space-y-3.5">
+          <div class="p-3 rounded-lg bg-blue-50/60 border border-blue-100/80 text-xs text-blue-900">
+            <p class="font-semibold flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm text-blue-600">
+                category
+              </span>
+              <span>Langkah 1: Kategori & Nama Agenda</span>
+            </p>
+            <p class="text-[11px] text-blue-700/90 mt-0.5">
+              Tentukan jenis kegiatan dan nama rencana agenda sekolah.
+            </p>
+          </div>
+
+          <!-- Kategori Cards -->
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1.5">
+              Pilih Kategori Agenda <span class="text-rose-500">*</span>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- KBM -->
+              <div
+                id="cat-card-kbm"
+                class="agenda-cat-card cursor-pointer p-3 rounded-lg border border-blue-600 bg-blue-50/40 ring-1 ring-blue-600/30 transition-colors relative flex flex-col justify-between"
+                data-cat="kbm"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-md bg-teal-50 text-teal-700 border border-teal-200/70 flex items-center justify-center">
+                      <span class="material-symbols-outlined text-lg">
+                        school
+                      </span>
+                    </div>
+                    <div>
+                      <h4 class="text-xs font-semibold text-slate-900">
+                        KBM Reguler
+                      </h4>
+                      <span class="text-[9px] font-mono text-teal-700">
+                        Akademik
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    id="cat-radio-kbm"
+                    class="w-4 h-4 rounded-full border border-blue-600 bg-blue-600 text-white flex items-center justify-center text-[10px] font-mono font-bold"
+                  >
+                    ✓
+                  </div>
+                </div>
+                <p class="mt-2 text-[11px] text-slate-500 leading-normal">
+                  Kegiatan belajar mengajar & jam kelas.
+                </p>
+              </div>
+
+              <!-- Rapat -->
+              <div
+                id="cat-card-rapat"
+                class="agenda-cat-card cursor-pointer p-3 rounded-lg border border-slate-200 bg-white hover:border-slate-300 transition-colors relative flex flex-col justify-between"
+                data-cat="rapat"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-md bg-rose-50 text-rose-700 border border-rose-200/70 flex items-center justify-center">
+                      <span class="material-symbols-outlined text-lg">
+                        groups
+                      </span>
+                    </div>
+                    <div>
+                      <h4 class="text-xs font-semibold text-slate-900">
+                        Rapat & Koordinasi
+                      </h4>
+                      <span class="text-[9px] font-mono text-rose-700">
+                        Rapat
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    id="cat-radio-rapat"
+                    class="w-4 h-4 rounded-full border border-slate-300 bg-white text-transparent flex items-center justify-center text-[10px] font-mono font-bold"
+                  >
+                    ✓
+                  </div>
+                </div>
+                <p class="mt-2 text-[11px] text-slate-500 leading-normal">
+                  Pertemuan dewan guru, wali, dan staf.
+                </p>
+              </div>
+
+              <!-- UKK / LSP -->
+              <div
+                id="cat-card-lsp"
+                class="agenda-cat-card cursor-pointer p-3 rounded-lg border border-slate-200 bg-white hover:border-slate-300 transition-colors relative flex flex-col justify-between"
+                data-cat="lsp"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-md bg-purple-50 text-purple-700 border border-purple-200/70 flex items-center justify-center">
+                      <span class="material-symbols-outlined text-lg">
+                        verified
+                      </span>
+                    </div>
+                    <div>
+                      <h4 class="text-xs font-semibold text-slate-900">
+                        UKK & Sertifikasi
+                      </h4>
+                      <span class="text-[9px] font-mono text-purple-700">
+                        Kejuruan
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    id="cat-radio-lsp"
+                    class="w-4 h-4 rounded-full border border-slate-300 bg-white text-transparent flex items-center justify-center text-[10px] font-mono font-bold"
+                  >
+                    ✓
+                  </div>
+                </div>
+                <p class="mt-2 text-[11px] text-slate-500 leading-normal">
+                  Uji kompetensi keahlian dan asesmen.
+                </p>
+              </div>
+
+              <!-- Khusus -->
+              <div
+                id="cat-card-khusus"
+                class="agenda-cat-card cursor-pointer p-3 rounded-lg border border-slate-200 bg-white hover:border-slate-300 transition-colors relative flex flex-col justify-between"
+                data-cat="khusus"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-md bg-amber-50 text-amber-700 border border-amber-200/70 flex items-center justify-center">
+                      <span class="material-symbols-outlined text-lg">
+                        event
+                      </span>
+                    </div>
+                    <div>
+                      <h4 class="text-xs font-semibold text-slate-900">
+                        Agenda Khusus
+                      </h4>
+                      <span class="text-[9px] font-mono text-amber-700">
+                        Event
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    id="cat-radio-khusus"
+                    class="w-4 h-4 rounded-full border border-slate-300 bg-white text-transparent flex items-center justify-center text-[10px] font-mono font-bold"
+                  >
+                    ✓
+                  </div>
+                </div>
+                <p class="mt-2 text-[11px] text-slate-500 leading-normal">
+                  Upacara, peringatan hari besar, & tamu.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label
+              for="agenda-title-input"
+              class="block text-xs font-medium text-slate-700 mb-1"
+            >
+              Nama Rencana / Agenda <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="agenda-title-input"
+              required
+              placeholder="Contoh: Rapat Koordinasi Kurikulum, UKK Praktik RPL..."
+              class="w-full text-xs font-normal text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition-colors"
+            />
+          </div>
+        </div>
+
+        <!-- ================= TAHAP 2: TINGKAT PRIVASI ================= -->
+        <div
+          id="agenda-step-panel-2"
+          class="agenda-step-panel space-y-3.5 hidden"
+        >
+          <div class="p-3 rounded-lg bg-blue-50/60 border border-blue-100/80 text-xs text-blue-900">
+            <p class="font-semibold flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm text-blue-600">
+                visibility
+              </span>
+              <span>Langkah 2: Privasi & Visibilitas</span>
+            </p>
+            <p class="text-[11px] text-blue-700/90 mt-0.5">
+              Tentukan siapa yang dapat melihat agenda kegiatan ini.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Pilihan Publik Card -->
+            <div
+              id="agenda-vis-card-public"
+              class="agenda-vis-card cursor-pointer p-3 rounded-lg border border-blue-600 bg-blue-50/40 ring-1 ring-blue-600/30 transition-colors relative flex flex-col justify-between"
+              data-vis="public"
+            >
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-md bg-blue-50 text-blue-700 border border-blue-200/70 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-lg">
+                      public
+                    </span>
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-semibold text-slate-900">Publik</h4>
+                    <span class="text-[9px] font-mono text-blue-700">
+                      Semua Siswa
+                    </span>
+                  </div>
+                </div>
+                <div
+                  id="agenda-radio-public"
+                  class="w-4 h-4 rounded-full border border-blue-600 bg-blue-600 text-white flex items-center justify-center text-[10px] font-mono font-bold"
+                >
+                  ✓
+                </div>
+              </div>
+              <p class="mt-2 text-[11px] text-slate-500 leading-normal">
+                Tampil untuk siswa, guru, dan admin di kalender serta profil.
+              </p>
+            </div>
+
+            <!-- Pilihan Guru Card -->
+            <div
+              id="agenda-vis-card-guru"
+              class="agenda-vis-card cursor-pointer p-3 rounded-lg border border-slate-200 bg-white hover:border-slate-300 transition-colors relative flex flex-col justify-between"
+              data-vis="guru"
+            >
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-md bg-amber-50 text-amber-700 border border-amber-200/70 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-lg">lock</span>
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-semibold text-slate-900">
+                      Khusus Guru
+                    </h4>
+                    <span class="text-[9px] font-mono text-amber-700">
+                      Internal
+                    </span>
+                  </div>
+                </div>
+                <div
+                  id="agenda-radio-guru"
+                  class="w-4 h-4 rounded-full border border-slate-300 bg-white text-transparent flex items-center justify-center text-[10px] font-mono font-bold"
+                >
+                  ✓
+                </div>
+              </div>
+              <p class="mt-2 text-[11px] text-slate-500 leading-normal">
+                Hanya untuk guru dan admin sekolah. Dirahasiakan dari siswa.
+              </p>
+            </div>
+          </div>
+
+          <!-- Pilihan Waktu Tampil ke Siswa (Khusus Publik) -->
+          <div id="box-lead-days" class="space-y-1.5 pt-1">
+            <label class="block text-xs font-medium text-slate-700">
+              Waktu Tampil di Profil Siswa
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button
+                type="button"
+                class="btn-lead-day py-1.5 px-2.5 rounded-lg border border-blue-600 bg-blue-50 text-blue-800 text-xs font-semibold text-center transition-colors flex flex-col items-center gap-0.5 cursor-pointer"
+                data-days="0"
+              >
+                <span>Langsung</span>
+                <span class="text-[10px] font-normal text-blue-600">
+                  Sejak dibuat
+                </span>
+              </button>
+              <button
+                type="button"
+                class="btn-lead-day py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-xs font-medium text-center transition-colors flex flex-col items-center gap-0.5 cursor-pointer"
+                data-days="1"
+              >
+                <span>H-1</span>
+                <span class="text-[10px] font-normal text-slate-400">
+                  1 hari sblm
+                </span>
+              </button>
+              <button
+                type="button"
+                class="btn-lead-day py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-xs font-medium text-center transition-colors flex flex-col items-center gap-0.5 cursor-pointer"
+                data-days="3"
+              >
+                <span>H-3</span>
+                <span class="text-[10px] font-normal text-slate-400">
+                  3 hari sblm
+                </span>
+              </button>
+              <button
+                type="button"
+                class="btn-lead-day py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-xs font-medium text-center transition-colors flex flex-col items-center gap-0.5 cursor-pointer"
+                data-days="7"
+              >
+                <span>H-7</span>
+                <span class="text-[10px] font-normal text-slate-400">
+                  1 pekan sblm
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= TAHAP 3: JANGKA WAKTU & JAM ================= -->
+        <div
+          id="agenda-step-panel-3"
+          class="agenda-step-panel space-y-3.5 hidden"
+        >
+          <div class="p-3 rounded-lg bg-blue-50/60 border border-blue-100/80 text-xs text-blue-900">
+            <p class="font-semibold flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm text-blue-600">
+                schedule
+              </span>
+              <span>Langkah 3: Jangka Waktu Pelaksanaan</span>
+            </p>
+            <p class="text-[11px] text-blue-700/90 mt-0.5">
+              Tentukan durasi satu hari atau beberapa hari pelaksanaan.
+            </p>
+          </div>
+
+          <!-- Mode Selection Cards -->
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1.5">
+              Model Durasi Agenda <span class="text-rose-500">*</span>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Mode 1 Hari -->
+              <div
+                id="mode-card-single"
+                class="agenda-mode-card cursor-pointer p-3 rounded-lg border border-blue-600 bg-blue-50/40 ring-1 ring-blue-600/30 transition-colors relative flex flex-col justify-between"
+                data-mode="single"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-md bg-slate-100 text-slate-700 border border-slate-200/70 flex items-center justify-center">
+                      <span class="material-symbols-outlined text-lg">
+                        today
+                      </span>
+                    </div>
+                    <div>
+                      <h4 class="text-xs font-semibold text-slate-900">
+                        1 Hari Saja
+                      </h4>
+                      <span class="text-[9px] font-mono text-slate-500">
+                        Harian
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    id="mode-radio-single"
+                    class="w-4 h-4 rounded-full border border-blue-600 bg-blue-600 text-white flex items-center justify-center text-[10px] font-mono font-bold"
+                  >
+                    ✓
+                  </div>
+                </div>
+                <p class="mt-2 text-[11px] text-slate-500 leading-normal">
+                  Selesai di hari yang sama pada satu tanggal.
+                </p>
+              </div>
+
+              <!-- Mode Rentang Hari -->
+              <div
+                id="mode-card-range"
+                class="agenda-mode-card cursor-pointer p-3 rounded-lg border border-slate-200 bg-white hover:border-slate-300 transition-colors relative flex flex-col justify-between"
+                data-mode="range"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-md bg-slate-100 text-slate-700 border border-slate-200/70 flex items-center justify-center">
+                      <span class="material-symbols-outlined text-lg">
+                        date_range
+                      </span>
+                    </div>
+                    <div>
+                      <h4 class="text-xs font-semibold text-slate-900">
+                        Rentang Hari
+                      </h4>
+                      <span class="text-[9px] font-mono text-slate-500">
+                        Multi-Hari
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    id="mode-radio-range"
+                    class="w-4 h-4 rounded-full border border-slate-300 bg-white text-transparent flex items-center justify-center text-[10px] font-mono font-bold"
+                  >
+                    ✓
+                  </div>
+                </div>
+                <p class="mt-2 text-[11px] text-slate-500 leading-normal">
+                  Berlangsung beberapa hari (tanggal mulai s/d selesai).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Single Date Input -->
+          <div id="box-single-date">
+            <label
+              for="agenda-date-input"
+              class="block text-xs font-medium text-slate-700 mb-1"
+            >
+              Tanggal Pelaksanaan <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="agenda-date-input"
+              type="date"
+              class="w-full text-xs font-mono font-normal text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition-colors"
+            />
+          </div>
+
+          <!-- Range Date Inputs -->
+          <div id="box-range-date" class="hidden grid grid-cols-2 gap-3">
+            <div>
+              <label
+                for="agenda-start-date"
+                class="block text-xs font-medium text-slate-700 mb-1"
+              >
+                Tanggal Mulai <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="agenda-start-date"
+                type="date"
+                class="w-full text-xs font-mono font-normal text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition-colors"
+              />
+            </div>
+            <div>
+              <label
+                for="agenda-end-date"
+                class="block text-xs font-medium text-slate-700 mb-1"
+              >
+                Tanggal Selesai <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="agenda-end-date"
+                type="date"
+                class="w-full text-xs font-mono font-normal text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition-colors"
+              />
+            </div>
+          </div>
+
+          <!-- Jam Pelaksanaan -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                for="agenda-time-start"
+                class="block text-xs font-medium text-slate-700 mb-1"
+              >
+                Jam Mulai
+              </label>
+              <input
+                id="agenda-time-start"
+                type="time"
+                value="08:00"
+                class="w-full text-xs font-mono font-normal text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition-colors"
+              />
+            </div>
+            <div>
+              <label
+                for="agenda-time-end"
+                class="block text-xs font-medium text-slate-700 mb-1"
+              >
+                Jam Selesai
+              </label>
+              <input
+                id="agenda-time-end"
+                type="time"
+                value="09:30"
+                class="w-full text-xs font-mono font-normal text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition-colors"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= TAHAP 4: DETAIL & VERIFIKASI ================= -->
+        <div
+          id="agenda-step-panel-4"
+          class="agenda-step-panel space-y-3.5 hidden"
+        >
+          <div class="p-3 rounded-lg bg-blue-50/60 border border-blue-100/80 text-xs text-blue-900">
+            <p class="font-semibold flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm text-blue-600">
+                room
+              </span>
+              <span>Langkah 4: Lokasi & Sasaran</span>
+            </p>
+            <p class="text-[11px] text-blue-700/90 mt-0.5">
+              Lengkapi detail ruangan dan periksa ringkasan agenda sebelum
+              disimpan.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label
+                for="agenda-room-input"
+                class="block text-xs font-medium text-slate-700 mb-1"
+              >
+                Lokasi / Ruang
+              </label>
+              <input
+                id="agenda-room-input"
+                list="datalist-rooms"
+                placeholder="Lab Komputer 01 / Ruang Guru"
+                class="w-full text-xs font-normal text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition-colors"
+              />
+              <datalist id="datalist-rooms">
+                <option value="Ruang KBM"></option>
+                <option value="Lab Komputer 1"></option>
+                <option value="Lab Komputer 2"></option>
+                <option value="Bengkel TKJ"></option>
+                <option value="Bengkel RPL"></option>
+                <option value="Ruang Guru"></option>
+                <option value="Lapangan Utama"></option>
+                <option value="Aula Sekolah"></option>
+              </datalist>
+            </div>
+            <div>
+              <label
+                for="agenda-class-input"
+                class="block text-xs font-medium text-slate-700 mb-1"
+              >
+                Sasaran / Rombel
+              </label>
+              <input
+                id="agenda-class-input"
+                list="datalist-classes"
+                placeholder="XII RPL / Semua Guru"
+                class="w-full text-xs font-normal text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition-colors"
+              />
+              <datalist id="datalist-classes">
+                <option value="Seluruh Sekolah"></option>
+                <option value="Semua Siswa"></option>
+                <option value="Dewan Guru"></option>
+                <option value="X RPL"></option>
+                <option value="XI RPL"></option>
+                <option value="XII RPL"></option>
+                <option value="X AKL"></option>
+                <option value="XI AKL"></option>
+                <option value="XII AKL"></option>
+                <option value="Kelas XII"></option>
+              </datalist>
+            </div>
+          </div>
+
+          <div>
+            <label
+              for="agenda-instructor-input"
+              class="block text-xs font-medium text-slate-700 mb-1"
+            >
+              PJ / Pengampu{" "}
+              <span class="text-slate-400 font-normal">(Opsional)</span>
+            </label>
+            <input
+              id="agenda-instructor-input"
+              list="datalist-instructors"
+              placeholder="Nama Guru / Penanggung Jawab"
+              class="w-full text-xs font-normal text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition-colors"
+            />
+            <datalist id="datalist-instructors">
+              <option value="Kepala Sekolah"></option>
+              <option value="Waka Kesiswaan"></option>
+              <option value="Waka Kurikulum"></option>
+              <option value="Guru Pengampu"></option>
+            </datalist>
+          </div>
+
+          <!-- Ringkasan Data Sebelum Simpan -->
+          <div class="bg-slate-50 p-3 rounded-lg border border-slate-200/80 text-xs space-y-1.5 font-medium text-slate-700">
+            <div class="flex justify-between items-center">
+              <span class="text-slate-400 font-normal">Nama Agenda:</span>{" "}
+              <span
+                id="summary-agenda-name"
+                class="font-semibold text-slate-900 truncate max-w-[200px]"
+              >
+                -
+              </span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-400 font-normal">
+                Kategori & Privasi:
+              </span>{" "}
+              <span id="summary-agenda-vis" class="font-semibold text-blue-700">
+                -
+              </span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-400 font-normal">Tampil ke Siswa:</span>{" "}
+              <span
+                id="summary-agenda-lead"
+                class="font-semibold text-blue-700"
+              >
+                Langsung Tampil
+              </span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-400 font-normal">Jadwal Tanggal:</span>{" "}
+              <span
+                id="summary-agenda-date"
+                class="font-semibold text-slate-800 font-mono"
+              >
+                -
+              </span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-400 font-normal">Jam Pelaksanaan:</span>{" "}
+              <span
+                id="summary-agenda-time"
+                class="font-semibold text-slate-800 font-mono"
+              >
+                -
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Error Message -->
+        <div
+          id="agenda-form-error"
+          class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200/80 p-2.5 rounded-lg font-medium"
+        ></div>
+
+        <!-- Tombol Aksi Navigasi -->
+        <div class="pt-3 flex items-center justify-between gap-2 border-t border-slate-100">
+          <button
+            type="button"
+            id="btn-agenda-prev"
+            class="hidden text-xs font-medium text-slate-600 hover:bg-slate-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+          >
+            ← Kembali
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              id="btn-agenda-next"
+              class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
+            >
+              <span>Lanjut ke Privasi</span>
+              <span class="material-symbols-outlined text-sm">
+                arrow_forward
+              </span>
+            </button>
+            <button
+              type="submit"
+              id="btn-submit-agenda-final"
+              class="hidden px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-sm">check</span>
+              <span>Simpan Agenda</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Dialog: Detail Lengkap Agenda (Popup saat Card Kalender Diklik) -->
+  <div
+    id="agenda-detail-modal"
+    class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4 overflow-y-auto"
+  >
+    <div class="bg-white rounded-xl max-w-md w-full p-4 sm:p-5 shadow-xl border border-slate-200 space-y-3.5 animate-in fade-in duration-200 my-auto max-h-[92vh] overflow-y-auto">
+      <!-- Top Header Detail -->
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span
+            id="detail-category-badge"
+            class="text-[11px] font-mono font-bold tracking-wider uppercase text-teal-700"
+          >
+            KBM
+          </span>
+          <span class="text-slate-300">•</span>
+          <span
+            id="detail-vis-badge"
+            class="text-[11px] font-mono font-bold tracking-wider uppercase text-blue-700"
+          >
+            Publik
+          </span>
+          <span
+            id="detail-range-badge"
+            class="hidden text-[11px] font-mono font-bold tracking-wider uppercase text-purple-700"
+          >
+            Multi-Hari
+          </span>
+        </div>
+        <button
+          id="btn-close-detail-modal"
+          type="button"
+          class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition"
+          title="Tutup"
+        >
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <!-- Content Detail -->
+      <div class="space-y-3">
+        <div>
+          <h3
+            id="detail-agenda-title"
+            class="text-sm font-semibold text-slate-900 leading-snug"
+          >
+            -
+          </h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">
+            SMK Ma'arif Padang Ratu
+          </p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/70 space-y-2 text-xs text-slate-700">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-base text-slate-400 shrink-0">
+              calendar_month
+            </span>
+            <div>
+              <span class="text-slate-400 text-[10px] block">
+                Jadwal Tanggal
+              </span>
+              <span
+                id="detail-agenda-date"
+                class="font-semibold text-slate-800 font-mono"
+              >
+                -
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-base text-slate-400 shrink-0">
+              schedule
+            </span>
+            <div>
+              <span class="text-slate-400 text-[10px] block">
+                Waktu Pelaksanaan
+              </span>
+              <span
+                id="detail-agenda-time"
+                class="font-semibold text-slate-800 font-mono"
+              >
+                -
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-base text-slate-400 shrink-0">
+              location_on
+            </span>
+            <div>
+              <span class="text-slate-400 text-[10px] block">
+                Lokasi / Ruang
+              </span>
+              <span
+                id="detail-agenda-room"
+                class="font-semibold text-slate-800"
+              >
+                -
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-base text-slate-400 shrink-0">
+              group
+            </span>
+            <div>
+              <span class="text-slate-400 text-[10px] block">
+                Sasaran / Rombel
+              </span>
+              <span
+                id="detail-agenda-class"
+                class="font-semibold text-slate-800"
+              >
+                -
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-base text-slate-400 shrink-0">
+              person
+            </span>
+            <div>
+              <span class="text-slate-400 text-[10px] block">
+                PJ / Pengampu
+              </span>
+              <span
+                id="detail-agenda-instructor"
+                class="font-semibold text-slate-800"
+              >
+                -
+              </span>
+            </div>
+          </div>
+          <div id="detail-lead-row" class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-base text-slate-400 shrink-0">
+              notifications_active
+            </span>
+            <div>
+              <span class="text-slate-400 text-[10px] block">
+                Pemberitahuan Siswa
+              </span>
+              <span
+                id="detail-agenda-lead"
+                class="font-semibold text-slate-800"
+              >
+                Langsung Tampil
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Footer Detail -->
+      <div class="pt-2 flex items-center justify-between border-t border-slate-100">
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            id="btn-detail-edit"
+            class="px-2.5 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-sm">edit</span>
+            <span>Edit</span>
+          </button>
+          <button
+            type="button"
+            id="btn-detail-delete"
+            class="px-2.5 py-1.5 text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-sm">delete</span>
+            <span>Hapus</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          id="btn-detail-close-action"
+          class="px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,505 @@
+---
+interface Props {
+  isGuruInitial: boolean;
+  isStaff: boolean;
+  bentoGridCols: string;
+  bentoSpan3: string;
+  bentoSpan2: string;
+  bentoSpan4: string;
+}
+const {
+  isGuruInitial,
+  isStaff,
+  bentoGridCols,
+  bentoSpan3,
+  bentoSpan2,
+  bentoSpan4,
+} = Astro.props;
+---
+
+<section id="sec-biodata" class="profile-section space-y-5">
+  <!-- HERO COVER + PROFIL ALA FACEBOOK (FULL-BLEED SAMPAI BATAS SIDEBAR) -->
+  <div
+    id="bio-hero-carousel"
+    class="relative"
+    aria-roledescription="carousel"
+    aria-label="Ringkasan Profil & Status Kehadiran"
+  >
+    <!-- Cover Banner Full-Bleed sampai tepi kontainer/sidebar -->
+    <div class="-mx-3.5 sm:-mx-6 lg:-mx-8 -mt-3.5 sm:-mt-6 lg:-mt-8 bg-white border-b border-slate-200/90">
+      <div
+        id="fb-cover-banner"
+        data-sky-phase="malam"
+        class="relative h-32 sm:h-40 md:h-48 w-full overflow-hidden bg-[#090d24]"
+      >
+        <svg
+          class="absolute inset-0 w-full h-full pointer-events-none"
+          viewBox="0 0 1200 260"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="fbCoverSkyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" style="stop-color: var(--sky-top)" />
+              <stop offset="52%" style="stop-color: var(--sky-mid)" />
+              <stop offset="100%" style="stop-color: var(--sky-bot)" />
+            </linearGradient>
+            <linearGradient id="fbCoverMtnBackGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" style="stop-color: var(--mtn-far)" />
+              <stop offset="100%" style="stop-color: var(--mtn-far-shade)" />
+            </linearGradient>
+          </defs>
+
+          <rect width="1200" height="260" fill="url(#fbCoverSkyGrad)" />
+
+          <g id="fb-cover-sun">
+            <circle cx="965" cy="70" r="46" fill="#fde047" opacity="0.18" />
+            <circle cx="965" cy="70" r="32" fill="#fde047" opacity="0.32" />
+            <circle cx="965" cy="70" r="21" fill="#fef08a" />
+          </g>
+
+          <g id="fb-cover-moon">
+            <path
+              d="M 976 46 A 24 24 0 1 0 990 86 A 19 19 0 1 1 976 46 Z"
+              fill="#e0e7ff"
+            />
+          </g>
+
+          <g id="fb-cover-stars" fill="#e0e7ff">
+            <circle cx="110" cy="42" r="1.8" />
+            <circle cx="240" cy="68" r="1.5" />
+            <circle cx="360" cy="34" r="2" />
+            <circle cx="490" cy="56" r="1.5" />
+            <circle cx="620" cy="28" r="2.1" />
+            <circle cx="745" cy="66" r="1.6" />
+            <circle cx="845" cy="38" r="1.9" />
+            <circle cx="1090" cy="48" r="2" />
+            <path d="M 180 86 L 182 92 L 188 94 L 182 96 L 180 102 L 178 96 L 172 94 L 178 92 Z" />
+            <path d="M 555 76 L 557 82 L 563 84 L 557 86 L 555 92 L 553 86 L 547 84 L 553 82 Z" />
+            <path d="M 1045 84 L 1047 90 L 1053 92 L 1047 94 L 1045 100 L 1043 94 L 1037 92 L 1043 90 Z" />
+            <path
+              d="M 420 72 v 7 M 416.5 75.5 h 7"
+              stroke="#e0e7ff"
+              stroke-width="1.4"
+              stroke-linecap="round"
+            />
+            <path
+              d="M 885 84 v 7 M 881.5 87.5 h 7"
+              stroke="#e0e7ff"
+              stroke-width="1.4"
+              stroke-linecap="round"
+            />
+          </g>
+
+          <g id="fb-cover-clouds">
+            <path
+              d="M120 64 H220 C220 52 208 46 198 51 C190 38 169 36 160 48 C149 43 135 49 133 58 C125 58 120 60 120 64 Z"
+              opacity="0.72"
+            />
+            <path
+              d="M460 52 H585 C585 37 570 30 558 36 C549 19 522 16 510 31 C496 24 478 32 476 43 C465 43 460 47 460 52 Z"
+              opacity="0.82"
+            />
+            <path
+              d="M770 84 H875 C875 72 863 66 853 71 C845 58 824 56 815 68 C804 63 790 69 788 78 C780 78 770 80 770 84 Z"
+              opacity="0.65"
+            />
+            <path
+              d="M1040 58 H1155 C1155 44 1141 37 1129 43 C1120 27 1094 24 1082 39 C1068 32 1051 40 1049 50 C1043 50 1040 54 1040 58 Z"
+              opacity="0.78"
+            />
+          </g>
+
+          <g
+            id="fb-cover-birds"
+            fill="none"
+            stroke="#1e1b4b"
+            stroke-linecap="round"
+          >
+            <path
+              d="M640 76 Q648 69 656 76 Q664 69 672 76"
+              stroke-width="2"
+              opacity="0.4"
+            />
+            <path
+              d="M705 58 Q711 53 717 58 Q723 53 729 58"
+              stroke-width="1.8"
+              opacity="0.35"
+            />
+          </g>
+
+          <!-- Pegunungan Belakang -->
+          <path
+            d="M-40 210 L110 110 L235 155 L390 88 L540 155 L710 82 L880 152 L1045 78 L1240 165 L1240 265 L-40 265 Z"
+            fill="url(#fbCoverMtnBackGrad)"
+          />
+          <path
+            d="M390 88 L455 155 L540 155 Z M710 82 L780 152 L880 152 Z M1045 78 L1125 165 L1240 165 Z"
+            style="fill: var(--mtn-far-shade); opacity: 0.45;"
+          />
+
+          <!-- Pegunungan Tengah -->
+          <path
+            d="M-40 240 L140 160 L330 198 L520 148 L740 200 L950 152 L1240 195 L1240 265 L-40 265 Z"
+            style="fill: var(--mtn-mid); opacity: 0.92;"
+          />
+
+          <!-- Bukit Depan -->
+          <path
+            d="M-40 242 C180 214 380 256 670 228 C960 200 1110 244 1240 218 L1240 265 L-40 265 Z"
+            style="fill: var(--mtn-front);"
+          />
+        </svg>
+      </div>
+
+      <!-- Bar Identitas Profil Overlapping Batas Cover -->
+      <div class="px-4 sm:px-6 lg:px-8 pb-5">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <!-- Foto Profil Bulat Besar (Tengah di HP, Kiri di Desktop) + Nama -->
+          <div class="flex flex-col md:flex-row items-center md:items-end gap-3.5 md:gap-5 text-center md:text-left min-w-0">
+            <div class="relative -mt-12 sm:-mt-14 md:-mt-16 shrink-0 z-10">
+              <div class="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full ring-4 ring-white bg-white shadow-lg overflow-hidden">
+                <img
+                  id="profile-avatar"
+                  src="/assets/avatar_male.jpg"
+                  alt="Foto Profil"
+                  width="128"
+                  height="128"
+                  class="w-full h-full object-cover rounded-full bg-slate-100"
+                />
+              </div>
+              <span id="profile-active-dot" class="hidden"></span>
+            </div>
+
+            <div class="min-w-0 md:pb-1">
+              <h1
+                id="profile-name"
+                class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight break-words"
+              >
+                Memuat data siswa...
+              </h1>
+              <p
+                id="profile-headline"
+                class="text-xs sm:text-sm font-medium text-slate-600 mt-1 leading-snug"
+              >
+                -
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOWER BENTO SHOWCASE: 4 ASYMMETRIC COLUMNS (DESKTOP) / WIDGET GRID (ANDROID) -->
+  <div class={`${bentoGridCols} -mx-1 sm:-mx-3 lg:-mx-4`}>
+    <!-- KOLOM 1: Portofolio (2 Mini Card + Tombol Bawah) -->
+    <div class={bentoSpan3}>
+      <div class="grid grid-cols-1 gap-3 flex-1">
+        <!-- Card 1A: Info Status Kehadiran Hari Ini (Non-interaktif, Stempel SVG) -->
+        <div
+          id="showcase-attendance-card"
+          class="rounded-2xl bg-slate-100/90 text-slate-900 p-3.5 flex flex-col justify-between min-h-[168px] border border-slate-200/90 shadow-xs select-none transition-colors duration-200"
+        >
+          <div>
+            <span class="text-xs font-bold tracking-wide block">
+              Status Hari Ini
+            </span>
+          </div>
+          <div
+            id="showcase-attendance-stamp"
+            class="flex-1 flex items-center justify-center py-1"
+          >
+            <span class="text-xs font-mono text-slate-400">Memuat...</span>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="btn-showcase-open-history"
+        class="min-h-[44px] w-full rounded-full bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200/90 text-slate-900 font-bold text-xs shadow-2xs transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer flex items-center justify-center gap-1.5"
+      >
+        <span>Lihat Riwayat Tap</span>
+      </button>
+    </div>
+
+    <!-- KOLOM 2: 5 Pill Identitas Cepat -->
+    <div class={bentoSpan3}>
+      <h2 class="text-base font-black text-slate-900 leading-tight">
+        Identitas Utama
+      </h2>
+
+      <div
+        id="profile-details-grid"
+        class="flex flex-col gap-2.5 flex-1 justify-between text-xs"
+      >
+        <!-- Pill 1: NISN (Klik Salin) -->
+        <button
+          type="button"
+          id="row-profile-nisn"
+          class="min-h-[44px] w-full px-4 py-2 rounded-full bg-blue-50 hover:bg-blue-100/80 border border-blue-200/90 active:scale-[0.99] transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-between gap-2 text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-blue-600"
+          title="Ketuk untuk menyalin NISN"
+        >
+          <span class="flex items-center gap-2 min-w-0">
+            <span
+              class="material-symbols-outlined text-base text-blue-700 shrink-0"
+              aria-hidden="true"
+            >
+              badge
+            </span>
+            <span
+              id="profile-nisn-label"
+              class="text-[11px] font-bold text-slate-600 shrink-0"
+            >
+              NISN
+            </span>
+            <span
+              id="profile-nisn"
+              class="font-mono font-bold text-slate-900 truncate"
+            >
+              -
+            </span>
+          </span>
+          <span
+            id="profile-nisn-copy-state"
+            class="inline-flex items-center gap-0.5 text-[10px] font-mono font-semibold text-blue-700 shrink-0"
+          >
+            <span
+              class="material-symbols-outlined text-[13px]"
+              aria-hidden="true"
+            >
+              content_copy
+            </span>
+            <span>Salin</span>
+          </span>
+        </button>
+
+        <!-- Pill 2: ID RFID (Klik Buka Kartu 3D) -->
+        <button
+          type="button"
+          id="row-profile-id"
+          class="min-h-[44px] w-full px-4 py-2 rounded-full bg-sky-50 hover:bg-sky-100/80 border border-sky-200/90 active:scale-[0.99] transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-between gap-2 text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-blue-600"
+          title="Buka tampilan Kartu RFID 3D"
+        >
+          <span class="flex items-center gap-2 min-w-0">
+            <span
+              class="material-symbols-outlined text-base text-sky-700 shrink-0"
+              aria-hidden="true"
+            >
+              contactless
+            </span>
+            <span
+              id="profile-id-label"
+              class="text-[11px] font-bold text-slate-600 shrink-0"
+            >
+              ID RFID
+            </span>
+            <span
+              id="profile-custom-id"
+              class="font-mono font-bold text-slate-900 truncate"
+            >
+              -
+            </span>
+          </span>
+          <span
+            class="material-symbols-outlined text-sm text-sky-700 shrink-0 group-hover:translate-x-0.5 transition-transform"
+            aria-hidden="true"
+          >
+            arrow_forward
+          </span>
+        </button>
+
+        <!-- Pill 3: Kelas & Jurusan -->
+        <div
+          id="row-profile-jurusan"
+          class="min-h-[44px] w-full px-4 py-2 rounded-full bg-indigo-50 border border-indigo-200/90 flex items-center justify-between gap-2 min-w-0"
+        >
+          <span class="flex items-center gap-2 min-w-0">
+            <span
+              class="material-symbols-outlined text-base text-indigo-700 shrink-0"
+              aria-hidden="true"
+            >
+              school
+            </span>
+            <span
+              id="bio-class-value"
+              class="font-bold text-slate-900 shrink-0"
+            >
+              -
+            </span>
+          </span>
+          <span
+            id="bio-major-value"
+            class="text-[11px] font-medium text-slate-600 truncate text-right"
+          >
+            Kompetensi Keahlian
+          </span>
+        </div>
+
+        <!-- Pill 4: Dark Accent Status Pill -->
+        <button
+          type="button"
+          id="btn-showcase-status-pill"
+          class="min-h-[44px] w-full px-4 py-2 rounded-full bg-[#081734] hover:bg-[#0f254f] border border-slate-800 active:scale-[0.99] transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-between gap-2 text-left cursor-pointer"
+          title="Buka riwayat presensi"
+        >
+          <span class="flex items-center gap-2 min-w-0">
+            <span
+              class="material-symbols-outlined text-base text-sky-300 shrink-0"
+              aria-hidden="true"
+            >
+              schedule
+            </span>
+            <span class="text-[11px] font-bold text-slate-200 shrink-0">
+              Status
+            </span>
+          </span>
+          <span
+            id="showcase-pill-status-val"
+            class="text-xs font-bold text-white truncate"
+          >
+            Belum Hadir
+          </span>
+        </button>
+
+        <!-- Pill 5: Alamat / Domisili -->
+        <div
+          id="row-profile-city"
+          class="min-h-[44px] w-full px-4 py-2 rounded-2xl sm:rounded-full bg-white border border-slate-200/90 flex items-center justify-between gap-2 min-w-0"
+        >
+          <span class="flex items-center gap-2 shrink-0">
+            <span
+              class="material-symbols-outlined text-base text-slate-600"
+              aria-hidden="true"
+            >
+              home_pin
+            </span>
+            <span
+              id="profile-city-label"
+              class="text-[11px] font-bold text-slate-600"
+            >
+              Alamat
+            </span>
+          </span>
+          <span
+            id="profile-city"
+            class="font-bold text-slate-900 text-right leading-tight break-words"
+          >
+            Padang Ratu, Lampung
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KOLOM 3: 2 Kotak Widget Ekspresif (Agenda Sekolah + Izin) -->
+    <div class={bentoSpan2}>
+      <!-- Widget 1: Agenda Sekolah (dialihfungsikan dari kotak Poin) -->
+      <div class="relative rounded-3xl bg-[#dbeafe] border border-blue-200/90 p-3.5 flex flex-col justify-between gap-2 min-h-[148px] shadow-2xs overflow-hidden">
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-[11px] font-black text-[#081734] truncate">
+            Agenda Sekolah
+          </span>
+          <div class="flex items-center gap-1 shrink-0">
+            {isStaff && (
+              <a
+                id="btn-manage-agenda-link"
+                href="/jadwal"
+                class="hidden items-center px-1.5 py-0.5 rounded-md bg-white/80 hover:bg-white text-blue-800 font-semibold text-[10px] border border-blue-200/80"
+              >
+                <span>Kelola</span>
+              </a>
+            )}
+            <span
+              id="profil-agenda-count-badge"
+              class="text-[#081734] font-mono font-bold text-[10px]"
+            >
+              0 Agenda
+            </span>
+          </div>
+        </div>
+
+        <div
+          id="profil-agenda-list"
+          class="flex-1 flex flex-col justify-center space-y-1.5 overflow-y-auto max-h-[120px] text-left"
+        >
+          <div class="p-2.5 rounded-xl bg-white/90 border border-blue-200/70 text-center">
+            <p class="text-[11px] font-bold text-slate-800">Tidak ada agenda</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Widget 2: Pengajuan / Konfirmasi Izin -->
+      <button
+        type="button"
+        id="btn-showcase-izin"
+        class="relative rounded-3xl bg-[#e0e7ff] hover:bg-[#d5defe] border border-indigo-200/90 active:scale-[0.98] p-4 flex flex-col items-center justify-center text-center gap-1.5 min-h-[148px] transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer shadow-2xs focus-visible:outline-2 focus-visible:outline-blue-600"
+        title="Buka halaman perizinan"
+      >
+        <span
+          id="showcase-tile-izin-badge"
+          class="absolute top-3 left-3.5 text-[#081734] text-[11px] font-mono font-bold"
+        >
+          {isGuruInitial ? "Guru" : "Ajukan"}
+        </span>
+        <span class="w-11 h-11 rounded-2xl bg-white border border-indigo-200 text-indigo-700 flex items-center justify-center shadow-2xs mt-2">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">
+            description
+          </span>
+        </span>
+        <span
+          id="showcase-tile-izin-title"
+          class="text-xs font-black text-slate-900"
+        >
+          {isGuruInitial ? "Konfirmasi Izin" : "Pengajuan Izin"}
+        </span>
+        <span
+          id="showcase-tile-izin-sub"
+          class="text-[11px] font-medium text-slate-600"
+        >
+          Ketuk untuk buka
+        </span>
+      </button>
+    </div>
+
+    <!-- KOLOM 4: Aktivitas Gerbang (Full Height) -->
+    <div class={bentoSpan4}>
+      <div class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-xs space-y-2.5 h-full flex-1 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 flex items-center justify-center shrink-0">
+              <span
+                class="material-symbols-outlined text-base"
+                aria-hidden="true"
+              >
+                history
+              </span>
+            </span>
+            <h3 class="text-xs font-black text-slate-900 truncate">
+              Aktivitas Gerbang
+            </h3>
+          </div>
+          <button
+            type="button"
+            id="btn-hero-open-timeline"
+            class="inline-flex items-center gap-0.5 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-bold cursor-pointer shrink-0"
+          >
+            <span>Semua</span>
+            <span class="material-symbols-outlined text-xs" aria-hidden="true">
+              chevron_right
+            </span>
+          </button>
+        </div>
+
+        <div
+          id="bio-recent-logs-list"
+          class="space-y-2 flex-1 flex flex-col justify-center"
+        >
+          <p class="text-center text-sm font-semibold text-slate-400 py-6">
+            Belum ada aktifitas
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

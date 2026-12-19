@@ -1,0 +1,380 @@
+  <!-- Modal Pratinjau Dokumen Cetak A4 Di Layar -->
+  <div
+    id="modal-print-preview"
+    class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
+  >
+    <div class="bg-slate-100 rounded-2xl sm:rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <!-- Modal Header -->
+      <div class="bg-white px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg">visibility</span>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-xs font-black text-slate-900 truncate">
+              Pratinjau Dokumen Cetak A4
+            </h3>
+            <p class="text-[10px] text-slate-500 truncate hidden xs:block">
+              Lembar resmi berstempel dan tanda tangan dinas
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            id="modal-btn-download"
+            class="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1 sm:gap-1.5 shadow-xs transition active:scale-95 cursor-pointer shrink-0"
+          >
+            <span class="material-symbols-outlined text-sm">download</span>
+            <span class="hidden xs:inline">Download PDF</span>
+            <span class="xs:hidden">PDF</span>
+          </button>
+          <button
+            type="button"
+            id="modal-btn-close"
+            class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs transition cursor-pointer shrink-0"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body (Paper preview area) -->
+      <div class="p-2 sm:p-6 overflow-y-auto overflow-x-auto flex-1 flex justify-start sm:justify-center bg-slate-200/90">
+        <div
+          id="modal-paper-container"
+          class="bg-white shadow-xl rounded-sm p-4 sm:p-8 w-full max-w-[210mm] min-w-[560px] sm:min-w-0 text-black border border-slate-300 overflow-x-auto"
+        >
+          <!-- Document content cloned here dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Dialog: Tindak Lanjut Siswa Bolos -->
+  <div
+    id="modal-tindak-bolos"
+    class="fixed inset-0 z-50 bg-slate-900/75 hidden items-center justify-center p-4 overflow-y-auto"
+  >
+    <div class="bg-white rounded-xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200/90 space-y-4 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-8">
+      <!-- Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 border border-rose-200/60 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg">gavel</span>
+          </div>
+          <div>
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-900">
+              Tindak Lanjut Siswa Bolos
+            </h2>
+            <p class="text-[11px] text-slate-400">
+              Pencatatan sanksi & pemotongan poin
+            </p>
+          </div>
+        </div>
+        <button
+          id="btn-close-bolos-modal"
+          type="button"
+          class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-sm">close</span>
+        </button>
+      </div>
+
+      <!-- Stepper Progress Bar -->
+      <div class="px-2 sm:px-4">
+        <div class="flex items-center justify-between relative">
+          <!-- Line connector -->
+          <div class="absolute top-3 left-4 right-4 h-0.5 bg-slate-100 -z-10">
+            <div
+              id="bolos-progress-line"
+              class="h-full bg-rose-600 transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+
+          <!-- Step 1 -->
+          <div
+            class="bolos-step-indicator flex flex-col items-center gap-1 cursor-pointer"
+            data-step="1"
+          >
+            <div
+              id="bolos-badge-1"
+              class="w-6 h-6 rounded-full bg-rose-600 text-white font-semibold text-xs flex items-center justify-center shadow-xs transition-all"
+            >
+              1
+            </div>
+            <span
+              id="bolos-label-1"
+              class="text-[10px] font-semibold text-rose-700 whitespace-nowrap"
+            >
+              Jurusan
+            </span>
+          </div>
+
+          <!-- Step 2 -->
+          <div
+            class="bolos-step-indicator flex flex-col items-center gap-1 cursor-pointer"
+            data-step="2"
+          >
+            <div
+              id="bolos-badge-2"
+              class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 font-semibold text-xs flex items-center justify-center transition-all"
+            >
+              2
+            </div>
+            <span
+              id="bolos-label-2"
+              class="text-[10px] font-medium text-slate-400 whitespace-nowrap"
+            >
+              Kelas
+            </span>
+          </div>
+
+          <!-- Step 3 -->
+          <div
+            class="bolos-step-indicator flex flex-col items-center gap-1 cursor-pointer"
+            data-step="3"
+          >
+            <div
+              id="bolos-badge-3"
+              class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 font-semibold text-xs flex items-center justify-center transition-all"
+            >
+              3
+            </div>
+            <span
+              id="bolos-label-3"
+              class="text-[10px] font-medium text-slate-400 whitespace-nowrap"
+            >
+              Pilih Siswa
+            </span>
+          </div>
+
+          <!-- Step 4 -->
+          <div
+            class="bolos-step-indicator flex flex-col items-center gap-1 cursor-pointer"
+            data-step="4"
+          >
+            <div
+              id="bolos-badge-4"
+              class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 font-semibold text-xs flex items-center justify-center transition-all"
+            >
+              4
+            </div>
+            <span
+              id="bolos-label-4"
+              class="text-[10px] font-medium text-slate-400 whitespace-nowrap"
+            >
+              Sanksi
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panels Container -->
+      <div class="space-y-3 min-h-[200px]">
+        <!-- Step 1 Panel: Pilih Jurusan -->
+        <div id="bolos-panel-1" class="bolos-panel space-y-3">
+          <div class="border-b border-slate-100 pb-2">
+            <h3 class="text-xs font-semibold text-slate-800 uppercase tracking-wider">
+              Step 1: Pilih Jurusan Siswa
+            </h3>
+            <p class="text-[11px] text-slate-500">
+              Pilih program keahlian siswa yang ketahuan bolos.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button
+              type="button"
+              class="bolos-dept-btn p-3.5 rounded-xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 bg-white transition-all text-left flex flex-col justify-between cursor-pointer group"
+              data-dept="rpl"
+            >
+              <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center font-semibold mb-2 group-hover:scale-105 transition-transform">
+                <span class="material-symbols-outlined text-base">code</span>
+              </div>
+              <h4 class="font-semibold text-slate-900 text-xs sm:text-sm">
+                Jurusan RPL
+              </h4>
+              <p class="text-[10px] text-slate-500 mt-0.5">
+                Rekayasa Perangkat Lunak
+              </p>
+            </button>
+            <button
+              type="button"
+              class="bolos-dept-btn p-3.5 rounded-xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 bg-white transition-all text-left flex flex-col justify-between cursor-pointer group"
+              data-dept="akl"
+            >
+              <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center font-semibold mb-2 group-hover:scale-105 transition-transform">
+                <span class="material-symbols-outlined text-base">
+                  account_balance_wallet
+                </span>
+              </div>
+              <h4 class="font-semibold text-slate-900 text-xs sm:text-sm">
+                Jurusan AKL
+              </h4>
+              <p class="text-[10px] text-slate-500 mt-0.5">
+                Akuntansi & Keuangan Lembaga
+              </p>
+            </button>
+          </div>
+
+          <!-- Opsi Cepat Massal Seluruh Sekolah -->
+          <div class="pt-2 border-t border-slate-100 text-center">
+            <button
+              id="btn-bolos-bulk-all"
+              type="button"
+              class="text-xs text-rose-600 hover:text-rose-700 font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-xs">auto_mode</span>
+              <span>
+                Atau Jalankan Evaluasi Otomatis Seluruh Sekolah Sekaligus
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2 Panel: Pilih Kelas -->
+        <div id="bolos-panel-2" class="bolos-panel space-y-3 hidden">
+          <div class="border-b border-slate-100 pb-2">
+            <h3 class="text-xs font-semibold text-slate-800 uppercase tracking-wider">
+              Step 2: Pilih Rombel Kelas
+            </h3>
+            <p class="text-[11px] text-slate-500">
+              Pilih rombel tempat siswa belajar.
+            </p>
+          </div>
+          <div
+            id="bolos-class-list"
+            class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1"
+          >
+            <!-- Dynamic Class Buttons -->
+          </div>
+        </div>
+
+        <!-- Step 3 Panel: Pilih Siswa -->
+        <div id="bolos-panel-3" class="bolos-panel space-y-3 hidden">
+          <div class="border-b border-slate-100 pb-2 flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-semibold text-slate-800 uppercase tracking-wider">
+                Step 3: Pilih Nama Siswa
+              </h3>
+              <p
+                class="text-[11px] text-slate-500"
+                id="bolos-student-class-hint"
+              >
+                Pilih siswa yang ketahuan bolos
+              </p>
+            </div>
+          </div>
+          <!-- Search box -->
+          <div>
+            <input
+              id="bolos-student-search"
+              type="text"
+              placeholder="Cari nama siswa atau NISN..."
+              class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 transition-all"
+            />
+          </div>
+          <div
+            id="bolos-student-list"
+            class="max-h-56 overflow-y-auto space-y-1.5 pr-1"
+          >
+            <!-- Dynamic Students List -->
+          </div>
+        </div>
+
+        <!-- Step 4 Panel: Konfirmasi Sanksi -->
+        <div id="bolos-panel-4" class="bolos-panel space-y-3 hidden">
+          <div class="border-b border-slate-100 pb-2">
+            <h3 class="text-xs font-semibold text-slate-800 uppercase tracking-wider">
+              Step 4: Konfirmasi Tindak Lanjut
+            </h3>
+            <p class="text-[11px] text-slate-500">
+              Periksa detail siswa sebelum mengeksekusi sanksi.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200/80 space-y-2.5">
+            <div class="flex items-center gap-2.5">
+              <img
+                id="bolos-conf-avatar"
+                src="/assets/avatar_male.jpg"
+                alt="Foto Siswa"
+                class="w-10 h-10 rounded-lg object-cover border border-rose-200 shadow-2xs shrink-0 bg-white"
+              />
+              <div class="min-w-0">
+                <h4
+                  id="bolos-conf-name"
+                  class="font-semibold text-slate-900 text-xs sm:text-sm truncate"
+                >
+                  Nama Siswa
+                </h4>
+                <p
+                  id="bolos-conf-meta"
+                  class="text-[10px] text-slate-500 font-mono truncate"
+                >
+                  NISN: - • Kelas: -
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-rose-200/60 text-xs">
+              <div class="p-2 rounded-lg bg-white/80 border border-rose-100">
+                <span class="text-[10px] text-slate-500 block font-medium">
+                  Sisa Poin Saat Ini
+                </span>
+                <span
+                  id="bolos-conf-current-pts"
+                  class="font-semibold text-slate-900 text-xs font-mono"
+                >
+                  100 Poin
+                </span>
+              </div>
+              <div class="p-2 rounded-lg bg-white/80 border border-rose-100">
+                <span class="text-[10px] text-rose-600 block font-semibold">
+                  Sanksi Bolos
+                </span>
+                <span class="font-semibold text-rose-600 text-xs font-mono">
+                  Sesuai Aturan
+                </span>
+              </div>
+            </div>
+
+            <div class="text-[10px] text-slate-600 bg-white/70 p-2 rounded-lg border border-rose-100 leading-relaxed">
+              Status presensi hari ini akan diubah menjadi{" "}
+              <strong class="text-rose-600 font-semibold">Bolos</strong> dan
+              pelanggaran tercatat di buku rekam jejak kesiswaan.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+        <button
+          id="btn-bolos-back"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition active:scale-95 cursor-pointer hidden"
+        >
+          ← Kembali
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button
+            id="btn-bolos-cancel"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-700 font-semibold text-xs transition cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            id="btn-bolos-submit"
+            type="button"
+            class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer hidden"
+          >
+            <span class="material-symbols-outlined text-sm">gavel</span>
+            <span>Tindak Lanjut & Potong Poin</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>

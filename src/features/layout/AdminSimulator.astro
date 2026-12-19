@@ -1,0 +1,240 @@
+<!-- Floating Test Simulator (Khusus Admin Murni) -->
+<div id="admin-sim-container" class="hidden">
+  <button
+    id="btn-toggle-sim"
+    type="button"
+    class="fixed bottom-20 md:bottom-6 right-5 z-40 items-center gap-2 px-3.5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white shadow-xl text-xs font-semibold border border-slate-700/80 transition-all active:scale-95 cursor-pointer"
+    title="Simulator Presensi Cepat (Khusus Admin Murni)"
+  >
+    <span class="material-symbols-outlined text-base text-blue-400">
+      contactless
+    </span>
+    <span>Simulator Tap</span>
+  </button>
+
+  <div
+    id="panel-sim"
+    class="hidden fixed bottom-32 md:bottom-18 right-5 z-50 w-80 bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-4 space-y-3.5 text-slate-800 animate-in fade-in zoom-in-95 duration-150"
+  >
+    <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-bold text-slate-900">Simulator RFID</span>
+        <span class="text-[11px] font-mono font-semibold text-slate-600">
+          Admin
+        </span>
+      </div>
+      <button
+        id="btn-close-sim"
+        type="button"
+        class="text-slate-400 hover:text-slate-600 p-1 rounded-lg transition cursor-pointer"
+        title="Tutup"
+      >
+        <span class="material-symbols-outlined text-sm">close</span>
+      </button>
+    </div>
+
+    <div class="space-y-1">
+      <label
+        for="sim-select-student"
+        class="block text-[10px] font-bold uppercase tracking-wider text-slate-500"
+      >
+        Pilih Civitas
+      </label>
+      <select
+        id="sim-select-student"
+        class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
+      >
+        <option value="">Memuat data civitas...</option>
+      </select>
+    </div>
+
+    <div class="space-y-1.5">
+      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+        Preset Skenario Waktu
+      </label>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button
+          type="button"
+          class="btn-preset-time px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-semibold border border-emerald-200/80 text-left transition cursor-pointer"
+          data-time="07:15"
+        >
+          07:15 (Tepat)
+        </button>
+        <button
+          type="button"
+          class="btn-preset-time px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-semibold border border-amber-200/80 text-left transition cursor-pointer"
+          data-time="07:35"
+        >
+          07:35 (Telat)
+        </button>
+        <button
+          type="button"
+          class="btn-preset-time px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-[11px] font-semibold border border-rose-200/80 text-left transition cursor-pointer"
+          data-time="07:45"
+        >
+          07:45 (Tutup)
+        </button>
+        <button
+          type="button"
+          class="btn-preset-time px-2 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-[11px] font-semibold border border-blue-200/80 text-left transition cursor-pointer"
+          data-time="13:35"
+        >
+          13:35 (Pulang)
+        </button>
+      </div>
+    </div>
+
+    <div class="space-y-1">
+      <label
+        for="sim-input-time"
+        class="block text-[10px] font-bold uppercase tracking-wider text-slate-500"
+      >
+        Waktu Simulasi (Jam:Menit)
+      </label>
+      <input
+        type="time"
+        id="sim-input-time"
+        value="07:15"
+        class="w-full text-xs font-mono font-bold bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
+      />
+    </div>
+
+    <p id="sim-error-msg" class="hidden text-[11px] font-medium text-rose-600"></p>
+
+    <button
+      id="btn-execute-sim"
+      type="button"
+      class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-xs transition shadow-sm active:scale-98 flex items-center justify-center gap-1.5 cursor-pointer"
+    >
+      <span class="material-symbols-outlined text-sm">sensors</span>
+      <span id="btn-execute-sim-label">Tap Kartu Sekarang</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  (function initAdminSimulator() {
+    const container = document.getElementById("admin-sim-container");
+    const btnToggle = document.getElementById("btn-toggle-sim");
+    const panel = document.getElementById("panel-sim");
+    const btnClose = document.getElementById("btn-close-sim");
+    const selectStudent = document.getElementById(
+      "sim-select-student",
+    ) as HTMLSelectElement | null;
+    const inputTime = document.getElementById(
+      "sim-input-time",
+    ) as HTMLInputElement | null;
+    const btnExecute = document.getElementById("btn-execute-sim");
+
+    if (!container || !btnToggle || !panel) return;
+
+    const hasServerSession = Boolean(document.body.dataset.sessionRole);
+    const isPureAdminServer =
+      document.body.dataset.sessionIsPureAdmin === "true";
+    const role = (
+      document.body.dataset.sessionRole ||
+      localStorage.getItem("auth_role") ||
+      ""
+    )
+      .toLowerCase()
+      .trim();
+    const cookieStr = document.cookie || "";
+    const cookieTagMatch = cookieStr.match(/auth_tag=([^;]+)/);
+    const cookieTag = (cookieTagMatch ? cookieTagMatch[1] : "")
+      .toLowerCase()
+      .trim();
+
+    const isWaka = cookieTag === "waka";
+    const isKepsek = cookieTag === "kepsek";
+    const isAdmin = hasServerSession
+      ? isPureAdminServer
+      : (role === "admin" || cookieTag === "admin") && !isWaka && !isKepsek;
+
+    if (!isAdmin) {
+      container.remove();
+      return;
+    }
+
+    container.classList.remove("hidden");
+
+    let cachedCivitas: any[] = [];
+    async function loadCivitasOptions() {
+      if (!selectStudent) return;
+      try {
+        const res = await fetch("/api/students?t=" + Date.now());
+        const students = await res.json();
+        cachedCivitas = students;
+        selectStudent.innerHTML = students
+          .filter((s: any) => s.role !== "admin")
+          .map(
+            (s: any) =>
+              `<option value="${s.rfidUid || s.id}">${s.name} (${s.className || s.role})</option>`,
+          )
+          .join("");
+      } catch {
+        selectStudent.innerHTML =
+          '<option value="">Gagal memuat civitas</option>';
+      }
+    }
+
+    btnToggle.addEventListener("click", () => {
+      const isClosed = panel.classList.contains("hidden");
+      if (isClosed) {
+        panel.classList.remove("hidden");
+        if (cachedCivitas.length === 0) loadCivitasOptions();
+      } else {
+        panel.classList.add("hidden");
+      }
+    });
+
+    btnClose?.addEventListener("click", () => {
+      panel.classList.add("hidden");
+    });
+
+    panel.querySelectorAll(".btn-preset-time").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = (btn as HTMLElement).dataset.time;
+        if (t && inputTime) inputTime.value = t;
+      });
+    });
+
+    const simErrorMsg = document.getElementById("sim-error-msg");
+    const btnExecuteLabel = document.getElementById("btn-execute-sim-label");
+    selectStudent?.addEventListener("change", () => {
+      simErrorMsg?.classList.add("hidden");
+    });
+    btnExecute?.addEventListener("click", async () => {
+      const uid = selectStudent?.value || "";
+      const simTime = inputTime?.value || "";
+      if (!uid) {
+        if (simErrorMsg) {
+          simErrorMsg.textContent = "Pilih siswa atau guru terlebih dahulu.";
+          simErrorMsg.classList.remove("hidden");
+        }
+        return;
+      }
+      simErrorMsg?.classList.add("hidden");
+      const btnEl = btnExecute as HTMLButtonElement;
+      if (btnEl.disabled) return;
+      btnEl.disabled = true;
+      if (btnExecuteLabel) btnExecuteLabel.textContent = "Memproses...";
+
+      try {
+        const tapFn = (window as any).tap || (window as any).tapCard;
+        if (typeof tapFn === "function") {
+          await tapFn(uid, { simulatedTime: simTime });
+        } else {
+          await fetch("/api/attendance", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ uid, simulatedTime: simTime }),
+          });
+          window.dispatchEvent(new CustomEvent("attendance-updated"));
+        }
+      } finally {
+        btnEl.disabled = false;
+        if (btnExecuteLabel) btnExecuteLabel.textContent = "Tap Kartu Sekarang";
+      }
+    });
+  })();
+</script>

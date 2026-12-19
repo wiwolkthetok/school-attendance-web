@@ -1,0 +1,277 @@
+<div class="flex flex-col gap-6 max-w-7xl mx-auto w-full">
+  <!-- Top Action Bar -->
+  <div
+    class="p-5 sm:p-6 bg-white rounded-2xl shadow-xs border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+  >
+    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+      Pengaturan Sistem
+    </h1>
+
+    <div class="flex items-center gap-2">
+      <button
+        id="btn-reset-settings"
+        type="button"
+        class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
+      >
+        Reset Default
+      </button>
+      <button
+        id="btn-save-settings"
+        type="button"
+        class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-2xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer flex items-center gap-1.5"
+      >
+        <span class="material-symbols-outlined text-sm">save</span>
+        <span>Simpan</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Grid 1: Operational Hours & Vocational Rules -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+    <!-- Card 1: Jam Operasional Gerbang -->
+    <section
+      class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-5"
+    >
+      <div class="space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-sm font-bold text-slate-900">
+            Jam Operasional
+          </h2>
+        </div>
+
+        <!-- Section Sesi Pagi -->
+        <div>
+          <span class="text-xs font-semibold text-slate-500 block mb-2.5">
+            Sesi Masuk Pagi
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label
+                for="jam-buka-input"
+                class="block text-[11px] font-medium text-slate-600 mb-1"
+              >
+                Buka Gerbang
+              </label>
+              <input
+                id="jam-buka-input"
+                class="w-full text-xs font-mono font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                type="time"
+                value="06:15"
+              />
+            </div>
+            <div>
+              <label
+                for="jam-masuk-input"
+                class="block text-[11px] font-medium text-slate-600 mb-1"
+              >
+                Bel Masuk (Tepat)
+              </label>
+              <input
+                id="jam-masuk-input"
+                class="w-full text-xs font-mono font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                type="time"
+                value="07:30"
+              />
+            </div>
+            <div>
+              <label
+                for="jam-toleransi-input"
+                class="block text-[11px] font-medium text-amber-700 mb-1"
+              >
+                Tutup Toleransi (Telat)
+              </label>
+              <input
+                id="jam-toleransi-input"
+                class="w-full text-xs font-mono font-semibold text-amber-900 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-amber-500 transition"
+                type="time"
+                value="07:40"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Sesi Pulang -->
+        <div class="pt-3 border-t border-slate-100">
+          <span class="text-xs font-semibold text-slate-500 block mb-2.5">
+            Sesi Kepulangan
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label
+                for="jam-pulang-input"
+                class="block text-[11px] font-medium text-slate-600 mb-1"
+              >
+                Buka Sesi Pulang
+              </label>
+              <input
+                id="jam-pulang-input"
+                class="w-full text-xs font-mono font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                type="time"
+                value="13:30"
+              />
+            </div>
+            <div>
+              <label
+                for="jam-tutup-pulang-input"
+                class="block text-[11px] font-medium text-rose-700 mb-1"
+              >
+                Tutup Pulang (Batas Bolos)
+              </label>
+              <input
+                id="jam-tutup-pulang-input"
+                class="w-full text-xs font-mono font-semibold text-rose-900 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-rose-500 transition"
+                type="time"
+                value="15:00"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preset Cepat Demo -->
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-slate-400 text-[11px] font-medium flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm text-blue-600">tune</span>
+          <span>Preset Cepat Demo:</span>
+        </span>
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            id="btn-preset-resmi"
+            class="px-2.5 py-1 text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition cursor-pointer"
+          >
+            Standar
+          </button>
+          <button
+            type="button"
+            id="btn-preset-demo-hadir"
+            class="px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-md transition cursor-pointer"
+          >
+            Hadir Sekarang
+          </button>
+          <button
+            type="button"
+            id="btn-preset-demo-telat"
+            class="px-2.5 py-1 text-[11px] font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 rounded-md transition cursor-pointer"
+          >
+            Telat Sekarang
+          </button>
+          <button
+            type="button"
+            id="btn-preset-demo-pulang"
+            class="px-2.5 py-1 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200/80 rounded-md transition cursor-pointer"
+          >
+            Pulang Sekarang
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Card 2: Aturan Presensi Jurusan & Batas SP -->
+    <section
+      class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4 flex flex-col justify-between"
+    >
+      <div class="space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-sm font-bold text-slate-900">
+            Batas Peringatan SP
+          </h2>
+        </div>
+
+        <!-- Select Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label
+              for="sp-wali-select"
+              class="block text-[11px] font-medium text-slate-600 mb-1"
+            >
+              SP Wali Kelas
+            </label>
+            <select
+              id="sp-wali-select"
+              class="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+            >
+              <option value="3 Hari Terlambat Berturut-turut" selected>3 Hari Telat Berturut</option>
+              <option value="5 Hari Terlambat dalam 1 Bulan">5 Hari Telat / Bulan</option>
+            </select>
+          </div>
+          <div>
+            <label
+              for="sp-bk-select"
+              class="block text-[11px] font-medium text-slate-600 mb-1"
+            >
+              Panggilan BK
+            </label>
+            <select
+              id="sp-bk-select"
+              class="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+            >
+              <option value="Akumulasi 3 Hari Alpa" selected>3 Hari Alpa</option>
+              <option value="Akumulasi 5 Hari Alpa dalam 1 Semester">5 Hari Alpa / Semester</option>
+            </select>
+          </div>
+          <div>
+            <label
+              for="poin-alpa-input"
+              class="block text-[11px] font-medium text-slate-600 mb-1"
+            >
+              Potongan Poin Alpa
+            </label>
+            <div class="flex items-center gap-1.5">
+              <input
+                id="poin-alpa-input"
+                type="number"
+                min="0"
+                value="10"
+                class="w-full text-xs font-mono font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+              />
+              <span class="text-[11px] font-mono text-slate-500 shrink-0">Poin</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Card 3: Backup Data & Keamanan -->
+  <section
+    class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6"
+  >
+    <div
+      class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+    >
+      <div>
+        <h2 class="text-sm font-bold text-slate-900">
+          Pencadangan Data
+        </h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Unduh salinan log presensi dan konfigurasi.
+        </p>
+      </div>
+      <button
+        type="button"
+        id="btn-download-backup"
+        class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+      >
+        <span class="material-symbols-outlined text-sm text-slate-600">download</span>
+        <span>Unduh Cadangan</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Card 5: Sesi Akun & Keluar Sistem -->
+  <section class="bg-white rounded-2xl border border-rose-100/80 shadow-xs p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h2 class="text-sm font-bold text-slate-900">Sesi Akun & Keluar</h2>
+      <p class="text-xs text-slate-500 mt-0.5">Akhiri sesi login pada perangkat ini.</p>
+    </div>
+    <button
+      type="button"
+      id="btn-settings-logout"
+      class="px-4 py-2.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+    >
+      <span class="material-symbols-outlined text-sm">logout</span>
+      <span>Keluar Sistem</span>
+    </button>
+  </section>
+</div>

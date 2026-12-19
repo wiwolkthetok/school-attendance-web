@@ -1,0 +1,140 @@
+---
+interface Props {
+  isStudentView: boolean;
+  hasStaffBackInitial: boolean;
+  staffBackHrefInitial: string;
+  staffBackLabelInitial: string;
+  isGuruInitial: boolean;
+}
+const { isStudentView, hasStaffBackInitial, staffBackHrefInitial, staffBackLabelInitial, isGuruInitial } = Astro.props;
+---
+  <aside
+
+    class={
+      isStudentView
+        ? "hidden"
+        : "hidden md:flex md:w-52 bg-white text-slate-700 flex-col justify-between shrink-0 select-none border-r border-slate-200/80 overflow-y-auto h-auto md:h-full p-3.5 space-y-5"
+    }
+    aria-label="Sidebar Khusus Profil Siswa"
+  >
+    <div class="space-y-6">
+      <!-- Tombol Kembali (Menu Utama Admin/Kepsek/Waka atau Jadwal Guru) -->
+      <div
+        id="sidebar-back-to-menu"
+        class={`${hasStaffBackInitial ? "" : "hidden "}pb-3 border-b border-slate-100`}
+      >
+        <a
+          id="sidebar-back-link"
+          href={staffBackHrefInitial}
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-xs transition duration-150 w-full border border-slate-200/80 shadow-2xs"
+          title={staffBackLabelInitial}
+        >
+          <span class="material-symbols-outlined text-base text-slate-500">
+            arrow_back
+          </span>
+          <span id="sidebar-back-label">{staffBackLabelInitial}</span>
+        </a>
+      </div>
+
+      <!-- Menu Navigasi Khusus Profil -->
+      <nav class="space-y-1" id="profile-subnav" aria-label="Navigasi Profil">
+        <!-- 1. Biodata -->
+        <button
+          type="button"
+          data-target="sec-biodata"
+          class="profile-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors text-left cursor-pointer bg-slate-100 text-slate-900 border border-slate-200/80 shadow-2xs"
+        >
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[17px] text-blue-600">
+              badge
+            </span>
+            <span>Profil</span>
+          </span>
+          <span class="material-symbols-outlined text-xs text-slate-400">
+            chevron_right
+          </span>
+        </button>
+
+        <!-- 2. Kartu & Akses RFID -->
+        <button
+          type="button"
+          data-target="sec-card"
+          class="profile-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+        >
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[17px] text-slate-500">
+              contactless
+            </span>
+            <span>Card</span>
+          </span>
+          <span class="material-symbols-outlined text-xs text-slate-400">
+            chevron_right
+          </span>
+        </button>
+
+        <!-- 3. Linimasa Aktivitas -->
+        <button
+          type="button"
+          data-target="sec-timeline"
+          class="profile-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+        >
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[17px] text-slate-500">
+              history
+            </span>
+            <span>History</span>
+          </span>
+          <span class="material-symbols-outlined text-xs text-slate-400">
+            chevron_right
+          </span>
+        </button>
+
+        <!-- 4. Poin Disiplin Otomatis -->
+        <button
+          type="button"
+          data-target="sec-poin"
+          class="profile-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+        >
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[17px] text-slate-500">
+              sports_score
+            </span>
+            <span>Poin</span>
+          </span>
+          <span class="text-[9px] font-bold uppercase text-amber-700 font-mono whitespace-nowrap">
+            Auto
+          </span>
+        </button>
+
+        <!-- 6. Pengajuan Izin / Konfirmasi Izin Siswa -->
+        <button
+          type="button"
+          id="sidebar-nav-izin"
+          data-target="sec-izin"
+          class="profile-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+        >
+          <span class="flex items-center gap-2.5">
+            <span
+              id="sidebar-izin-icon"
+              class="material-symbols-outlined text-[17px] text-slate-500"
+            >
+              {isGuruInitial ? "verified_user" : "edit_document"}
+            </span>
+            <span id="sidebar-izin-title">
+              {isGuruInitial ? "Konfirmasi Izin" : "Izin"}
+            </span>
+          </span>
+          <span
+            id="sidebar-izin-badge"
+            class={
+              isGuruInitial
+                ? "text-[9px] font-bold uppercase text-blue-700 font-mono whitespace-nowrap"
+                : "text-[9px] font-bold uppercase text-slate-600 font-mono whitespace-nowrap"
+            }
+          >
+            {isGuruInitial ? "Guru" : "Izin"}
+          </span>
+        </button>
+      </nav>
+    </div>
+  </aside>

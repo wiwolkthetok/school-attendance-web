@@ -5,13 +5,8 @@
  * Dilengkapi jam digital WIB real-time, status hitung mundur reset, dan aksesibilitas focus ring.
  */
 interface Props {
-  title: string;
+  title?: string;
 }
-
-import { getVerifiedSession } from "../utils/authSession";
-const { title } = Astro.props;
-const session = getVerifiedSession(Astro.request, Astro.cookies);
-const isSiswaInitial = Boolean(session && session.role === "siswa" && !session.isAdmin);
 ---
 
 <!-- Navbar Header -->
@@ -20,34 +15,8 @@ const isSiswaInitial = Boolean(session && session.role === "siswa" && !session.i
   id="top-navbar"
   class="h-14 sm:h-16 px-3.5 sm:px-8 border-b border-slate-200/90 bg-white flex items-center justify-between gap-2 shrink-0 sticky top-0 z-30 transition-colors duration-200"
 >
-  <!-- Left: Breadcrumb / Title -->
-  <nav
-    class="flex items-center gap-1.5 sm:gap-2.5 text-xs font-medium text-slate-500 min-w-0"
-    aria-label="Breadcrumb"
-  >
-    <a
-      id="navbar-breadcrumb-link"
-      href={isSiswaInitial ? undefined : "/"}
-      class={isSiswaInitial
-        ? "text-slate-700 font-bold cursor-default shrink-0"
-        : "hover:text-blue-600 transition-colors duration-200 shrink-0"}
-      >{isSiswaInitial ? "Portal Siswa" : "Dashboard"}</a
-    >
-    <span
-      id="navbar-breadcrumb-sep"
-      class={`${isSiswaInitial ? "hidden sm:inline " : ""}text-slate-300 shrink-0`}
-      aria-hidden="true">/</span
-    >
-    <h2
-      id="navbar-page-title"
-      class={`${isSiswaInitial ? "hidden sm:block " : ""}text-xs sm:text-sm font-bold text-slate-900 tracking-tight truncate max-w-[120px] xs:max-w-[180px] sm:max-w-none`}
-    >
-      {title}
-    </h2>
-  </nav>
-
-  <!-- Right: Live Clock, Calendar, Auth -->
-  <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+  <!-- Left: Live Clock & Calendar -->
+  <div class="flex items-center gap-2 sm:gap-3 min-w-0">
     <!-- Live WIB Clock Widget with countdown to reset -->
     <div
       id="navbar-clock-pill"
@@ -68,7 +37,7 @@ const isSiswaInitial = Boolean(session && session.role === "siswa" && !session.i
     <!-- Calendar Pill Button -->
     <div
       id="navbar-calendar-pill"
-      class="hidden sm:block relative pl-1 sm:pl-2 sm:border-l border-slate-200"
+      class="hidden sm:block relative"
     >
       <div
         class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-700 shadow-xs select-none transition-all duration-200"
@@ -93,10 +62,13 @@ const isSiswaInitial = Boolean(session && session.role === "siswa" && !session.i
         </div>
       </div>
     </div>
+  </div>
 
+  <!-- Right: Auth -->
+  <div class="flex items-center gap-2 sm:gap-3 shrink-0">
     <!-- Login Portal Civitas / Green Logout Button -->
     <div
-      class="relative pl-1 sm:pl-2 sm:border-l border-slate-200 flex items-center gap-1.5"
+      class="relative flex items-center gap-1.5"
       id="navbar-auth-container"
     >
       <a

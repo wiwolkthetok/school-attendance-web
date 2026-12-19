@@ -1,0 +1,568 @@
+        <!-- ====================================================
+             LEFT / TOP PANEL: ROBOT INTERAKTIF DI ATAS LANGIT PARALLAX
+             ==================================================== -->
+        <div class="w-full lg:w-[44%] px-2 pt-0 pb-1 sm:p-4 lg:p-6 flex flex-col justify-center text-white relative">
+
+          <!-- Maskot Robot Interaktif (Konsisten dengan Halaman Profil Siswa) -->
+          <div
+            id="lcd-robot-stage"
+            data-lcd-mode="idle"
+            data-idle-phase="look"
+            class="my-0 lg:my-2 w-full max-w-[260px] sm:max-w-[280px] lg:max-w-full mx-auto select-none flex flex-col items-center gap-2 lg:gap-2.5"
+          >
+            <div
+              id="lcd-robot-screen"
+              class="relative w-full flex items-center justify-center touch-none select-none cursor-grab active:cursor-grabbing py-1"
+              title="Sentuh atau elus wajah robot"
+            >
+              <!-- Simbol Status Ekspresif di Samping Kepala Robot -->
+              <span
+                id="lcd-question-mark"
+                aria-hidden="true"
+                class="lcd-question-badge absolute right-6 sm:right-8 top-1 z-10 font-mono font-extrabold text-2xl sm:text-3xl text-amber-300 leading-none pointer-events-none"
+              >
+                ?
+              </span>
+              <span
+                id="lcd-sleep-zzz"
+                aria-hidden="true"
+                class="lcd-zzz-badge absolute right-4 sm:right-6 top-0 z-10 inline-flex items-end gap-0.5 font-mono font-extrabold text-sky-200 leading-none pointer-events-none"
+              >
+                <span class="lcd-zzz-1 text-xs sm:text-sm">z</span>
+                <span class="lcd-zzz-2 text-sm sm:text-base -translate-y-1">
+                  z
+                </span>
+                <span class="lcd-zzz-3 text-base sm:text-lg -translate-y-2">
+                  Z
+                </span>
+              </span>
+              <span
+                id="lcd-music-note"
+                aria-hidden="true"
+                class="lcd-music-badge absolute right-6 sm:right-8 top-1 z-10 font-mono font-extrabold text-xl sm:text-2xl text-cyan-300 leading-none pointer-events-none"
+              >
+                ♪
+              </span>
+              <span
+                id="lcd-heart-badge"
+                aria-hidden="true"
+                class="lcd-heart-badge absolute right-6 sm:right-8 top-1 z-10 font-sans font-extrabold text-xl sm:text-2xl text-rose-300 leading-none pointer-events-none"
+              >
+                ♥
+              </span>
+              <span
+                id="lcd-idea-badge"
+                aria-hidden="true"
+                class="lcd-idea-badge absolute right-6 sm:right-8 top-1 z-10 font-mono font-extrabold text-2xl sm:text-3xl text-yellow-300 leading-none pointer-events-none"
+              >
+                !
+              </span>
+
+              <div class="login-robot-float">
+                <svg
+                  viewBox="0 0 260 265"
+                  class="w-44 h-44 sm:w-48 sm:h-48 lg:w-[208px] lg:h-[208px] overflow-visible"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <clipPath id="loginHeadClip">
+                      <ellipse cx="130" cy="118" rx="86" ry="59" />
+                    </clipPath>
+                  </defs>
+
+                  <!-- Body, Arms & Feet Rig -->
+                  <g class="login-robot-body-rig">
+                    <!-- Hanging Dark Arms -->
+                    <g class="login-robot-arm-l">
+                      <path
+                        d="M95 178 C77 180 65 201 68 223 C70 234 81 236 88 226 C93 217 95 195 97 182 Z"
+                        fill="#060f1f"
+                      />
+                    </g>
+                    <g class="login-robot-arm-r">
+                      <path
+                        d="M165 178 C183 180 195 201 192 223 C190 234 179 236 172 226 C167 217 165 195 163 182 Z"
+                        fill="#060f1f"
+                      />
+                    </g>
+
+                    <!-- Tiny Oval Feet -->
+                    <g>
+                      <ellipse
+                        cx="113"
+                        cy="242"
+                        rx="8"
+                        ry="11"
+                        fill="#f0f7ff"
+                        stroke="#060f1f"
+                        stroke-width="5.5"
+                      />
+                      <ellipse
+                        cx="147"
+                        cy="242"
+                        rx="8"
+                        ry="11"
+                        fill="#f0f7ff"
+                        stroke="#060f1f"
+                        stroke-width="5.5"
+                      />
+                    </g>
+
+                    <!-- Compact Rounded Body -->
+                    <rect
+                      x="94"
+                      y="168"
+                      width="72"
+                      height="63"
+                      rx="22"
+                      fill="#dbeafe"
+                      stroke="#060f1f"
+                      stroke-width="6"
+                    />
+                    <rect
+                      x="102"
+                      y="174"
+                      width="56"
+                      height="49"
+                      rx="18"
+                      fill="#ffffff"
+                      opacity="0.78"
+                    />
+
+                    <!-- Chest Clock Emblem -->
+                    <circle
+                      cx="130"
+                      cy="201"
+                      r="19"
+                      fill="#38bdf8"
+                      stroke="#060f1f"
+                      stroke-width="5"
+                    />
+                    <circle cx="130" cy="201" r="12" fill="#e0f2fe" />
+                    <line
+                      x1="130"
+                      y1="201"
+                      x2="136"
+                      y2="204"
+                      stroke="#060f1f"
+                      stroke-width="3.5"
+                      stroke-linecap="round"
+                    />
+                    <line
+                      class="login-clock-minute"
+                      x1="130"
+                      y1="201"
+                      x2="130"
+                      y2="192"
+                      stroke="#060f1f"
+                      stroke-width="3.2"
+                      stroke-linecap="round"
+                    />
+                  </g>
+
+                  <!-- Head + Attached Cat Ears -->
+                  <g class="login-robot-head">
+                    <g class="login-robot-ear-l">
+                      <path
+                        d="M64 86 C58 58 62 34 72 28 C78 24 85 28 94 42 C100 51 104 60 107 69 Z"
+                        fill="#f0f7ff"
+                        stroke="#060f1f"
+                        stroke-width="6"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M71 76 C68 57 70 43 75 40 C79 38 84 42 90 52 C94 58 96 63 98 69 Z"
+                        fill="#38bdf8"
+                        opacity="0.88"
+                      />
+                    </g>
+
+                    <g class="login-robot-ear-r">
+                      <path
+                        d="M196 86 C202 58 198 34 188 28 C182 24 175 28 166 42 C160 51 156 60 153 69 Z"
+                        fill="#f0f7ff"
+                        stroke="#060f1f"
+                        stroke-width="6"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M189 76 C192 57 190 43 185 40 C181 38 176 42 170 52 C166 58 164 63 162 69 Z"
+                        fill="#38bdf8"
+                        opacity="0.88"
+                      />
+                    </g>
+
+                    <!-- Chubby Oval Head with Cheek Bands -->
+                    <g clip-path="url(#loginHeadClip)">
+                      <ellipse
+                        cx="130"
+                        cy="118"
+                        rx="86"
+                        ry="59"
+                        fill="#d8ecff"
+                      />
+                      <ellipse
+                        cx="133"
+                        cy="113"
+                        rx="76"
+                        ry="53"
+                        fill="#f8fbff"
+                      />
+                      <path
+                        d="M44 70 Q68 118 44 166 L72 166 Q89 118 72 70 Z"
+                        fill="#38bdf8"
+                        stroke="#060f1f"
+                        stroke-width="5"
+                      />
+                      <path
+                        d="M216 70 Q192 118 216 166 L188 166 Q171 118 188 70 Z"
+                        fill="#38bdf8"
+                        stroke="#060f1f"
+                        stroke-width="5"
+                      />
+                    </g>
+                    <ellipse
+                      cx="130"
+                      cy="118"
+                      rx="86"
+                      ry="59"
+                      fill="none"
+                      stroke="#060f1f"
+                      stroke-width="6.5"
+                    />
+
+                    <!-- Glossy Obsidian Visor Screen -->
+                    <rect
+                      x="78"
+                      y="85"
+                      width="104"
+                      height="66"
+                      rx="22"
+                      fill="#040812"
+                      stroke="#060f1f"
+                      stroke-width="4"
+                    />
+
+                    <!-- Nested Interactive LCD Face (All Login States & Gestures) -->
+                    <svg
+                      id="lcd-eyes-svg"
+                      x="86"
+                      y="94"
+                      width="88"
+                      height="48"
+                      viewBox="0 0 132 58"
+                      class="lcd-eyes-svg overflow-visible"
+                      aria-hidden="true"
+                    >
+                      <g class="lcd-eyes-rig">
+                        <!-- Aksesori Headphone Pixel (Mode Musik) -->
+                        <g
+                          class="lcd-prop lcd-prop-headphones"
+                          stroke="currentColor"
+                          fill="none"
+                        >
+                          <path
+                            d="M 10 24 C 10 1, 122 1, 122 24"
+                            stroke-width="3.5"
+                            stroke-linecap="round"
+                          />
+                          <rect
+                            x="3"
+                            y="16"
+                            width="7"
+                            height="16"
+                            rx="3.5"
+                            fill="currentColor"
+                            stroke="none"
+                          />
+                          <rect
+                            x="122"
+                            y="16"
+                            width="7"
+                            height="16"
+                            rx="3.5"
+                            fill="currentColor"
+                            stroke="none"
+                          />
+                        </g>
+
+                        <g class="lcd-eyes-look">
+                          <g class="lcd-eyes-blink">
+                            <!-- Mata Kotak Normal (Idle, Input Focus ke Bawah, Loading) -->
+                            <rect
+                              class="lcd-eye-box lcd-eye-box-left"
+                              x="18"
+                              y="8"
+                              width="32"
+                              height="33"
+                              rx="9"
+                            />
+                            <rect
+                              class="lcd-eye-box lcd-eye-box-right"
+                              x="82"
+                              y="8"
+                              width="32"
+                              height="33"
+                              rx="9"
+                            />
+
+                            <!-- Kilau Berbinar di Sudut Mata -->
+                            <rect
+                              class="lcd-eye-sparkle"
+                              x="23"
+                              y="12"
+                              width="7"
+                              height="7"
+                              rx="2"
+                            />
+                            <rect
+                              class="lcd-eye-sparkle"
+                              x="87"
+                              y="12"
+                              width="7"
+                              height="7"
+                              rx="2"
+                            />
+
+                            <!-- Mata Melengkung Tersenyum (Idle Sapaan, Elus & Sukses) -->
+                            <path
+                              class="lcd-eye-happy lcd-eye-happy-left"
+                              d="M 18 30 Q 34 11 50 30"
+                            />
+                            <path
+                              class="lcd-eye-happy lcd-eye-happy-right"
+                              d="M 82 30 Q 98 11 114 30"
+                            />
+
+                            <!-- Mata Tertutup Tidur -->
+                            <path
+                              class="lcd-eye-sleep"
+                              d="M 18 22 Q 34 36 50 22"
+                            />
+                            <path
+                              class="lcd-eye-sleep"
+                              d="M 82 22 Q 98 36 114 22"
+                            />
+
+                            <!-- Mata Loading Bundar Berputar Lucu (Memindahkan & Pusing) -->
+                            <g class="lcd-eye-spin-group">
+                              <circle
+                                class="lcd-eye-spin-track"
+                                cx="34"
+                                cy="24"
+                                r="13"
+                              />
+                              <circle
+                                class="lcd-eye-spin-arc lcd-eye-spin-arc-left"
+                                cx="34"
+                                cy="24"
+                                r="13"
+                              />
+                              <circle
+                                class="lcd-eye-spin-track"
+                                cx="98"
+                                cy="24"
+                                r="13"
+                              />
+                              <circle
+                                class="lcd-eye-spin-arc lcd-eye-spin-arc-right"
+                                cx="98"
+                                cy="24"
+                                r="13"
+                              />
+                            </g>
+
+                            <!-- Mata Kaget / Salah (Error & Pusing Silang) -->
+                            <path
+                              class="lcd-eye-error"
+                              d="M 22 14 L 46 25 L 22 36"
+                            />
+                            <path
+                              class="lcd-eye-error"
+                              d="M 110 14 L 86 25 L 110 36"
+                            />
+                          </g>
+
+                          <!-- Kacamata Hitam Pixel (Mode Cool) -->
+                          <g class="lcd-prop lcd-prop-shades">
+                            <rect
+                              x="14"
+                              y="10"
+                              width="39"
+                              height="24"
+                              rx="5"
+                              fill="#091a38"
+                              stroke="currentColor"
+                              stroke-width="3.5"
+                            />
+                            <rect
+                              x="79"
+                              y="10"
+                              width="39"
+                              height="24"
+                              rx="5"
+                              fill="#091a38"
+                              stroke="currentColor"
+                              stroke-width="3.5"
+                            />
+                            <rect
+                              x="53"
+                              y="16"
+                              width="26"
+                              height="4"
+                              rx="1.5"
+                              fill="currentColor"
+                            />
+                            <line
+                              x1="20"
+                              y1="15"
+                              x2="29"
+                              y2="27"
+                              stroke="currentColor"
+                              stroke-width="2.5"
+                              stroke-linecap="round"
+                              opacity="0.65"
+                            />
+                            <line
+                              x1="85"
+                              y1="15"
+                              x2="94"
+                              y2="27"
+                              stroke="currentColor"
+                              stroke-width="2.5"
+                              stroke-linecap="round"
+                              opacity="0.65"
+                            />
+                          </g>
+                        </g>
+
+                        <!-- Rona Pipi Hangat saat Di-elus -->
+                        <ellipse
+                          class="lcd-cheek"
+                          cx="22"
+                          cy="40"
+                          rx="7"
+                          ry="3"
+                        />
+                        <ellipse
+                          class="lcd-cheek"
+                          cx="110"
+                          cy="40"
+                          rx="7"
+                          ry="3"
+                        />
+
+                        <!-- Mulut: Senyum, Cemas, Bicara, Seruput/Napas, Menguap -->
+                        <path
+                          class="lcd-mouth-smile"
+                          d="M 55 44 Q 66 51 77 44"
+                        />
+                        <path
+                          class="lcd-mouth-worry"
+                          d="M 56 49 Q 66 43 76 49"
+                        />
+                        <circle class="lcd-mouth-sip" cx="66" cy="46" r="3.2" />
+                        <ellipse
+                          class="lcd-mouth-yawn"
+                          cx="66"
+                          cy="47"
+                          rx="5.5"
+                          ry="6.5"
+                        />
+                        <path
+                          class="lcd-mouth-talk"
+                          d="M 55 43 Q 66 45 77 43 C 77 52 72 54 66 54 C 60 54 55 52 55 43 Z"
+                        />
+
+                        <!-- Prop Kopi Hangat -->
+                        <g class="lcd-prop lcd-prop-coffee">
+                          <path
+                            class="lcd-coffee-steam"
+                            d="M 83 38 Q 81 34 84 31"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            fill="none"
+                          />
+                          <path
+                            class="lcd-coffee-steam"
+                            d="M 90 38 Q 88 34 91 31"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            fill="none"
+                          />
+                          <rect
+                            x="80"
+                            y="41"
+                            width="14"
+                            height="12"
+                            rx="3"
+                            fill="currentColor"
+                          />
+                          <path
+                            d="M 94 44 C 99 44, 99 50, 94 50"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            fill="none"
+                            stroke-linecap="round"
+                          />
+                        </g>
+
+                        <!-- Prop Camilan / Onigiri Mini -->
+                        <g class="lcd-prop lcd-prop-snack">
+                          <path
+                            d="M 87 40 L 96 53 Q 87 55 78 53 Z"
+                            fill="currentColor"
+                          />
+                          <rect
+                            x="84"
+                            y="48"
+                            width="6"
+                            height="5"
+                            rx="1"
+                            fill="#071224"
+                          />
+                        </g>
+                      </g>
+                    </svg>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Dialog Robot & Pratinjau Input -->
+            <div class="w-full max-w-[260px] sm:max-w-[300px] lg:max-w-full mx-auto rounded-2xl bg-[#071224]/95 border border-sky-300/35 px-3.5 py-2 shadow-md flex flex-col items-center justify-center min-h-[50px]">
+              <p
+                id="lcd-speech-text"
+                class="min-h-[1.5rem] text-xs sm:text-[13px] font-bold text-slate-50 text-center leading-snug"
+              >
+                <span id="lcd-speech-typed">Siap memandu masuk</span>
+                <span
+                  id="lcd-speech-caret"
+                  class="lcd-caret hidden"
+                  aria-hidden="true"
+                ></span>
+              </p>
+              <span id="lcd-speech-sr" class="sr-only" aria-live="polite">
+                Siap memandu masuk
+              </span>
+
+              <div id="lcd-input-tray" class="lcd-input-tray">
+                <div class="lcd-input-tray-inner">
+                  <div
+                    id="lcd-input-frame"
+                    class="mt-1.5 max-w-full min-w-[140px] px-3 py-1 rounded-lg bg-[#0d203d] border border-sky-300/50 text-center transition-colors duration-150 ease-[cubic-bezier(0.32,0.72,0,1)]"
+                  >
+                    <span
+                      id="lcd-input-preview"
+                      class="block min-w-0 text-xs font-semibold text-white [overflow-wrap:anywhere] line-clamp-2 leading-snug"
+                    >
+                      Menunggu ketikan...
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>

@@ -1,0 +1,340 @@
+    <!-- ========================================================
+         SECTION 4: OTOMATISASI & KONTROL (MINIMALIS & BERISI)
+         ======================================================== -->
+    <section id="sec-otomatisasi" class="rekap-section space-y-4 hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Card 1: Evaluasi & Tindak Lanjut Bolos -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">
+              Tindak Lanjut Siswa Bolos
+            </h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              Pilih siswa yang terdeteksi bolos untuk penyesuaian poin disiplin.
+            </p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500 font-medium">
+              Jadwal: Jam pulang berakhir
+            </span>
+            <button
+              id="btn-eval-bolos"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-sm">gavel</span>
+              <span>Tindak Lanjuti</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 2: Arsip & Reset Harian -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">
+              Arsip & Reset Harian
+            </h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              Simpan log hari ini ke arsip permanen dan siapkan status untuk besok.
+            </p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500 font-medium">
+              Otomatis: 23:00 WIB
+            </span>
+            <button
+              id="btn-trigger-archive"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-sm">archive</span>
+              <span>Jalankan Sekarang</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 5: KELOLA POIN DISIPLIN SISWA
+         ========================================== -->
+    <section id="sec-kelola-poin" class="rekap-section space-y-4 hidden">
+      <!-- Layout 2 Kolom Asimetris: Sisi Kiri (Buka Kartu & Aturan Potongan), Sisi Kanan (Reset Poin Siswa Mentok Bawah) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- SISI KIRI (lg:col-span-5): 2 Kotak Bertumpuk -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- 1. Buka Kartu Dibekukan (0 Poin) -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-rose-200/80 shadow-xs space-y-3.5">
+            <div class="flex items-center justify-between gap-2.5 pb-3 border-b border-rose-100">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 border border-rose-200/80 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-base">lock_open</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                    Buka Kartu Dibekukan
+                  </h3>
+                  <p class="text-[11px] text-slate-500 truncate">
+                    Siswa terkunci akibat 0 poin.
+                  </p>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold text-rose-700 shrink-0">
+                Terkunci
+              </span>
+            </div>
+
+            <!-- Pencarian Siswa Dibekukan -->
+            <div class="relative">
+              <span class="material-symbols-outlined text-base text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                search
+              </span>
+              <input
+                id="search-locked-students"
+                type="text"
+                placeholder="Cari siswa dibekukan..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-rose-500 transition-colors"
+              />
+            </div>
+
+            <!-- Daftar Siswa Dibekukan (Data Asli) -->
+            <div
+              id="locked-students-list"
+              class="divide-y divide-rose-100/70 border border-rose-100 rounded-xl overflow-y-auto max-h-[160px] bg-rose-50/20"
+            >
+              <div class="p-4 text-center text-[11px] text-slate-400">
+                Memuat daftar kartu dibekukan...
+              </div>
+            </div>
+
+            <!-- Aksi Massal Buka Kunci Siswa Dibekukan -->
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span id="locked-students-count" class="text-[11px] text-slate-500">
+                0 siswa terkunci.
+              </span>
+              <button
+                id="btn-unlock-all-cards"
+                type="button"
+                disabled
+                class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <span class="material-symbols-outlined text-sm">lock_open</span>
+                <span>Buka Semua</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Aturan Potongan Poin (Kotak Kompak Berpasangan di Kiri) -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3.5 flex-1 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-base">tune</span>
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                      Aturan Potongan Poin
+                    </h3>
+                    <p class="text-[11px] text-slate-500 truncate">
+                      Potongan saat alpa, bolos & terlambat.
+                    </p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-semibold text-emerald-700 shrink-0">
+                  Aktif
+                </span>
+              </div>
+
+              <!-- Grid Input Kompak -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Alpa (Harian)</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-alpa"
+                      type="number"
+                      value="10"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Bolos Pulang</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-bolos"
+                      type="number"
+                      value="10"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Telat 1–5 Mnt</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-telat-1"
+                      type="number"
+                      value="2"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Telat 6–9 Mnt</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-telat-2"
+                      type="number"
+                      value="3"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Telat 10–20 Mnt</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-telat-3"
+                      type="number"
+                      value="5"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Telat 21–30 Mnt</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-telat-4"
+                      type="number"
+                      value="30"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+
+                <div class="sm:col-span-2 flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <span class="font-medium text-slate-700 truncate">Telat > 30 Mnt</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-slate-400 font-mono">-</span>
+                    <input
+                      id="rule-poin-telat-5"
+                      type="number"
+                      value="40"
+                      min="0"
+                      class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 text-center font-mono font-semibold text-slate-800 bg-white"
+                    />
+                    <span class="text-[10px] text-slate-500">Pts</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex justify-end border-t border-slate-100">
+              <button
+                id="btn-save-point-rules"
+                type="button"
+                class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Simpan Aturan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SISI KANAN (lg:col-span-7): Reset Poin Siswa (Memanjang Mentok ke Bawah) -->
+        <div class="lg:col-span-7 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between space-y-4">
+          <div class="space-y-3.5 flex-1 flex flex-col">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/60 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-base">restart_alt</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                    Reset Poin Siswa
+                  </h3>
+                  <p class="text-[11px] text-slate-500 truncate">
+                    Daftar siswa dengan pengurangan poin & pemutihan.
+                  </p>
+                </div>
+              </div>
+              <span
+                id="reset-points-auth-note"
+                class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 shrink-0 self-start sm:self-auto"
+              >
+                <span class="material-symbols-outlined text-xs text-amber-600">
+                  verified_user
+                </span>
+                Admin, Kepsek & Waka
+              </span>
+            </div>
+
+            <!-- Filter & Pencarian Siswa -->
+            <div class="relative">
+              <span class="material-symbols-outlined text-base text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                search
+              </span>
+              <input
+                id="search-reset-points"
+                type="text"
+                placeholder="Cari nama siswa atau kelas..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
+              />
+            </div>
+
+            <!-- Daftar Siswa untuk Reset (Memanjang Penuh Mentok Bawah) -->
+            <div
+              id="reset-points-list"
+              class="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-y-auto flex-1 min-h-[380px] max-h-[520px] bg-slate-50/30"
+            >
+              <div class="p-6 text-center text-xs text-slate-400">
+                Memuat daftar poin siswa...
+              </div>
+            </div>
+          </div>
+
+          <!-- Bar Aksi Bawah: Reset Semua Siswa -->
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500">
+              Pemutihan massal seluruh siswa.
+            </span>
+            <button
+              id="btn-reset-points-action"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span class="material-symbols-outlined text-sm">restart_alt</span>
+              <span>Reset Semua Siswa</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>

@@ -1,0 +1,134 @@
+    <!-- Full-Screen Lightweight Vector Parallax Sky & Mountain Background -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+      <svg
+        id="login-sky-parallax"
+        class="w-full h-full block"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" style="stop-color: var(--sky-top)" />
+            <stop offset="52%" style="stop-color: var(--sky-mid)" />
+            <stop offset="100%" style="stop-color: var(--sky-bot)" />
+          </linearGradient>
+          <linearGradient id="mtnBackGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" style="stop-color: var(--mtn-far)" />
+            <stop offset="100%" style="stop-color: var(--mtn-far-shade)" />
+          </linearGradient>
+        </defs>
+
+        <rect width="1440" height="900" fill="url(#skyGrad)" />
+
+        <!-- Layer 1: Bintang / Awan, Burung, & Matahari/Bulan (Gerak paling lambat) -->
+        <g class="sky-parallax-layer" data-depth="8">
+          <g id="celestial-sun">
+            <circle class="celestial-halo" cx="220" cy="235" r="68" fill="#fde047" opacity="0.18" />
+            <circle cx="220" cy="235" r="46" fill="#fde047" opacity="0.32" />
+            <circle cx="220" cy="235" r="30" fill="#fef08a" />
+          </g>
+          <g id="celestial-moon">
+            <path class="celestial-moon-fade" d="M 234 203 A 32 32 0 1 0 253 256 A 25 25 0 1 1 234 203 Z" fill="#e0e7ff" />
+          </g>
+          <g id="sky-stars-group" fill="#e0e7ff">
+            <!-- Bintang Titik -->
+            <circle cx="85" cy="95" r="2.2" />
+            <circle class="sky-star-twinkle-slow" cx="145" cy="145" r="1.5" />
+            <circle cx="295" cy="80" r="1.8" />
+            <circle cx="355" cy="195" r="2.4" />
+            <circle class="sky-star-twinkle" cx="445" cy="120" r="2.1" />
+            <circle cx="520" cy="65" r="1.5" />
+            <circle cx="615" cy="110" r="2.5" />
+            <circle class="sky-star-twinkle-slow" cx="695" cy="215" r="1.7" />
+            <circle cx="785" cy="140" r="2.2" />
+            <circle cx="885" cy="78" r="1.6" />
+            <circle class="sky-star-twinkle" cx="970" cy="175" r="2.4" />
+            <circle cx="1065" cy="92" r="1.8" />
+            <circle cx="1145" cy="145" r="2.5" />
+            <circle class="sky-star-twinkle-slow" cx="1235" cy="72" r="1.6" />
+            <circle cx="1315" cy="120" r="2.2" />
+            <circle cx="1385" cy="210" r="1.8" />
+
+            <!-- Bintang 4-Ujung (Sparkle) -->
+            <path class="sky-star-twinkle-slow" d="M 110 300 L 112.5 307.5 L 120 310 L 112.5 312.5 L 110 320 L 107.5 312.5 L 100 310 L 107.5 307.5 Z" />
+            <path d="M 380 82 L 382 88 L 388 90 L 382 92 L 380 98 L 378 92 L 372 90 L 378 88 Z" />
+            <path d="M 555 245 L 557.5 253 L 565 255 L 557.5 257 L 555 265 L 552.5 257 L 545 255 L 552.5 253 Z" />
+            <path class="sky-star-twinkle" d="M 835 225 L 837 231 L 843 233 L 837 235 L 835 241 L 833 235 L 827 233 L 833 231 Z" />
+            <path d="M 1020 240 L 1022.5 248 L 1030 250 L 1022.5 252 L 1020 260 L 1017.5 252 L 1010 250 L 1017.5 248 Z" />
+            <path class="sky-star-twinkle" d="M 1265 185 L 1267.5 193 L 1275 195 L 1267.5 197 L 1265 205 L 1262.5 197 L 1255 195 L 1262.5 193 Z" />
+
+            <!-- Bintang Silang Kecil (+) -->
+            <path d="M 480 185 v 8 M 476 189 h 8" stroke="#e0e7ff" stroke-width="1.6" stroke-linecap="round" />
+            <path class="sky-star-twinkle-slow" d="M 730 78 v 8 M 726 82 h 8" stroke="#e0e7ff" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M 1185 248 v 8 M 1181 252 h 8" stroke="#e0e7ff" stroke-width="1.6" stroke-linecap="round" />
+
+            <!-- Bintang Jatuh -->
+            <line class="sky-meteor" x1="160" y1="120" x2="320" y2="175" stroke="#c7d2fe" stroke-width="2" stroke-linecap="round" />
+            <line class="sky-meteor-delay" x1="820" y1="115" x2="960" y2="165" stroke="#c7d2fe" stroke-width="1.6" stroke-linecap="round" />
+          </g>
+          <g id="sky-clouds-group">
+            <path class="sky-cloud-drift" d="M95 128 H205 C205 114 192 108 181 113 C173 98 150 96 140 110 C128 104 113 111 111 121 C102 121 95 124 95 128 Z" opacity="0.72" />
+            <path class="sky-cloud-drift-slow" d="M360 172 H510 C510 154 493 146 479 152 C469 132 438 128 424 146 C407 137 386 147 384 161 C370 161 360 165 360 172 Z" opacity="0.82" />
+            <path d="M645 118 H755 C755 106 742 100 731 105 C723 91 701 89 691 102 C678 96 664 103 662 112 C652 112 645 115 645 118 Z" opacity="0.65" />
+            <path class="sky-cloud-drift" d="M960 156 H1120 C1120 137 1102 128 1087 135 C1076 114 1044 110 1029 129 C1011 119 988 130 986 144 C971 144 960 149 960 156 Z" opacity="0.88" />
+            <path d="M1210 242 H1345 C1345 226 1330 218 1317 224 C1308 206 1280 203 1267 219 C1252 211 1233 220 1231 232 C1219 232 1210 236 1210 242 Z" opacity="0.75" />
+            <path d="M455 300 H565 C565 288 553 282 542 287 C534 274 514 272 504 285 C492 279 477 286 475 294 C464 294 455 297 455 300 Z" opacity="0.58" />
+          </g>
+          <g id="sky-day-group" fill="#ffffff">
+            <g class="sky-bird-glide">
+              <path d="M530 220 Q540 212 550 220 Q560 212 570 220" fill="none" stroke="#1e1b4b" stroke-width="2.2" stroke-linecap="round" opacity="0.4" />
+              <path d="M620 190 Q628 184 636 190 Q644 184 652 190" fill="none" stroke="#1e1b4b" stroke-width="2" stroke-linecap="round" opacity="0.35" />
+            </g>
+          </g>
+        </g>
+
+        <!-- Layer 2: Pegunungan Belakang -->
+        <g class="sky-parallax-layer" data-depth="16">
+          <path
+            d="M-60 610 L110 385 L235 470 L390 320 L540 465 L710 305 L880 455 L1045 295 L1220 435 L1375 315 L1510 470 L1510 920 L-60 920 Z"
+            fill="url(#mtnBackGrad)"
+          />
+          <path
+            d="M390 320 L455 465 L540 465 Z M710 305 L780 455 L880 455 Z M1045 295 L1125 435 L1220 435 Z"
+            style="fill: var(--mtn-far-shade); opacity: 0.45;"
+          />
+        </g>
+
+        <!-- Layer 3: Pegunungan Tengah -->
+        <g class="sky-parallax-layer" data-depth="24">
+          <path
+            d="M-60 720 L140 535 L330 615 L520 510 L740 620 L950 520 L1180 610 L1490 485 L1510 920 L-60 920 Z"
+            style="fill: var(--mtn-mid); opacity: 0.92;"
+          />
+        </g>
+
+        <!-- Layer 4: Bukit Depan (Gerak paling terasa) -->
+        <g class="sky-parallax-layer" data-depth="32">
+          <path
+            d="M-60 770 C180 695 380 820 670 745 C960 670 1190 790 1500 685 L1500 940 L-60 940 Z"
+            style="fill: var(--mtn-front);"
+          />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Navbar Transparan dengan Garis Pembatas Bawah Penuh -->
+    <header id="login-navbar" class="w-full z-10 border-b border-white/20 px-3 sm:px-6 py-1.5 sm:py-2">
+      <nav aria-label="Navigasi utama" class="w-full flex items-center justify-between gap-2 sm:gap-4 min-h-[22px] sm:min-h-[28px] text-white">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <span class="material-symbols-outlined text-sm sm:text-lg text-white/90 shrink-0" aria-hidden="true">school</span>
+          <p class="text-[11px] sm:text-base font-bold tracking-tight leading-none truncate">
+            <span id="navbar-brand-typed" class="transition-colors duration-300 text-white">SMK Ma'arif 01 PDRT</span><span id="navbar-brand-caret" class="lcd-caret" aria-hidden="true"></span>
+          </p>
+        </div>
+        <div id="login-navbar-right" class="flex items-center border-l border-white/30 pl-3 sm:pl-3.5 shrink-0">
+          <button
+            type="button"
+            id="btn-help-rfid"
+            class="text-[10px] sm:text-[11px] font-semibold text-white/90 hover:text-white py-0.5 px-1 leading-tight cursor-pointer whitespace-nowrap transition-colors"
+          >
+            Bantuan
+          </button>
+        </div>
+      </nav>
+    </header>

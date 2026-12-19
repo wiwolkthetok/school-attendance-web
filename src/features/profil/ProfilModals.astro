@@ -1,0 +1,550 @@
+  <!-- ==========================================
+       WELCOME STAGE FULL-SCREEN: ANIMASI SAMBUTAN ROBOT SEBELUM FORM BIODATA
+       ========================================== -->
+  <div
+    id="onboarding-welcome-stage"
+    class="fixed inset-0 z-[60] bg-[#061022] hidden items-center justify-center p-6 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] opacity-0"
+    aria-live="polite"
+  >
+    <div
+      id="onb-welcome-card"
+      class="rounded-[2rem] border border-white/10 bg-[#0d1c36] p-1.5 shadow-2xl max-w-sm w-full transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
+    >
+      <div class="rounded-[calc(2rem-0.375rem)] bg-[#081326] border border-white/5 px-7 py-8 sm:px-8 sm:py-9 text-center space-y-5">
+        <div class="w-36 h-24 mx-auto rounded-2xl bg-[#040c1b] border border-sky-400/30 flex items-center justify-center onb-welcome-robot">
+          <svg viewBox="0 0 128 84" class="w-28 h-20" aria-hidden="true">
+            <line
+              x1="64"
+              y1="6"
+              x2="64"
+              y2="16"
+              stroke="#38bdf8"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <circle cx="64" cy="5" r="3.5" fill="#38bdf8" />
+            <rect
+              x="14"
+              y="16"
+              width="100"
+              height="60"
+              rx="18"
+              fill="#0b1a33"
+              stroke="#38bdf8"
+              stroke-width="2.5"
+            />
+            <g class="onb-welcome-look">
+              <rect
+                class="onb-welcome-eye"
+                x="34"
+                y="32"
+                width="15"
+                height="16"
+                rx="5"
+                fill="#38bdf8"
+              />
+              <rect
+                class="onb-welcome-eye"
+                x="79"
+                y="32"
+                width="15"
+                height="16"
+                rx="5"
+                fill="#38bdf8"
+              />
+            </g>
+            <path
+              class="onb-welcome-mouth"
+              d="M 48 56 Q 64 67 80 56"
+              fill="none"
+              stroke="#38bdf8"
+              stroke-width="3.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <div class="space-y-2 onb-welcome-copy">
+          <p class="text-[11px] font-mono font-semibold uppercase tracking-widest text-sky-400">
+            SMK Ma'arif 1 Padang Ratu
+          </p>
+          <h2
+            id="onb-welcome-title"
+            class="text-xl sm:text-2xl font-extrabold text-white tracking-tight"
+          >
+            Halo, Siswa!
+          </h2>
+          <p
+            id="onb-welcome-sub"
+            class="text-xs sm:text-sm text-slate-300 leading-relaxed"
+          >
+            Kartumu sudah aktif. Sebentar lagi kita lengkapi data profilmu.
+          </p>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <div class="h-1 w-full rounded-full bg-white/10 overflow-hidden">
+            <div
+              id="onb-welcome-progress"
+              class="h-full w-0 rounded-full bg-sky-400 transition-[width] duration-[2300ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
+            ></div>
+          </div>
+          <p class="text-[11px] font-mono text-slate-400">
+            Menyiapkan formulir biodata...
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL ROBOT ONBOARDING: LENGKAPI BIODATA SISWA BERTAHAP
+       ========================================== -->
+  <div
+    id="onboarding-robot-modal"
+    class="fixed inset-0 z-50 bg-slate-950/75 hidden items-center justify-center p-4 overflow-y-auto transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] opacity-0"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="onb-modal-title"
+  >
+    <div class="rounded-[2rem] border border-white/15 bg-slate-200/90 p-1.5 shadow-2xl max-w-md w-full my-6">
+      <div class="rounded-[calc(2rem-0.375rem)] bg-white border border-slate-200/90 overflow-hidden">
+        <!-- Header & Step Progress -->
+        <div class="px-5 pt-5 pb-3.5 border-b border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2
+              id="onb-modal-title"
+              class="text-sm font-bold text-slate-900 tracking-tight"
+            >
+              Lengkapi Profil
+            </h2>
+            <div class="flex items-center gap-2">
+              <span
+                id="onb-step-pill"
+                class="text-[11px] font-semibold font-mono text-blue-700 whitespace-nowrap"
+              >
+                Langkah 1 / 6
+              </span>
+              <button
+                type="button"
+                id="onb-btn-logout"
+                title="Keluar dan ganti akun"
+                class="min-h-[34px] px-2.5 py-1 rounded-full border border-slate-200 text-slate-600 hover:text-rose-700 hover:bg-rose-50 hover:border-rose-200 text-[11px] font-semibold transition-colors cursor-pointer"
+              >
+                Keluar
+              </button>
+            </div>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+            <div
+              id="onb-progress-bar"
+              class="h-full bg-blue-600 rounded-full transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
+              style="width: 16%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Mini Hardware OLED Robot Stage -->
+        <div class="px-5 pt-4">
+          <div
+            id="onb-robot-shell"
+            data-onb-mode="talk"
+            class="rounded-2xl bg-[#071224] border border-slate-800 p-4 text-slate-100 space-y-2.5 shadow-inner"
+          >
+            <div class="flex items-center gap-3.5">
+              <div class="w-16 h-12 rounded-xl bg-slate-900/90 border border-sky-500/30 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 96 64" class="w-14 h-10" aria-hidden="true">
+                  <rect
+                    x="6"
+                    y="6"
+                    width="84"
+                    height="52"
+                    rx="14"
+                    fill="#0b1a33"
+                    stroke="#38bdf8"
+                    stroke-width="2.5"
+                  />
+                  <g class="onb-robot-look">
+                    <rect
+                      class="onb-eye"
+                      x="24"
+                      y="21"
+                      width="13"
+                      height="14"
+                      rx="4"
+                      fill="#38bdf8"
+                    />
+                    <rect
+                      class="onb-eye"
+                      x="59"
+                      y="21"
+                      width="13"
+                      height="14"
+                      rx="4"
+                      fill="#38bdf8"
+                    />
+                  </g>
+                  <path
+                    id="onb-mouth-path"
+                    class="onb-mouth"
+                    d="M 38 45 Q 48 49 58 45"
+                    fill="none"
+                    stroke="#38bdf8"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <span class="inline-block text-[10px] font-mono font-semibold uppercase tracking-wider text-sky-400">
+                  Asisten Sekolah
+                </span>
+                <p
+                  id="onb-robot-speech"
+                  class="text-xs sm:text-[13px] font-medium text-slate-100 leading-relaxed mt-0.5 min-h-[2.5rem]"
+                >
+                  Halo! Mari lengkapi datamu satu per satu.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1-by-1 Input Stage -->
+        <form id="onb-form" novalidate class="p-5 sm:p-6 space-y-4">
+          <div id="onb-stage-body" class="space-y-3.5 min-h-[116px]"></div>
+
+          <div
+            id="onb-error-box"
+            role="alert"
+            class="hidden text-xs font-medium text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"
+          ></div>
+
+          <div class="pt-2 flex items-center justify-between gap-2.5 border-t border-slate-100">
+            <button
+              type="button"
+              id="onb-btn-skip"
+              class="hidden min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              Lewati
+            </button>
+            <button
+              type="submit"
+              id="onb-btn-next"
+              class="ml-auto min-h-[44px] px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-semibold shadow-sm transition-all ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span id="onb-btn-next-label">Lanjut</span>
+              <span
+                id="onb-btn-next-icon"
+                class="material-symbols-outlined text-base"
+              >
+                arrow_forward
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL LAYAR KUNCI: KARTU DIBEKUKAN (0 POIN - KHUSUS SISWA)
+       ========================================== -->
+  <div
+    id="card-frozen-lock-modal"
+    class="fixed inset-0 z-[75] bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="frozen-lock-title"
+  >
+    <div class="rounded-[2rem] border border-white/10 bg-slate-900 p-1.5 shadow-2xl max-w-md w-full">
+      <div class="rounded-[calc(2rem-0.375rem)] bg-white border border-rose-200/70 p-6 sm:p-7 text-center space-y-5">
+        <div class="w-36 h-24 mx-auto rounded-2xl bg-[#081326] border border-rose-500/30 flex items-center justify-center">
+          <svg viewBox="0 0 120 76" class="w-28 h-20" aria-hidden="true">
+            <rect
+              x="10"
+              y="8"
+              width="100"
+              height="60"
+              rx="18"
+              fill="#0b1a33"
+              stroke="#fb7185"
+              stroke-width="2.5"
+            />
+            <path
+              d="M32 28 L46 42 M46 28 L32 42"
+              stroke="#fb7185"
+              stroke-width="4.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M74 28 L88 42 M88 28 L74 42"
+              stroke="#fb7185"
+              stroke-width="4.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M47 54 Q60 47 73 54"
+              fill="none"
+              stroke="#fb7185"
+              stroke-width="3.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <div class="space-y-2">
+          <h2
+            id="frozen-lock-title"
+            class="text-lg sm:text-xl font-bold text-slate-900"
+          >
+            Kartu RFID Dibekukan
+          </h2>
+          <p
+            id="frozen-lock-student-meta"
+            class="text-xs font-mono font-semibold text-rose-700"
+          >
+            0 Poin Disiplin
+          </p>
+          <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+            Poin kedisiplinan kamu sudah mencapai 0. Hubungi Admin, Guru Piket,
+            atau Waka Kesiswaan untuk mencairkan kartu agar kamu bisa mengakses
+            profil kembali.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button
+            type="button"
+            id="btn-frozen-refresh"
+            class="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
+          >
+            Cek Status
+          </button>
+          <button
+            type="button"
+            id="btn-frozen-logout"
+            class="min-h-[44px] px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
+          >
+            Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL DETAIL & VERIFIKASI PERMOHONAN IZIN SISWA (KHUSUS GURU)
+       ========================================== -->
+  <div
+    id="modal-guru-detail-izin"
+    class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4 transition-all duration-200"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-guru-detail-title"
+  >
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200/90 space-y-4 relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+            <span class="material-symbols-outlined text-lg">fact_check</span>
+          </div>
+          <div>
+            <h3
+              id="modal-guru-detail-title"
+              class="font-bold text-slate-900 text-sm"
+            >
+              Detail Permohonan Izin
+            </h3>
+            <p class="text-[11px] text-slate-400">
+              Rincian pengajuan izin dan berkas bukti surat siswa.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="btn-close-guru-detail"
+          class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+
+      <!-- Siswa Profile Card di Modal -->
+      <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+        <div class="flex items-center gap-3">
+          <img
+            id="guru-detail-student-avatar"
+            src="/assets/avatar_male.jpg"
+            alt="Foto Siswa"
+            class="w-9 h-9 rounded-lg object-cover border border-slate-200 shadow-xs shrink-0 bg-slate-100"
+          />
+          <div>
+            <h4
+              id="guru-detail-student-name"
+              class="text-xs sm:text-sm font-bold text-slate-900"
+            >
+              -
+            </h4>
+            <p class="text-[11px] text-slate-500 font-mono">
+              <span
+                id="guru-detail-student-class"
+                class="font-semibold text-slate-700"
+              >
+                -
+              </span>{" "}
+              • ID: <span id="guru-detail-student-id">-</span>
+            </p>
+          </div>
+        </div>
+        <div id="guru-detail-status-badge"><!-- Dynamic Badge --></div>
+      </div>
+
+      <!-- Detail Grid: Kategori & Tanggal -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+          <span class="text-[10px] uppercase font-mono text-slate-400 tracking-wider block">
+            Kategori
+          </span>
+          <p
+            id="guru-detail-perm-category"
+            class="font-semibold text-slate-800 mt-1 flex items-center gap-1 text-xs"
+          >
+            <span class="material-symbols-outlined text-sm text-blue-600">
+              badge
+            </span>
+            <span>-</span>
+          </p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+          <span class="text-[10px] uppercase font-mono text-slate-400 tracking-wider block">
+            Rentang Tanggal & Durasi
+          </span>
+          <p
+            id="guru-detail-perm-dates"
+            class="font-semibold text-slate-800 mt-1 font-mono text-[11px]"
+          >
+            -
+          </p>
+        </div>
+      </div>
+
+      <!-- Alasan / Keterangan Lengkap Siswa -->
+      <div class="space-y-1">
+        <label class="text-[10px] uppercase font-mono text-slate-400 tracking-wider block">
+          Alasan / Keterangan
+        </label>
+        <div
+          id="guru-detail-perm-reason"
+          class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-800 leading-relaxed font-medium select-text"
+        >
+          -
+        </div>
+      </div>
+
+      <!-- Catatan Lampiran Dokumen -->
+      <div class="flex items-center gap-2 text-[11px] text-slate-500">
+        <span class="material-symbols-outlined text-xs text-emerald-600">
+          task
+        </span>
+        <span>
+          Dokumen:{" "}
+          <strong
+            id="guru-detail-perm-attach"
+            class="text-slate-700 font-semibold"
+          >
+            -
+          </strong>
+        </span>
+      </div>
+
+      <!-- Bukti Foto Surat / Dispensasi -->
+      <div class="space-y-2 pt-1 border-t border-slate-100">
+        <div class="flex items-center justify-between">
+          <label class="text-[10px] uppercase font-mono text-slate-400 tracking-wider block">
+            Foto Bukti Surat Dokter / Keterangan
+          </label>
+          <span
+            id="guru-detail-photo-tag"
+            class="text-[10px] font-semibold text-blue-700 whitespace-nowrap"
+          ></span>
+        </div>
+
+        <!-- Preview Container Jika Ada Foto -->
+        <div
+          id="guru-detail-photo-container"
+          class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 p-2.5 flex flex-col items-center justify-center"
+        >
+          <img
+            id="guru-detail-photo-img"
+            src=""
+            alt="Foto Bukti Izin"
+            class="max-h-52 rounded-lg object-contain cursor-pointer hover:opacity-95 transition"
+            title="Klik untuk membuka di tab baru"
+          />
+          <div class="mt-2.5 flex items-center gap-2 flex-wrap">
+            <a
+              id="guru-detail-photo-link"
+              href="#"
+              target="_blank"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-2xs"
+            >
+              <span class="material-symbols-outlined text-xs">open_in_new</span>
+              <span>Buka Penuh</span>
+            </a>
+            <a
+              id="guru-detail-photo-download"
+              href="#"
+              download="bukti-izin-siswa.jpg"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 transition"
+            >
+              <span class="material-symbols-outlined text-xs">download</span>
+              <span>Unduh</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Alert Jika Tidak Ada Foto Bukti -->
+        <div
+          id="guru-detail-no-photo"
+          class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 text-center"
+        >
+          <span class="material-symbols-outlined text-2xl text-slate-400 mb-1">
+            no_photography
+          </span>
+          <p class="font-semibold text-slate-700">
+            Tidak ada foto bukti terlampir
+          </p>
+          <p class="text-[11px] text-slate-400 mt-0.5">
+            Permohonan diajukan melalui teks keterangan.
+          </p>
+        </div>
+      </div>
+
+      <!-- Keterangan Verifikator Resmi jika sudah disetujui / ditolak -->
+      <div
+        id="guru-detail-approver-box"
+        class="hidden p-2.5 rounded-xl border text-xs"
+      >
+        <!-- Dynamic content -->
+      </div>
+
+      <!-- Action Footer (Setujui / Tolak oleh Guru) -->
+      <div class="flex items-center justify-between pt-3 border-t border-slate-100 flex-wrap gap-2">
+        <button
+          type="button"
+          id="btn-close-guru-detail-footer"
+          class="px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition-all cursor-pointer"
+        >
+          Tutup
+        </button>
+        <div
+          id="guru-detail-action-buttons-group"
+          class="flex items-center gap-2"
+        >
+          <!-- Dynamic Approve/Reject buttons -->
+        </div>
+      </div>
+    </div>
+  </div>

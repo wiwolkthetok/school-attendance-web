@@ -1,0 +1,407 @@
+      <section id="sec-poin" class="profile-section hidden space-y-6">
+        <!-- VIEW KHUSUS GURU (JIKA CIVITAS YANG DIPILIH ADALAH GURU) -->
+        <div
+          id="poin-guru-view"
+          class="hidden rounded-xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4"
+        >
+          <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/60 flex items-center justify-center font-bold">
+              <span class="material-symbols-outlined text-lg">school</span>
+            </div>
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900">
+                Sistem Poin Khusus Siswa
+              </h3>
+              <p class="text-[10px] text-slate-400">
+                Tenaga pendidik dan dewan guru tidak dikenakan akumulasi
+                pengurangan poin siswa.
+              </p>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-lg bg-amber-50/50 border border-amber-200/70 text-xs text-amber-900 space-y-1">
+            <p class="font-bold text-[11px]">Informasi Kebijakan:</p>
+            <p class="text-amber-800 text-[11px] leading-relaxed">
+              Sistem pengurangan poin keterlambatan (100 Poin Default)
+              diberlakukan khusus bagi peserta didik guna pembinaan disiplin.
+              Kedisiplinan guru dipantau langsung melalui Rapor Kinerja Pendidik
+              dan Rekap Kehadiran KBM.
+            </p>
+          </div>
+        </div>
+
+        <!-- VIEW KHUSUS SISWA: DIAGRAM RADIAL POIN TUNGGAL -->
+        <div
+          id="poin-student-view"
+          class="rounded-[2rem] border border-black/5 bg-slate-50/70 p-1.5"
+        >
+          <div class="rounded-[calc(2rem-0.375rem)] bg-white border border-slate-200/80 p-5 sm:p-8 relative">
+            <div class="flex items-center justify-between gap-3 mb-6">
+              <div>
+                <h3 class="text-sm sm:text-base font-black text-slate-900">
+                  Poin
+                </h3>
+              </div>
+              <button
+                type="button"
+                id="btn-open-poin-history"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer"
+              >
+                <span
+                  class="material-symbols-outlined text-sm text-slate-600"
+                  aria-hidden="true"
+                >
+                  history_edu
+                </span>
+                <span id="poin-history-btn-label">Riwayat (0)</span>
+              </button>
+            </div>
+
+            <!-- Diagram Radial Utama (Skala proporsional sama persis desktop di semua layar) -->
+            <div class="poin-radial-outer">
+              <div class="poin-radial-inner">
+              <!-- Lingkaran Poin Utama (Kiri) -->
+              <div class="relative z-10 shrink-0" style="margin-right: -56px;">
+                <div
+                  id="poin-circle-container"
+                  class="w-48 h-48 rounded-full border-4 border-emerald-500/30 bg-white shadow-sm flex flex-col items-center justify-center text-center p-4 transition-all"
+                >
+                  <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                    Poin Kamu
+                  </span>
+                  <span
+                    id="poin-display-val"
+                    class="text-5xl font-black text-emerald-600 font-mono leading-none mt-1"
+                  >
+                    100
+                  </span>
+                  <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 mt-1">
+                    / 100 POIN
+                  </span>
+                  <span
+                    id="poin-status-pill"
+                    class="text-[11px] font-mono font-semibold text-emerald-700 mt-2 leading-tight px-2"
+                  >
+                    Status: Disiplin (100 Poin)
+                  </span>
+                </div>
+              </div>
+
+              <!-- Kipas 4 Segmen SVG + 4 Keterangan Sejajar Ujung Garis (10 strip, mengikuti lengkungan) -->
+              <div style="position: relative; width: 492px; height: 340px; flex-shrink: 0;">
+              <svg
+                style="display: block; width: 260px; height: 340px; user-select: none;"
+                viewBox="0 0 260 340"
+                aria-hidden="true"
+              >
+                <!-- Casing putih luar kipas -->
+                <path
+                  d="M 30 14 A 156 156 0 0 1 30 326 L 30 250 A 80 80 0 0 0 30 90 Z"
+                  fill="#f8fafc"
+                  stroke="#cbd5e1"
+                  stroke-width="2"
+                />
+
+                <!-- Segmen 1: Telat Ringan (Biru) -->
+                <path
+                  d="M 38 28 A 144 144 0 0 1 131 68 L 88 112 A 84 84 0 0 0 38 86 Z"
+                  fill="#dbeafe"
+                  stroke="#2563eb"
+                  stroke-width="2"
+                />
+                <text
+                  x="72"
+                  y="72"
+                  text-anchor="middle"
+                  font-size="16"
+                  font-weight="800"
+                  fill="#1e40af"
+                  font-family="ui-monospace, monospace"
+                >
+                  1
+                </text>
+                <line
+                  x1="142"
+                  y1="68"
+                  x2="210"
+                  y2="68"
+                  stroke="#94a3b8"
+                  stroke-width="1.5"
+                  stroke-dasharray="3 4"
+                />
+                <circle
+                  cx="128"
+                  cy="68"
+                  r="14"
+                  fill="#ffffff"
+                  stroke="#2563eb"
+                  stroke-width="2"
+                />
+                <circle cx="128" cy="68" r="4" fill="#2563eb" />
+
+                <!-- Segmen 2: Telat Sedang-Berat (Amber) -->
+                <path
+                  d="M 136 74 A 144 144 0 0 1 174 166 L 114 166 A 84 84 0 0 0 92 117 Z"
+                  fill="#fef3c7"
+                  stroke="#d97706"
+                  stroke-width="2"
+                />
+                <text
+                  x="128"
+                  y="132"
+                  text-anchor="middle"
+                  font-size="16"
+                  font-weight="800"
+                  fill="#92400e"
+                  font-family="ui-monospace, monospace"
+                >
+                  2
+                </text>
+                <line
+                  x1="182"
+                  y1="128"
+                  x2="250"
+                  y2="128"
+                  stroke="#94a3b8"
+                  stroke-width="1.5"
+                  stroke-dasharray="3 4"
+                />
+                <circle
+                  cx="168"
+                  cy="128"
+                  r="14"
+                  fill="#ffffff"
+                  stroke="#d97706"
+                  stroke-width="2"
+                />
+                <circle cx="168" cy="128" r="4" fill="#d97706" />
+
+                <!-- Segmen 3: Telat Sangat Berat (Oranye) -->
+                <path
+                  d="M 174 174 A 144 144 0 0 1 136 266 L 92 223 A 84 84 0 0 0 114 174 Z"
+                  fill="#ffedd5"
+                  stroke="#ea580c"
+                  stroke-width="2"
+                />
+                <text
+                  x="128"
+                  y="218"
+                  text-anchor="middle"
+                  font-size="16"
+                  font-weight="800"
+                  fill="#9a3412"
+                  font-family="ui-monospace, monospace"
+                >
+                  3
+                </text>
+                <line
+                  x1="182"
+                  y1="212"
+                  x2="250"
+                  y2="212"
+                  stroke="#94a3b8"
+                  stroke-width="1.5"
+                  stroke-dasharray="3 4"
+                />
+                <circle
+                  cx="168"
+                  cy="212"
+                  r="14"
+                  fill="#ffffff"
+                  stroke="#ea580c"
+                  stroke-width="2"
+                />
+                <circle cx="168" cy="212" r="4" fill="#ea580c" />
+
+                <!-- Segmen 4: Alpa & Bolos (Merah) -->
+                <path
+                  d="M 131 272 A 144 144 0 0 1 38 312 L 38 254 A 84 84 0 0 0 88 228 Z"
+                  fill="#ffe4e6"
+                  stroke="#e11d48"
+                  stroke-width="2"
+                />
+                <text
+                  x="72"
+                  y="280"
+                  text-anchor="middle"
+                  font-size="16"
+                  font-weight="800"
+                  fill="#9f1239"
+                  font-family="ui-monospace, monospace"
+                >
+                  4
+                </text>
+                <line
+                  x1="142"
+                  y1="272"
+                  x2="210"
+                  y2="272"
+                  stroke="#94a3b8"
+                  stroke-width="1.5"
+                  stroke-dasharray="3 4"
+                />
+                <circle
+                  cx="128"
+                  cy="272"
+                  r="14"
+                  fill="#ffffff"
+                  stroke="#e11d48"
+                  stroke-width="2"
+                />
+                <circle cx="128" cy="272" r="4" fill="#e11d48" />
+              </svg>
+
+              <!-- 4 Keterangan Aturan Pengurangan Poin (sejajar tepat di ujung 10-strip tiap garis) -->
+              <div style="position: absolute; top: 68px; left: 220px; transform: translateY(-50%); width: 260px;">
+                <h4 class="text-xs font-extrabold uppercase tracking-wide text-blue-700 leading-tight">
+                  Telat Ringan (1–9 Mnt)
+                </h4>
+                <p
+                  id="rule-radial-1"
+                  class="text-[11px] font-mono font-semibold text-slate-700 mt-0.5 leading-tight"
+                >
+                  Potongan -2 s/d -3 Poin
+                </p>
+              </div>
+
+              <div style="position: absolute; top: 128px; left: 260px; transform: translateY(-50%); width: 232px;">
+                <h4 class="text-xs font-extrabold uppercase tracking-wide text-amber-700 leading-tight">
+                  Telat Sedang–Berat (10–30 Mnt)
+                </h4>
+                <p
+                  id="rule-radial-2"
+                  class="text-[11px] font-mono font-semibold text-slate-700 mt-0.5 leading-tight"
+                >
+                  Potongan -5 s/d -30 Poin
+                </p>
+              </div>
+
+              <div style="position: absolute; top: 212px; left: 260px; transform: translateY(-50%); width: 232px;">
+                <h4 class="text-xs font-extrabold uppercase tracking-wide text-orange-700 leading-tight">
+                  Telat Sangat Berat (&gt; 30 Mnt)
+                </h4>
+                <p
+                  id="rule-radial-3"
+                  class="text-[11px] font-mono font-semibold text-slate-700 mt-0.5 leading-tight"
+                >
+                  Potongan -40 Poin
+                </p>
+              </div>
+
+              <div style="position: absolute; top: 272px; left: 220px; transform: translateY(-50%); width: 260px;">
+                <h4 class="text-xs font-extrabold uppercase tracking-wide text-rose-700 leading-tight">
+                  Alpa &amp; Bolos Pulang
+                </h4>
+                <p
+                  id="rule-radial-4"
+                  class="text-[11px] font-mono font-semibold text-slate-700 mt-0.5 leading-tight"
+                >
+                  Alpa -10 Poin • Bolos -10 Poin
+                </p>
+              </div>
+              </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Riwayat & Ketentuan Poin -->
+        <div
+          id="poin-history-modal"
+          class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs items-center justify-center p-4"
+        >
+          <div class="w-full max-w-lg rounded-[2rem] border border-black/10 bg-slate-50 p-1.5 shadow-xl">
+            <div class="rounded-[calc(2rem-0.375rem)] bg-white p-5 sm:p-6 space-y-4 max-h-[82vh] flex flex-col">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h4 class="text-sm font-black text-slate-900">
+                    Riwayat Pengurangan Poin
+                  </h4>
+                  <p
+                    id="poin-history-count"
+                    class="text-[11px] font-mono text-slate-500 mt-0.5"
+                  >
+                    Memuat catatan...
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  id="btn-close-poin-history"
+                  class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer"
+                  aria-label="Tutup riwayat poin"
+                >
+                  <span
+                    class="material-symbols-outlined text-base"
+                    aria-hidden="true"
+                  >
+                    close
+                  </span>
+                </button>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-600 space-y-1">
+                <p>
+                  <strong class="text-slate-800">Poin &lt; 10:</strong>{" "}
+                  Pembinaan kedisiplinan oleh guru piket.
+                </p>
+                <p>
+                  <strong class="text-slate-800">Poin 0:</strong> Kartu terkunci
+                  hingga direset Kepsek / Waka.
+                </p>
+              </div>
+
+              <div
+                id="poin-history-container"
+                class="space-y-2 overflow-y-auto pr-1"
+              >
+                <!-- Render dinamis via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<style>
+  .poin-radial-outer {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    padding: 0.5rem 0;
+    height: 190px;
+  }
+  .poin-radial-inner {
+    width: 628px;
+    flex-shrink: 0;
+    transform-origin: top center;
+    transform: scale(0.5);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+  }
+  @media (min-width: 640px) {
+    .poin-radial-outer {
+      padding: 1rem 0;
+      height: 268px;
+    }
+    .poin-radial-inner {
+      transform: scale(0.72);
+    }
+  }
+  @media (min-width: 768px) {
+    .poin-radial-outer {
+      height: 322px;
+    }
+    .poin-radial-inner {
+      transform: scale(0.88);
+    }
+  }
+  @media (min-width: 1024px) {
+    .poin-radial-outer {
+      height: auto;
+    }
+    .poin-radial-inner {
+      transform: scale(1);
+    }
+  }
+</style>

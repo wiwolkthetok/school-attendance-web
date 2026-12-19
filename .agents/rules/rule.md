@@ -31,3 +31,9 @@ jangan tambahin badge kecil di dalam kontainer dan titik kecil warna warni juga.
 text jangan terlalu panjang jangan terlalu penuh, dan jangan terlalu banyak menggunakan spasi di text nya inti nya jangan pakai subjudul jikalau tidak penting dan tidak butuh, manfaatkan tempat semaksimal mungkin. hindari menggunakan glow di border elemen
 
 jikalau ada halaman yang bisa di sederhanakan, sebisa mungkin sederhanakan 
+
+( untuk pemecahan file file berdasarkan fungsi aku mau setelah memecah satu fitur langsung di petakan di layout astro dan selalu baca catatan.md agar kamu selalu mengikuti aturan pemecahan dan pengorganisiran ingat selalu baca catatan.md untuk mengikuti alur pemecahan dan pengorganisiran ( berlaku uttuk pemecahan file) )
+langsung petakan di layout astro ketika pemecahan sudah berhasil
+
+
+ketika mau mengedit fungsi fungsi langsung baca dulu lewat pemetaan di layout astro untuk mengetahui di mana letak file yang harus di edit dan bagaimana flow nya dan jangan asal mengubah tanpa mengetahui flow dan letak file yang sebenarnya.

@@ -1,0 +1,247 @@
+<!-- KONTEN STATISTIK & ANALITIK UTAMA -->
+<section class="space-y-4" id="table-section">
+  <!-- Main Card Container -->
+  <div
+    class="bg-white rounded-xl p-4 sm:p-6 shadow-xs border border-slate-200/80 space-y-5"
+  >
+    <!-- Section Header -->
+    <div
+      class="flex flex-row items-center justify-between gap-3 pb-3 border-b border-slate-100"
+    >
+      <div>
+        <h2
+          class="text-sm sm:text-base font-semibold text-slate-900 tracking-tight"
+        >
+          Trafik Kehadiran
+        </h2>
+        <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Absensi Hari Ini</p>
+      </div>
+      <div>
+        <a
+          href="/rekapitulasi"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium transition border border-slate-200 shadow-2xs active:scale-95"
+        >
+          <span class="material-symbols-outlined text-base">summarize</span>
+          <span class="hidden xs:inline">Rekapitulasi</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- REALTIME LIVE FEED GERBANG RFID -->
+    <div
+      class="rounded-lg border border-slate-200/80 bg-slate-50/60 p-3 sm:p-4 space-y-2.5"
+    >
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-semibold text-slate-800">
+          Absen Terbaru
+        </h3>
+      </div>
+
+      <div
+        id="live-feed-container"
+        class="space-y-1.5 max-h-52 overflow-y-auto"
+      >
+        <div
+          id="live-feed-empty"
+          class="text-center py-4 text-xs text-slate-400 font-medium"
+        >
+          Belum ada aktivitas presensi
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Grid Visual Statistik Kehadiran (Opsi 2: Sesuai Jenis Data) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
+      <!-- DIAGRAM 1: Rasio Kehadiran Siswa (Segmented Stacked Bar) -->
+      <div class="rounded-xl border border-slate-200/80 p-4 sm:p-5 bg-white shadow-xs flex flex-col justify-between transition-all">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs sm:text-sm font-semibold text-slate-900">
+            Rasio Kehadiran Siswa
+          </h3>
+          <span id="d1-badge" class="text-[11px] font-mono font-bold text-slate-600">0 Scan</span>
+        </div>
+        <p id="d1-subtitle" class="hidden"></p>
+
+        <div class="space-y-4 my-1">
+          <div class="flex items-baseline gap-2.5">
+            <span id="d1-center-pct" class="text-3xl font-semibold tracking-tight text-slate-900 font-mono leading-none">0.0%</span>
+            <span class="text-xs font-medium text-slate-500">Tingkat kehadiran</span>
+          </div>
+
+          <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden flex">
+            <div id="d1-seg-hadir" class="h-full bg-blue-600 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+            <div id="d1-seg-terlambat" class="h-full bg-cyan-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+            <div id="d1-seg-izin" class="h-full bg-amber-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+            <div id="d1-seg-sakit-alpa" class="h-full bg-rose-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+          </div>
+
+          <div class="divide-y divide-slate-100 text-xs">
+            <div class="flex items-center justify-between py-1.5">
+              <span class="border-l-2 border-blue-600 pl-2.5 text-slate-700 font-medium">Hadir Tepat</span>
+              <span id="d1-tepat-waktu" class="font-mono font-semibold text-slate-900">0 (0.0%)</span>
+            </div>
+            <div class="flex items-center justify-between py-1.5">
+              <span class="border-l-2 border-cyan-500 pl-2.5 text-slate-700 font-medium">Terlambat</span>
+              <span id="d1-terlambat" class="font-mono font-semibold text-slate-900">0 (0.0%)</span>
+            </div>
+            <div class="flex items-center justify-between py-1.5">
+              <span class="border-l-2 border-amber-500 pl-2.5 text-slate-700 font-medium">Izin / Disp</span>
+              <span id="d1-izin" class="font-mono font-semibold text-slate-900">0 (0.0%)</span>
+            </div>
+            <div class="flex items-center justify-between py-1.5">
+              <span class="border-l-2 border-rose-500 pl-2.5 text-slate-700 font-medium">Sakit, Alpa & Bolos</span>
+              <span id="d1-sakit-alpa" class="font-mono font-semibold text-slate-900">0 (0.0%)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Target: <strong class="text-slate-700 font-mono">90%</strong></span>
+          <span id="d1-footer-status" class="text-slate-400 font-semibold">-</span>
+        </div>
+      </div>
+
+      <!-- DIAGRAM 2: Kehadiran Jurusan (Comparison Bars) -->
+      <div class="rounded-xl border border-slate-200/80 p-4 sm:p-5 bg-white shadow-xs flex flex-col justify-between transition-all">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs sm:text-sm font-semibold text-slate-900">
+            Kehadiran Jurusan
+          </h3>
+        </div>
+
+        <div class="space-y-5 my-1">
+          <div class="flex items-baseline gap-2.5">
+            <span id="d2-center-pct" class="text-3xl font-semibold tracking-tight text-slate-900 font-mono leading-none">0.0%</span>
+            <span class="text-xs font-medium text-slate-500">Rata-rata jurusan</span>
+          </div>
+
+          <div class="space-y-4 text-xs">
+            <div class="space-y-2 border-l-2 border-blue-600 pl-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-800 font-semibold">Rekayasa Perangkat Lunak (RPL)</span>
+                <span id="d2-rpl-val" class="font-mono font-semibold text-slate-900">0.0%</span>
+              </div>
+              <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div id="d2-rpl-bar" class="h-full w-0 rounded-full bg-blue-600 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2 border-l-2 border-purple-600 pl-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-800 font-semibold">Akuntansi & Keuangan (AKL)</span>
+                <span id="d2-akl-val" class="font-mono font-semibold text-slate-900">0.0%</span>
+              </div>
+              <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div id="d2-akl-bar" class="h-full w-0 rounded-full bg-purple-600 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Terdisiplin: <strong id="d2-best-jurusan" class="text-slate-700 font-mono">-</strong></span>
+          <span id="d2-footer-status" class="text-slate-600 font-medium">-</span>
+        </div>
+      </div>
+
+      <!-- DIAGRAM 3: Izin & Sakit (KPI + Segmented Breakdown) -->
+      <div class="rounded-xl border border-slate-200/80 p-4 sm:p-5 bg-white shadow-xs flex flex-col justify-between transition-all">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs sm:text-sm font-semibold text-slate-900">
+            Izin & Sakit
+          </h3>
+          <span id="d3-badge" class="text-[11px] font-mono font-bold text-slate-600">0 Berkas</span>
+        </div>
+        <p id="d3-subtitle" class="hidden"></p>
+
+        <div class="space-y-4 my-1">
+          <div class="flex items-baseline gap-2.5">
+            <span id="d3-center-pct" class="text-3xl font-semibold tracking-tight text-slate-900 font-mono leading-none">0%</span>
+            <span class="text-xs font-medium text-slate-500">Disetujui</span>
+          </div>
+
+          <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden flex">
+            <div id="d3-seg-sakit" class="h-full bg-emerald-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+            <div id="d3-seg-disp" class="h-full bg-blue-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+            <div id="d3-seg-keluarga" class="h-full bg-amber-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="width: 0%"></div>
+          </div>
+
+          <div class="divide-y divide-slate-100 text-xs">
+            <div class="flex items-center justify-between py-1.5">
+              <span class="border-l-2 border-emerald-500 pl-2.5 text-slate-700 font-medium">Sakit</span>
+              <span id="d3-sakit" class="font-mono font-semibold text-slate-900">0 (0%)</span>
+            </div>
+            <div class="flex items-center justify-between py-1.5">
+              <span class="border-l-2 border-blue-500 pl-2.5 text-slate-700 font-medium">Dispensasi</span>
+              <span id="d3-dispensasi" class="font-mono font-semibold text-slate-900">0 (0%)</span>
+            </div>
+            <div class="flex items-center justify-between py-1.5">
+              <span class="border-l-2 border-amber-500 pl-2.5 text-slate-700 font-medium">Izin</span>
+              <span id="d3-keluarga" class="font-mono font-semibold text-slate-900">0 (0%)</span>
+            </div>
+            <div class="flex items-center justify-between py-1.5">
+              <span class="border-l-2 border-slate-400 pl-2.5 text-slate-700 font-medium">Menunggu / Ditolak</span>
+              <span id="d3-pending-reject" class="font-mono font-semibold text-slate-700">0</span>
+            </div>
+          </div>
+        </div>
+
+        <a href="/izin-dispensasi" class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 hover:text-blue-600 transition group">
+          <span id="d3-footer-verifikasi">Valid: <strong id="d3-verifikasi-count" class="text-slate-700 font-mono">0 / 0</strong></span>
+          <span id="d3-footer-pending" class="text-blue-600 font-medium group-hover:underline flex items-center gap-1">
+            <span id="d3-footer-pending-text">0 Perlu Dicek</span> <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+          </span>
+        </a>
+      </div>
+
+      <!-- DIAGRAM 4: Jam Kedatangan (Histogram 3 Kolom) -->
+      <div class="rounded-xl border border-slate-200/80 p-4 sm:p-5 bg-white shadow-xs flex flex-col justify-between transition-all">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs sm:text-sm font-semibold text-slate-900">
+            Jam Kedatangan
+          </h3>
+          <span id="d4-badge" class="text-[11px] font-mono font-bold text-slate-600">Menunggu</span>
+        </div>
+        <p id="d4-subtitle" class="hidden"></p>
+
+        <div class="space-y-4 my-1">
+          <div class="flex items-baseline gap-2.5">
+            <span id="d4-center-pct" class="text-3xl font-semibold tracking-tight text-slate-900 font-mono leading-none">0.0%</span>
+            <span class="text-xs font-medium text-slate-500">Tepat waktu</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 items-end pt-1">
+            <div class="space-y-1.5 text-center">
+              <p id="d4-awal" class="text-[11px] font-mono font-semibold text-slate-900">0 (0.0%)</p>
+              <div class="h-24 w-full rounded-lg bg-slate-100 flex items-end overflow-hidden">
+                <div id="d4-bar-awal" class="w-full rounded-t-md bg-emerald-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="height: 0%"></div>
+              </div>
+              <p id="d4-lbl-awal" class="text-[11px] font-medium text-slate-600">&lt; 07:15 WIB</p>
+            </div>
+
+            <div class="space-y-1.5 text-center">
+              <p id="d4-standar" class="text-[11px] font-mono font-semibold text-slate-900">0 (0.0%)</p>
+              <div class="h-24 w-full rounded-lg bg-slate-100 flex items-end overflow-hidden">
+                <div id="d4-bar-standar" class="w-full rounded-t-md bg-blue-600 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="height: 0%"></div>
+              </div>
+              <p id="d4-lbl-standar" class="text-[11px] font-medium text-slate-600">07:15 - 07:30</p>
+            </div>
+
+            <div class="space-y-1.5 text-center">
+              <p id="d4-lewat" class="text-[11px] font-mono font-semibold text-slate-900">0 (0.0%)</p>
+              <div class="h-24 w-full rounded-lg bg-slate-100 flex items-end overflow-hidden">
+                <div id="d4-bar-lewat" class="w-full rounded-t-md bg-amber-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style="height: 0%"></div>
+              </div>
+              <p id="d4-lbl-lewat" class="text-[11px] font-medium text-slate-600">&gt; 07:30 WIB</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Puncak: <strong id="d4-puncak-range" class="text-slate-700 font-mono">-</strong></span>
+          <span id="d4-footer-rata" class="text-slate-600 font-medium font-mono">Rata-rata: -</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

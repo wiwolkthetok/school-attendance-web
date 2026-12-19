@@ -1,0 +1,143 @@
+  <aside
+
+    class="hidden md:flex md:w-64 lg:w-72 bg-white text-slate-700 flex-col justify-between shrink-0 select-none border-r border-slate-200/80 overflow-y-auto h-auto md:h-full p-4 sm:p-5 gap-6"
+    aria-label="Sidebar Khusus Rekapitulasi & Laporan"
+  >
+    <div class="space-y-4">
+      <!-- Tombol Kembali ke Dashboard Utama -->
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 text-slate-700 font-semibold text-xs border border-slate-200/80 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] w-full"
+        title="Kembali ke Dashboard Utama"
+      >
+        <span class="material-symbols-outlined text-base text-slate-500">
+          arrow_back
+        </span>
+        <span>Kembali ke Menu Utama</span>
+      </a>
+
+      <!-- Navigasi Menu Modular Rekapitulasi -->
+      <nav
+        class="space-y-1 pt-1"
+        id="rekap-subnav"
+        aria-label="Navigasi Menu Rekapitulasi"
+      >
+        <!-- 1. Statistik Kehadiran -->
+        <button
+          type="button"
+          data-target="sec-statistik"
+          data-title="Statistik Kehadiran"
+          data-desc="Data presensi hari ini tersinkronisasi otomatis dengan sensor RFID gerbang."
+          class="rekap-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs"
+        >
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[17px] text-blue-600">
+              query_stats
+            </span>
+            <span>Statistik</span>
+          </span>
+          <span class="material-symbols-outlined text-xs text-blue-600">
+            chevron_right
+          </span>
+        </button>
+
+        <!-- 2. Dokumen Sah & Cetak PDF -->
+        <button
+          type="button"
+          data-target="sec-dokumen"
+          data-title="Dokumen & Cetak PDF"
+          data-desc="Laporan berita acara presensi resmi, siap dicetak ke format PDF."
+          class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent"
+        >
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[17px] text-slate-500">
+              picture_as_pdf
+            </span>
+            <span>Dokumen & PDF</span>
+          </span>
+          <span class="material-symbols-outlined text-xs text-slate-400">
+            chevron_right
+          </span>
+        </button>
+
+        <!-- 3. Riwayat Presensi & Arsip Log -->
+        <button
+          type="button"
+          data-target="sec-riwayat"
+          data-title="Riwayat Presensi & Log"
+          data-desc="Catatan presensi realtime dan arsip historis dari database cloud."
+          class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent"
+        >
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[17px] text-slate-500">
+              table_chart
+            </span>
+            <span>Riwayat & Log</span>
+          </span>
+          <span class="material-symbols-outlined text-xs text-slate-400">
+            chevron_right
+          </span>
+        </button>
+
+        <!-- 4. Otomatisasi & Kontrol Operasional -->
+        <button
+          type="button"
+          data-target="sec-otomatisasi"
+          data-title="Pusat Otomatisasi"
+          data-desc="Kontrol evaluasi bolos kepulangan dan jadwal arsip harian 23:00 WIB."
+          class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent"
+        >
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[17px] text-slate-500">
+              tune
+            </span>
+            <span>Otomatisasi</span>
+          </span>
+          <span class="material-symbols-outlined text-xs text-slate-400">
+            chevron_right
+          </span>
+        </button>
+
+        <!-- 5. Kelola Poin Disiplin Siswa -->
+        <button
+          type="button"
+          data-target="sec-kelola-poin"
+          data-title="Kelola Poin Siswa"
+          data-desc="Pantau kartu dibekukan (0 poin), reset poin pilihan/semua, dan atur potongan terlambat serta bolos."
+          class="rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent"
+        >
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[17px] text-slate-500">
+              stars
+            </span>
+            <span>Kelola Poin</span>
+          </span>
+          <span class="material-symbols-outlined text-xs text-slate-400">
+            chevron_right
+          </span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Quick Footer Actions di Sidebar -->
+    <div class="rounded-2xl bg-slate-100/70 border border-black/5 p-1.5 space-y-1.5">
+      <button
+        type="button"
+        id="sidebar-btn-wa"
+        class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-[calc(1rem-0.375rem)] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer shadow-2xs"
+        title="Salin ringkasan presensi untuk dikirim ke grup WhatsApp"
+      >
+        <span class="material-symbols-outlined text-base">chat</span>
+        <span>Salin Ringkasan WA</span>
+      </button>
+      <button
+        type="button"
+        id="sidebar-btn-excel"
+        class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-[calc(1rem-0.375rem)] bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 font-semibold text-xs transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
+        title="Unduh seluruh data log terfilter dalam format Excel (CSV)"
+      >
+        <span class="material-symbols-outlined text-base">table_view</span>
+        <span>Unduh Excel (CSV)</span>
+      </button>
+    </div>
+  </aside>
