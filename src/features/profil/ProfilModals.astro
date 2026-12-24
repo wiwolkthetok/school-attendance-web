@@ -3,249 +3,288 @@
        ========================================== -->
   <div
     id="onboarding-welcome-stage"
-    class="fixed inset-0 z-[60] bg-[#061022] hidden items-center justify-center p-6 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] opacity-0"
+    class="fixed inset-0 z-[60] bg-[#1e2430] hidden items-center justify-center p-6 transition-opacity duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] opacity-0"
     aria-live="polite"
   >
     <div
       id="onb-welcome-card"
-      class="rounded-[2rem] border border-white/10 bg-[#0d1c36] p-1.5 shadow-2xl max-w-sm w-full transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
+      class="w-full max-w-md flex flex-col items-center text-center gap-6"
     >
-      <div class="rounded-[calc(2rem-0.375rem)] bg-[#081326] border border-white/5 px-7 py-8 sm:px-8 sm:py-9 text-center space-y-5">
-        <div class="w-36 h-24 mx-auto rounded-2xl bg-[#040c1b] border border-sky-400/30 flex items-center justify-center onb-welcome-robot">
-          <svg viewBox="0 0 128 84" class="w-28 h-20" aria-hidden="true">
-            <line
-              x1="64"
-              y1="6"
-              x2="64"
-              y2="16"
-              stroke="#38bdf8"
-              stroke-width="3"
-              stroke-linecap="round"
+      <!-- Maskot Robot Sapaan (Adaptasi dari /login) -->
+      <div class="onb-hero-float select-none">
+        <svg
+          viewBox="0 0 260 265"
+          class="w-48 h-48 sm:w-56 sm:h-56 overflow-visible"
+          aria-hidden="true"
+        >
+          <defs>
+            <clipPath id="onbLoginHeadClip">
+              <ellipse cx="130" cy="118" rx="86" ry="59" />
+            </clipPath>
+          </defs>
+
+          <!-- Body, Arms & Feet -->
+          <g>
+            <!-- Left Arm -->
+            <path
+              d="M95 178 C77 180 65 201 68 223 C70 234 81 236 88 226 C93 217 95 195 97 182 Z"
+              fill="#060f1f"
+              stroke="#475569"
+              stroke-width="2"
             />
-            <circle cx="64" cy="5" r="3.5" fill="#38bdf8" />
-            <rect
-              x="14"
-              y="16"
-              width="100"
-              height="60"
-              rx="18"
-              fill="#0b1a33"
-              stroke="#38bdf8"
-              stroke-width="2.5"
-            />
-            <g class="onb-welcome-look">
-              <rect
-                class="onb-welcome-eye"
-                x="34"
-                y="32"
-                width="15"
-                height="16"
-                rx="5"
-                fill="#38bdf8"
-              />
-              <rect
-                class="onb-welcome-eye"
-                x="79"
-                y="32"
-                width="15"
-                height="16"
-                rx="5"
-                fill="#38bdf8"
+            <!-- Right Arm (Waving) -->
+            <g class="onb-hero-wave" style="transform-origin: 165px 180px;">
+              <path
+                d="M165 178 C184 166 202 152 206 135 C209 124 200 118 192 126 C183 135 173 156 163 172 Z"
+                fill="#060f1f"
+                stroke="#475569"
+                stroke-width="2"
               />
             </g>
-            <path
-              class="onb-welcome-mouth"
-              d="M 48 56 Q 64 67 80 56"
-              fill="none"
-              stroke="#38bdf8"
-              stroke-width="3.5"
-              stroke-linecap="round"
-            />
-          </svg>
-        </div>
 
-        <div class="space-y-2 onb-welcome-copy">
-          <p class="text-[11px] font-mono font-semibold uppercase tracking-widest text-sky-400">
-            SMK Ma'arif 1 Padang Ratu
-          </p>
-          <h2
-            id="onb-welcome-title"
-            class="text-xl sm:text-2xl font-extrabold text-white tracking-tight"
-          >
-            Halo, Siswa!
-          </h2>
-          <p
-            id="onb-welcome-sub"
-            class="text-xs sm:text-sm text-slate-300 leading-relaxed"
-          >
-            Kartumu sudah aktif. Sebentar lagi kita lengkapi data profilmu.
-          </p>
-        </div>
+            <!-- Feet -->
+            <ellipse cx="113" cy="242" rx="8" ry="11" fill="#f0f7ff" stroke="#060f1f" stroke-width="5.5" />
+            <ellipse cx="147" cy="242" rx="8" ry="11" fill="#f0f7ff" stroke="#060f1f" stroke-width="5.5" />
 
-        <div class="space-y-2 pt-1">
-          <div class="h-1 w-full rounded-full bg-white/10 overflow-hidden">
-            <div
-              id="onb-welcome-progress"
-              class="h-full w-0 rounded-full bg-sky-400 transition-[width] duration-[2300ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
-            ></div>
-          </div>
-          <p class="text-[11px] font-mono text-slate-400">
-            Menyiapkan formulir biodata...
-          </p>
-        </div>
+            <!-- Body -->
+            <rect x="94" y="168" width="72" height="63" rx="22" fill="#dbeafe" stroke="#060f1f" stroke-width="6" />
+            <rect x="102" y="174" width="56" height="49" rx="18" fill="#ffffff" opacity="0.78" />
+
+            <!-- Chest Clock Emblem -->
+            <circle cx="130" cy="201" r="19" fill="#38bdf8" stroke="#060f1f" stroke-width="5" />
+            <circle cx="130" cy="201" r="12" fill="#e0f2fe" />
+            <line x1="130" y1="201" x2="136" y2="204" stroke="#060f1f" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="130" y1="201" x2="130" y2="192" stroke="#060f1f" stroke-width="3.2" stroke-linecap="round" />
+          </g>
+
+          <!-- Head + Cat Ears -->
+          <g class="onb-hero-head" style="transform-origin: 130px 140px;">
+            <path d="M64 86 C58 58 62 34 72 28 C78 24 85 28 94 42 C100 51 104 60 107 69 Z" fill="#f0f7ff" stroke="#060f1f" stroke-width="6" stroke-linejoin="round" />
+            <path d="M71 76 C68 57 70 43 75 40 C79 38 84 42 90 52 C94 58 96 63 98 69 Z" fill="#38bdf8" opacity="0.88" />
+            <path d="M196 86 C202 58 198 34 188 28 C182 24 175 28 166 42 C160 51 156 60 153 69 Z" fill="#f0f7ff" stroke="#060f1f" stroke-width="6" stroke-linejoin="round" />
+            <path d="M189 76 C192 57 190 43 185 40 C181 38 176 42 170 52 C166 58 164 63 162 69 Z" fill="#38bdf8" opacity="0.88" />
+
+            <!-- Oval Head -->
+            <g clip-path="url(#onbLoginHeadClip)">
+              <ellipse cx="130" cy="118" rx="86" ry="59" fill="#d8ecff" />
+              <ellipse cx="133" cy="113" rx="76" ry="53" fill="#f8fbff" />
+              <ellipse cx="64" cy="126" rx="18" ry="28" fill="#38bdf8" opacity="0.85" />
+              <ellipse cx="196" cy="126" rx="18" ry="28" fill="#38bdf8" opacity="0.85" />
+            </g>
+            <ellipse cx="130" cy="118" rx="86" ry="59" fill="none" stroke="#060f1f" stroke-width="6" />
+
+            <!-- Face Screen -->
+            <rect x="64" y="84" width="132" height="72" rx="30" fill="#060f1f" />
+
+            <!-- Eyes (Blinking) -->
+            <g class="onb-hero-eyes" style="transform-origin: 130px 116px;">
+              <rect x="86" y="102" width="24" height="24" rx="8" fill="#38bdf8" />
+              <rect x="150" y="102" width="24" height="24" rx="8" fill="#38bdf8" />
+              <circle cx="94" cy="109" r="3.5" fill="#e0f2fe" />
+              <circle cx="158" cy="109" r="3.5" fill="#e0f2fe" />
+            </g>
+
+            <!-- Smile -->
+            <path d="M116 135 Q130 146 144 135" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+          </g>
+        </svg>
       </div>
+
+      <!-- Speech Copy (Typewriter via JS) -->
+      <div class="space-y-2.5 min-h-[96px]">
+        <h2
+          id="onb-welcome-title"
+          class="text-2xl sm:text-3xl font-bold text-[#fafafa]"
+        ></h2>
+        <p
+          id="onb-welcome-sub"
+          class="text-sm text-[#a1a1aa] leading-relaxed"
+        ></p>
+      </div>
+
+      <!-- Action Button -->
+      <button
+        type="button"
+        id="btn-onb-welcome-start"
+        class="opacity-0 pointer-events-none min-h-[46px] px-8 py-3 rounded-[8px] bg-[#fafafa] hover:bg-[#e4e4e7] text-[#09090b] font-semibold text-sm transition-all duration-300 active:scale-[0.98] cursor-pointer"
+      >
+        Mulai
+      </button>
+
+      <div id="onb-welcome-progress" class="hidden"></div>
     </div>
   </div>
 
+<style is:global>
+  @keyframes onbHeroEnter {
+    0% {
+      transform: translateX(-110vw) rotate(-10deg);
+    }
+    40% {
+      transform: translateX(26vw) rotate(8deg);
+    }
+    55% {
+      transform: translateX(24vw) rotate(-4deg) scale(1.06);
+    }
+    70% {
+      transform: translateX(24vw) rotate(0deg) scale(1.04);
+    }
+    88% {
+      transform: translateX(-12px) rotate(-3deg) scale(1);
+    }
+    100% {
+      transform: translateX(0) rotate(0deg) scale(1);
+    }
+  }
+  @keyframes onbHeroCopyIn {
+    0%, 78% {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes onbHeroFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes onbHeroWave {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(18deg); }
+    50% { transform: rotate(-6deg); }
+    75% { transform: rotate(16deg); }
+  }
+  @keyframes onbHeroBlink {
+    0%, 44%, 48%, 100% { transform: scaleY(1); }
+    46% { transform: scaleY(0.1); }
+  }
+  #onboarding-welcome-stage.is-playing .onb-hero-float {
+    animation:
+      onbHeroEnter 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+      onbHeroFloat 3.4s ease-in-out 3.25s infinite;
+  }
+  #onboarding-welcome-stage.is-playing .onb-hero-copy {
+    animation: onbHeroCopyIn 3.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .onb-hero-wave {
+    animation: onbHeroWave 2s ease-in-out 3.2s infinite;
+  }
+  .onb-hero-eyes {
+    animation: onbHeroBlink 4.2s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #onboarding-welcome-stage.is-playing .onb-hero-float,
+    #onboarding-welcome-stage.is-playing .onb-hero-copy,
+    .onb-hero-wave,
+    .onb-hero-eyes {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>
+
   <!-- ==========================================
-       MODAL ROBOT ONBOARDING: LENGKAPI BIODATA SISWA BERTAHAP
+       MODAL ONBOARDING: 1 FORM LANGSUNG LENGKAPI BIODATA SISWA
        ========================================== -->
   <div
     id="onboarding-robot-modal"
-    class="fixed inset-0 z-50 bg-slate-950/75 hidden items-center justify-center p-4 overflow-y-auto transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] opacity-0"
+    class="fixed inset-0 z-50 bg-[#1e2430] hidden items-center justify-center p-4 sm:p-6 overflow-y-auto transition-opacity duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] opacity-0"
     role="dialog"
     aria-modal="true"
     aria-labelledby="onb-modal-title"
   >
-    <div class="rounded-[2rem] border border-white/15 bg-slate-200/90 p-1.5 shadow-2xl max-w-md w-full my-6">
-      <div class="rounded-[calc(2rem-0.375rem)] bg-white border border-slate-200/90 overflow-hidden">
-        <!-- Header & Step Progress -->
-        <div class="px-5 pt-5 pb-3.5 border-b border-slate-100 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h2
-              id="onb-modal-title"
-              class="text-sm font-bold text-slate-900 tracking-tight"
-            >
-              Lengkapi Profil
-            </h2>
-            <div class="flex items-center gap-2">
-              <span
-                id="onb-step-pill"
-                class="text-[11px] font-semibold font-mono text-blue-700 whitespace-nowrap"
-              >
-                Langkah 1 / 6
-              </span>
-              <button
-                type="button"
-                id="onb-btn-logout"
-                title="Keluar dan ganti akun"
-                class="min-h-[34px] px-2.5 py-1 rounded-full border border-slate-200 text-slate-600 hover:text-rose-700 hover:bg-rose-50 hover:border-rose-200 text-[11px] font-semibold transition-colors cursor-pointer"
-              >
-                Keluar
-              </button>
-            </div>
-          </div>
-          <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-            <div
-              id="onb-progress-bar"
-              class="h-full bg-blue-600 rounded-full transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
-              style="width: 16%"
-            ></div>
-          </div>
-        </div>
-
-        <!-- Mini Hardware OLED Robot Stage -->
-        <div class="px-5 pt-4">
-          <div
-            id="onb-robot-shell"
-            data-onb-mode="talk"
-            class="rounded-2xl bg-[#071224] border border-slate-800 p-4 text-slate-100 space-y-2.5 shadow-inner"
+    <div class="w-full max-w-[520px] rounded-[12px] bg-[#18181b] border border-[#27272a] p-5 sm:p-7 space-y-5 my-auto">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-3 border-b border-[#27272a] pb-4">
+        <div>
+          <h2
+            id="onb-modal-title"
+            class="text-base sm:text-lg font-bold text-[#fafafa]"
           >
-            <div class="flex items-center gap-3.5">
-              <div class="w-16 h-12 rounded-xl bg-slate-900/90 border border-sky-500/30 flex items-center justify-center shrink-0">
-                <svg viewBox="0 0 96 64" class="w-14 h-10" aria-hidden="true">
-                  <rect
-                    x="6"
-                    y="6"
-                    width="84"
-                    height="52"
-                    rx="14"
-                    fill="#0b1a33"
-                    stroke="#38bdf8"
-                    stroke-width="2.5"
-                  />
-                  <g class="onb-robot-look">
-                    <rect
-                      class="onb-eye"
-                      x="24"
-                      y="21"
-                      width="13"
-                      height="14"
-                      rx="4"
-                      fill="#38bdf8"
-                    />
-                    <rect
-                      class="onb-eye"
-                      x="59"
-                      y="21"
-                      width="13"
-                      height="14"
-                      rx="4"
-                      fill="#38bdf8"
-                    />
-                  </g>
-                  <path
-                    id="onb-mouth-path"
-                    class="onb-mouth"
-                    d="M 38 45 Q 48 49 58 45"
-                    fill="none"
-                    stroke="#38bdf8"
-                    stroke-width="3"
-                    stroke-linecap="round"
-                  />
-                </svg>
-              </div>
-              <div class="min-w-0 flex-1">
-                <span class="inline-block text-[10px] font-mono font-semibold uppercase tracking-wider text-sky-400">
-                  Asisten Sekolah
-                </span>
-                <p
-                  id="onb-robot-speech"
-                  class="text-xs sm:text-[13px] font-medium text-slate-100 leading-relaxed mt-0.5 min-h-[2.5rem]"
-                >
-                  Halo! Mari lengkapi datamu satu per satu.
-                </p>
-              </div>
-            </div>
-          </div>
+            Lengkapi Biodata
+          </h2>
+          <p
+            id="onb-robot-speech"
+            class="text-xs text-[#a1a1aa] mt-0.5"
+          >
+            Isi semua data di bawah sekali jalan lalu simpan.
+          </p>
         </div>
-
-        <!-- 1-by-1 Input Stage -->
-        <form id="onb-form" novalidate class="p-5 sm:p-6 space-y-4">
-          <div id="onb-stage-body" class="space-y-3.5 min-h-[116px]"></div>
-
-          <div
-            id="onb-error-box"
-            role="alert"
-            class="hidden text-xs font-medium text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"
-          ></div>
-
-          <div class="pt-2 flex items-center justify-between gap-2.5 border-t border-slate-100">
-            <button
-              type="button"
-              id="onb-btn-skip"
-              class="hidden min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition-colors cursor-pointer"
-            >
-              Lewati
-            </button>
-            <button
-              type="submit"
-              id="onb-btn-next"
-              class="ml-auto min-h-[44px] px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-semibold shadow-sm transition-all ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] inline-flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span id="onb-btn-next-label">Lanjut</span>
-              <span
-                id="onb-btn-next-icon"
-                class="material-symbols-outlined text-base"
-              >
-                arrow_forward
-              </span>
-            </button>
-          </div>
-        </form>
+        <button
+          type="button"
+          id="onb-btn-logout"
+          title="Keluar dan ganti akun"
+          class="min-h-[36px] px-3 py-1 rounded-[8px] bg-[#09090b] border border-[#27272a] text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a] text-xs font-semibold transition-colors cursor-pointer shrink-0"
+        >
+          Keluar
+        </button>
       </div>
+
+      <!-- Legacy hidden refs so existing selectors never return null -->
+      <span id="onb-step-pill" class="hidden"></span>
+      <div id="onb-progress-bar" class="hidden"></div>
+      <div id="onb-robot-shell" class="hidden" data-onb-mode="talk">
+        <path id="onb-mouth-path" d="" />
+      </div>
+
+      <!-- Single Form Body -->
+      <form id="onb-form" novalidate class="space-y-4">
+        <div id="onb-stage-body" class="space-y-4"></div>
+
+        <div
+          id="onb-error-box"
+          role="alert"
+          class="hidden text-xs font-semibold text-[#fca5a5] bg-[#2a1717] border border-[#f87171]/40 rounded-[8px] px-3.5 py-2.5"
+        ></div>
+
+        <div class="pt-3 border-t border-[#27272a] flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            id="onb-btn-skip"
+            class="hidden"
+          >
+            Lewati
+          </button>
+          <button
+            type="submit"
+            id="onb-btn-next"
+            class="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-[8px] bg-[#fafafa] hover:bg-[#e4e4e7] disabled:opacity-60 text-[#09090b] text-xs font-semibold transition-colors active:scale-[0.98] inline-flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span id="onb-btn-next-label">Simpan &amp; Selesai</span>
+            <span
+              id="onb-btn-next-icon"
+              class="material-symbols-outlined text-base"
+            >
+              check_circle
+            </span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
+
+<style is:global>
+  #onb-stage-body input:not([type="checkbox"]):not([type="radio"]),
+  #onb-stage-body select,
+  #onb-stage-body textarea {
+    background-color: #09090b;
+    border-color: #27272a;
+    color: #fafafa;
+    color-scheme: dark;
+  }
+  #onb-stage-body input::placeholder,
+  #onb-stage-body textarea::placeholder {
+    color: #71717a;
+  }
+  #onb-stage-body input:focus,
+  #onb-stage-body textarea:focus {
+    outline: none;
+    border-color: #d4d4d8;
+  }
+</style>
 
   <!-- ==========================================
        MODAL LAYAR KUNCI: KARTU DIBEKUKAN (0 POIN - KHUSUS SISWA)

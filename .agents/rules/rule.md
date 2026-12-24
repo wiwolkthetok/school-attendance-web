@@ -37,3 +37,5 @@ langsung petakan di layout astro ketika pemecahan sudah berhasil
 
 
 ketika mau mengedit fungsi fungsi langsung baca dulu lewat pemetaan di layout astro untuk mengetahui di mana letak file yang harus di edit dan bagaimana flow nya dan jangan asal mengubah tanpa mengetahui flow dan letak file yang sebenarnya.
+
+baca desain md untuk mengetahui pengaturan pewarnaan yang aku mau 

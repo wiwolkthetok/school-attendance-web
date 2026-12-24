@@ -5,136 +5,130 @@ interface Props {
   staffBackLabelInitial: string;
   mobileBackLabelInitial: string;
 }
-const { hasStaffBackInitial, staffBackHrefInitial, staffBackLabelInitial, mobileBackLabelInitial } = Astro.props;
+const {
+  hasStaffBackInitial,
+  staffBackHrefInitial,
+  staffBackLabelInitial,
+  mobileBackLabelInitial,
+} = Astro.props;
 ---
-  <nav
 
-    aria-label="Navigasi Profil Mobile"
-    class="fixed bottom-0 inset-x-0 z-40 w-full bg-white border-t border-slate-200/90 shadow-[0_-4px_25px_rgba(0,0,0,0.06)] md:hidden select-none safe-bottom transition-all duration-200 touch-manipulation print:hidden"
+<nav
+  aria-label="Navigasi Profil Mobile"
+  class="fixed bottom-0 inset-x-0 z-40 w-full bg-[#18181b] border-t border-[#27272a] md:hidden select-none safe-bottom transition-colors duration-[180ms] touch-manipulation print:hidden"
+>
+  <div
+    class="grid grid-cols-6 items-center px-1 py-1.5 w-full relative touch-manipulation"
+    id="profile-bottom-nav"
   >
-    <div
-      class="grid grid-cols-6 items-center px-1 py-1.5 w-full relative touch-manipulation"
-      id="profile-bottom-nav"
+    <button
+      type="button"
+      data-target="sec-biodata"
+      data-index="0"
+      class="profile-mobile-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors duration-[180ms] active:scale-95 group relative touch-manipulation cursor-pointer"
+      aria-label="Tab Biodata"
     >
-      <!-- 1. Biodata -->
+      <div class="bnav-icon-box w-11 h-7 rounded-[8px] flex items-center justify-center transition-colors duration-[180ms] bg-[#27272a] text-[#fafafa]">
+        <span class="material-symbols-outlined text-[20px]">badge</span>
+      </div>
+      <span class="bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-[180ms] whitespace-nowrap text-[#fafafa] font-semibold mt-1">
+        Biodata
+      </span>
+    </button>
+
+    <button
+      type="button"
+      data-target="sec-card"
+      data-index="1"
+      class="profile-mobile-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors duration-[180ms] active:scale-95 group relative touch-manipulation cursor-pointer"
+      aria-label="Tab Kartu RFID"
+    >
+      <div class="bnav-icon-box w-11 h-7 rounded-[8px] flex items-center justify-center transition-colors duration-[180ms] text-[#a1a1aa] group-hover:text-[#fafafa] group-hover:bg-[#27272a]">
+        <span class="material-symbols-outlined text-[20px]">contactless</span>
+      </div>
+      <span class="bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-[180ms] whitespace-nowrap text-[#a1a1aa] font-normal group-hover:text-[#fafafa] mt-1">
+        Kartu
+      </span>
+    </button>
+
+    <button
+      type="button"
+      data-target="sec-timeline"
+      data-index="2"
+      class="profile-mobile-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors duration-[180ms] active:scale-95 group relative touch-manipulation cursor-pointer"
+      aria-label="Tab Riwayat"
+    >
+      <div class="bnav-icon-box w-11 h-7 rounded-[8px] flex items-center justify-center transition-colors duration-[180ms] text-[#a1a1aa] group-hover:text-[#fafafa] group-hover:bg-[#27272a]">
+        <span class="material-symbols-outlined text-[20px]">history</span>
+      </div>
+      <span class="bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-[180ms] whitespace-nowrap text-[#a1a1aa] font-normal group-hover:text-[#fafafa] mt-1">
+        Riwayat
+      </span>
+    </button>
+
+    <button
+      type="button"
+      data-target="sec-poin"
+      data-index="3"
+      class="profile-mobile-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors duration-[180ms] active:scale-95 group relative touch-manipulation cursor-pointer"
+      aria-label="Tab Poin"
+    >
+      <div class="bnav-icon-box w-11 h-7 rounded-[8px] flex items-center justify-center transition-colors duration-[180ms] text-[#a1a1aa] group-hover:text-[#fafafa] group-hover:bg-[#27272a]">
+        <span class="material-symbols-outlined text-[20px]">sports_score</span>
+      </div>
+      <span class="bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-[180ms] whitespace-nowrap text-[#a1a1aa] font-normal group-hover:text-[#fafafa] mt-1">
+        Poin
+      </span>
+    </button>
+
+    <button
+      type="button"
+      data-target="sec-izin"
+      data-index="4"
+      class="profile-mobile-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors duration-[180ms] active:scale-95 group relative touch-manipulation cursor-pointer"
+      aria-label="Tab Izin"
+    >
+      <div class="bnav-icon-box w-11 h-7 rounded-[8px] flex items-center justify-center transition-colors duration-[180ms] text-[#a1a1aa] group-hover:text-[#fafafa] group-hover:bg-[#27272a]">
+        <span class="material-symbols-outlined text-[20px]">description</span>
+      </div>
+      <span class="bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-[180ms] whitespace-nowrap text-[#a1a1aa] font-normal group-hover:text-[#fafafa] mt-1">
+        Izin
+      </span>
+    </button>
+
+    <a
+      href={staffBackHrefInitial}
+      id="profile-mobile-back-link"
+      data-astro-prefetch="load"
+      class={`${hasStaffBackInitial ? "" : "hidden "}flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors duration-[180ms] active:scale-95 group relative text-[#a1a1aa] hover:text-[#fafafa] touch-manipulation cursor-pointer`}
+      title={staffBackLabelInitial}
+    >
+      <div class="w-11 h-7 rounded-[8px] flex items-center justify-center transition-colors duration-[180ms] text-[#a1a1aa] group-hover:text-[#fafafa] group-hover:bg-[#27272a]">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </div>
+      <span
+        id="profile-mobile-back-label"
+        class="text-[9.5px] tracking-tight leading-tight whitespace-nowrap text-[#a1a1aa] font-normal group-hover:text-[#fafafa] mt-1"
+      >
+        {mobileBackLabelInitial}
+      </span>
+    </a>
+
+    {!hasStaffBackInitial && (
       <button
         type="button"
-        data-target="sec-biodata"
-        data-index="0"
-        class="profile-mobile-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
-        aria-label="Tab Biodata"
+        onclick="window.performLogout?.()"
+        class="flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors duration-[180ms] active:scale-95 group relative text-[#f87171] hover:text-[#fca5a5] touch-manipulation cursor-pointer"
+        aria-label="Keluar akun"
+        title="Logout"
       >
-        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 bg-blue-100 text-blue-700 shadow-2xs ease-[cubic-bezier(0.32,0.72,0,1)]">
-          <span class="material-symbols-outlined text-[20px] font-bold">
-            badge
-          </span>
+        <div class="w-11 h-7 rounded-[8px] flex items-center justify-center transition-colors duration-[180ms] text-[#f87171] group-hover:bg-[#27272a]">
+          <span class="material-symbols-outlined text-[20px]">logout</span>
         </div>
-        <span class="bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-blue-700 font-bold mt-1">
-          Biodata
+        <span class="text-[9.5px] tracking-tight leading-tight whitespace-nowrap text-[#f87171] font-normal mt-1">
+          Logout
         </span>
       </button>
-
-      <!-- 2. Kartu RFID -->
-      <button
-        type="button"
-        data-target="sec-card"
-        data-index="1"
-        class="profile-mobile-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
-        aria-label="Tab Kartu RFID"
-      >
-        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-slate-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]">
-          <span class="material-symbols-outlined text-[20px]">contactless</span>
-        </div>
-        <span class="bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-slate-500 font-medium group-hover:text-slate-700 mt-1">
-          Kartu
-        </span>
-      </button>
-
-      <!-- 3. Riwayat -->
-      <button
-        type="button"
-        data-target="sec-timeline"
-        data-index="2"
-        class="profile-mobile-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
-        aria-label="Tab Riwayat"
-      >
-        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-slate-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]">
-          <span class="material-symbols-outlined text-[20px]">history</span>
-        </div>
-        <span class="bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-slate-500 font-medium group-hover:text-slate-700 mt-1">
-          Riwayat
-        </span>
-      </button>
-
-      <!-- 4. Poin -->
-      <button
-        type="button"
-        data-target="sec-poin"
-        data-index="3"
-        class="profile-mobile-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
-        aria-label="Tab Poin"
-      >
-        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-slate-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]">
-          <span class="material-symbols-outlined text-[20px]">
-            sports_score
-          </span>
-        </div>
-        <span class="bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-slate-500 font-medium group-hover:text-slate-700 mt-1">
-          Poin
-        </span>
-      </button>
-
-      <!-- 5. Izin -->
-      <button
-        type="button"
-        data-target="sec-izin"
-        data-index="4"
-        class="profile-mobile-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
-        aria-label="Tab Izin"
-      >
-        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-slate-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]">
-          <span class="material-symbols-outlined text-[20px]">description</span>
-        </div>
-        <span class="bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-slate-500 font-medium group-hover:text-slate-700 mt-1">
-          Izin
-        </span>
-      </button>
-
-      <!-- 6A. Kembali ke Menu / Jadwal (Admin, Kepsek, Waka, & Guru) -->
-      <a
-        href={staffBackHrefInitial}
-        id="profile-mobile-back-link"
-        data-astro-prefetch="load"
-        class={`${hasStaffBackInitial ? "" : "hidden "}flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative text-slate-400 hover:text-blue-600 touch-manipulation cursor-pointer`}
-        title={staffBackLabelInitial}
-      >
-        <div class="w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-blue-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]">
-          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
-        </div>
-        <span
-          id="profile-mobile-back-label"
-          class="text-[9.5px] tracking-tight leading-tight whitespace-nowrap text-slate-500 font-medium group-hover:text-blue-600 mt-1"
-        >
-          {mobileBackLabelInitial}
-        </span>
-      </a>
-
-      <!-- 6B. Logout (Khusus Siswa di Mobile) -->
-      {!hasStaffBackInitial && (
-        <button
-          type="button"
-          onclick="window.performLogout?.()"
-          class="flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative text-rose-500 hover:text-rose-600 touch-manipulation cursor-pointer"
-          aria-label="Keluar akun"
-          title="Logout"
-        >
-          <div class="w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-rose-500 group-hover:text-rose-600 group-hover:bg-rose-50 ease-[cubic-bezier(0.32,0.72,0,1)]">
-            <span class="material-symbols-outlined text-[20px]">logout</span>
-          </div>
-          <span class="text-[9.5px] tracking-tight leading-tight whitespace-nowrap text-rose-600 font-medium mt-1">
-            Logout
-          </span>
-        </button>
-      )}
-    </div>
-  </nav>
+    )}
+  </div>
+</nav>

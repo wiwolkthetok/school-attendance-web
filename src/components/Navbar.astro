@@ -13,60 +13,27 @@ interface Props {
 
 <header
   id="top-navbar"
-  class="h-14 sm:h-16 px-3.5 sm:px-8 border-b border-slate-200/90 bg-white flex items-center justify-between gap-2 shrink-0 sticky top-0 z-30 transition-colors duration-200"
+  class="h-14 sm:h-16 px-3.5 sm:px-8 border-b border-[#27272a] bg-[#18181b] flex items-center justify-between gap-2 shrink-0 sticky top-0 z-30 transition-colors duration-[180ms]"
 >
-  <!-- Left: Live Clock & Calendar -->
-  <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-    <!-- Live WIB Clock Widget with countdown to reset -->
-    <div
-      id="navbar-clock-pill"
-      class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100/90 border border-slate-200 text-slate-700 text-xs font-mono font-medium shadow-xs"
+  <!-- Left: Date & Live Clock -->
+  <div class="hidden sm:flex items-center gap-2.5 min-w-0 text-xs">
+    <span
+      id="navbar-date-display"
+      class="font-medium text-[#d4d4d8] truncate"
     >
-      <span class="material-symbols-outlined text-[10px]">schedule</span>
-      <span class="tracking-wide font-bold text-slate-800" id="liveClockDisplay"
-        >12:00:00 WIB</span
-      >
-      <span
-        class="hidden lg:inline text-[10px] text-slate-600 border-l border-slate-300 pl-2 font-sans font-semibold"
-        id="resetCountdown"
-        title="Waktu otomatis reset harian sistem pukul 23:00"
-        >Reset dlm 11j 0m</span
-      >
-    </div>
-
-    <!-- Calendar Pill Button -->
-    <div
-      id="navbar-calendar-pill"
-      class="hidden sm:block relative"
+      Jumat, 30 Okt 2026
+    </span>
+    <span class="text-[#52525b]" aria-hidden="true">·</span>
+    <span
+      id="liveClockDisplay"
+      class="font-mono font-semibold text-[#fafafa] shrink-0"
     >
-      <div
-        class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-700 shadow-xs select-none transition-all duration-200"
-      >
-        <div
-          class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0"
-        >
-          <span class="material-symbols-outlined text-[10px]"
-            >calendar_month</span
-          >
-        </div>
-        <div class="flex flex-col text-left leading-none">
-          <span
-            id="navbar-date-display"
-            class="text-[11px] font-bold text-slate-800"
-          >
-            Jumat, 30 Okt 2026
-          </span>
-          <span class="text-[9px] text-slate-500 font-medium mt-0.5"
-            >Minggu Efektif KBM</span
-          >
-        </div>
-      </div>
-    </div>
+      12:00:00 WIB
+    </span>
   </div>
 
   <!-- Right: Auth -->
-  <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-    <!-- Login Portal Civitas / Green Logout Button -->
+  <div class="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
     <div
       class="relative flex items-center gap-1.5"
       id="navbar-auth-container"
@@ -74,21 +41,19 @@ interface Props {
       <a
         id="navbar-login-btn"
         href="/login"
-        class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-all duration-200 active:scale-95"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[#fafafa] hover:bg-[#e4e4e7] text-[#09090b] font-semibold text-xs transition-colors duration-[180ms] active:scale-[0.98]"
       >
-        <span class="material-symbols-outlined text-sm">login</span>
         <span id="navbar-login-text" class="hidden xs:inline">Login</span>
       </a>
 
-      <!-- Tombol Logout Warna Hijau di Navbar Sebelah Kanan (Tampil di Mobile & Desktop) -->
       <button
         id="navbar-logout-btn"
         type="button"
-        class="hidden items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer active:scale-95"
+        class="hidden items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[#09090b] border border-[#27272a] hover:bg-[#27272a] text-[#fafafa] font-semibold text-xs transition-colors duration-[180ms] cursor-pointer active:scale-[0.98]"
         title="Klik untuk Logout / Keluar"
       >
-        <span class="material-symbols-outlined text-sm">logout</span>
-        <span id="navbar-logout-text" class="text-xs font-bold">Logout</span>
+        <span class="material-symbols-outlined text-sm text-[#d4d4d8]">logout</span>
+        <span id="navbar-logout-text" class="text-xs font-semibold">Logout</span>
       </button>
     </div>
   </div>

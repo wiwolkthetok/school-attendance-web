@@ -44,7 +44,7 @@
 }
 
 @theme {
-  --font-sans: 'Lourend', "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nunito Sans", system-ui, sans-serif;
 }
 
 /* 1. DEKLARASI FONT HOLIDAY (KHUSUS JUDUL) */

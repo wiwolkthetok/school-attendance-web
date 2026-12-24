@@ -422,6 +422,25 @@ export function initLayoutRealtime() {
   if (isRealtimeAllowed) {
     connectSSE();
 
+    window.addEventListener("pagehide", () => {
+      if (connectTimeout) clearTimeout(connectTimeout);
+      if (reconnectTimeout) clearTimeout(reconnectTimeout);
+      stopSmartPolling();
+      if (eventSource) {
+        try {
+          eventSource.close();
+        } catch {}
+        eventSource = null;
+      }
+      sseAlive = false;
+    });
+
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted && document.visibilityState === "visible" && !sseDisabledByServer) {
+        connectSSE();
+      }
+    });
+
     setInterval(() => {
       if (document.visibilityState !== "visible" || sseDisabledByServer) return;
       if (sseAlive && lastHeartbeat && Date.now() - lastHeartbeat > 25000) {
@@ -445,29 +464,14 @@ export function initLayoutRealtime() {
 export function initPageReveal() {
   const pc = document.getElementById("page-content");
   if (!pc) return;
-  const kids = Array.from(pc.children).filter(
-    (el) =>
+  Array.from(pc.children).forEach((el) => {
+    if (
       !el.id?.includes("modal") &&
       !el.classList.contains("fixed") &&
       el.tagName !== "SCRIPT" &&
-      el.tagName !== "STYLE",
-  );
-  kids.forEach((el) => el.setAttribute("data-reveal", ""));
-
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          const idx = kids.indexOf(e.target as Element);
-          const delay = Math.min(idx * 110, 660);
-          (e.target as HTMLElement).style.animationDelay = `${delay}ms`;
-          e.target.classList.add("revealed");
-          io.unobserve(e.target);
-        }
-      });
-    },
-    { threshold: 0.08 },
-  );
-
-  kids.forEach((el) => io.observe(el));
+      el.tagName !== "STYLE"
+    ) {
+      el.classList.add("revealed");
+    }
+  });
 }

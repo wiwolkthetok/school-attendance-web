@@ -220,7 +220,7 @@ export function renderDashboardData(
     if (feedContainer) {
       if (!logs.length) {
         feedContainer.innerHTML = `
-          <div id="live-feed-empty" class="text-center py-4 text-xs text-slate-400 font-medium">
+          <div id="live-feed-empty" class="text-center py-4 text-xs text-[#a1a1aa] font-normal">
             ${isHol ? `Hari ini libur: ${holLabel || "Hari Libur Sekolah"}. KBM ditiadakan.` : "Belum ada aktivitas presensi hari ini."}
           </div>
         `;
@@ -244,17 +244,17 @@ export function renderDashboardData(
               students as any[],
             );
             return `
-            <div class="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200/80 shadow-2xs gap-2">
+            <div class="flex items-center justify-between p-2.5 rounded-[8px] bg-[#18181b] border border-[#27272a] gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                ${renderDefaultAvatarHtml(log.name || "Siswa", matchedCiv?.gender || log.gender, "w-7 h-7 rounded")}
+                ${renderDefaultAvatarHtml(log.name || "Siswa", matchedCiv?.gender || log.gender, "w-7 h-7 rounded-[6px]")}
                 <div class="min-w-0">
-                  <p class="font-medium text-xs text-slate-900 truncate">${escapeHtml(log.name || "Siswa")}</p>
-                  <p class="text-[10px] text-slate-500 font-mono truncate">${subInfo}</p>
+                  <p class="font-semibold text-xs text-[#fafafa] truncate">${escapeHtml(log.name || "Siswa")}</p>
+                  <p class="text-[10px] text-[#a1a1aa] font-mono truncate">${subInfo}</p>
                 </div>
               </div>
               <div class="text-right flex items-center gap-2.5 shrink-0">
                 ${renderRectStamp(log.status || "Hadir", log.status)}
-                <span class="text-xs font-mono text-slate-500">${escapeHtml(log.time ? log.time.slice(0, 5) : "-")} WIB</span>
+                <span class="text-xs font-mono text-[#a1a1aa]">${escapeHtml(log.time ? log.time.slice(0, 5) : "-")} WIB</span>
               </div>
             </div>
           `;
@@ -299,20 +299,16 @@ export function renderDashboardData(
     if (d1Badge) {
       const numKehadiran = parseFloat(kehadiranPct);
       if (totalHadir === 0) {
-        d1Badge.className =
-          "text-[11px] font-mono font-bold tracking-wider uppercase text-slate-600";
+        d1Badge.className = "text-[11px] font-mono font-normal text-[#a1a1aa]";
         d1Badge.textContent = "0 Scan";
       } else if (numKehadiran >= 90) {
-        d1Badge.className =
-          "text-[11px] font-mono font-bold tracking-wider uppercase text-emerald-700";
+        d1Badge.className = "text-[11px] font-mono font-semibold text-[#4ade80]";
         d1Badge.textContent = "Sangat Baik";
       } else if (numKehadiran >= 75) {
-        d1Badge.className =
-          "text-[11px] font-mono font-bold tracking-wider uppercase text-blue-700";
+        d1Badge.className = "text-[11px] font-mono font-semibold text-[#d4d4d8]";
         d1Badge.textContent = "Baik";
       } else {
-        d1Badge.className =
-          "text-[11px] font-mono font-bold tracking-wider uppercase text-amber-700";
+        d1Badge.className = "text-[11px] font-mono font-semibold text-[#fbbf24]";
         d1Badge.textContent = "Rendah";
       }
     }
@@ -322,13 +318,13 @@ export function renderDashboardData(
       const diff = (numKehadiran - 90).toFixed(1);
       if (totalHadir === 0) {
         d1Status.textContent = "Menunggu data";
-        d1Status.className = "text-slate-400 font-semibold";
+        d1Status.className = "text-[#a1a1aa] font-normal";
       } else if (numKehadiran >= 90) {
         d1Status.textContent = `Tercapai (+${diff}%)`;
-        d1Status.className = "text-blue-600 font-semibold";
+        d1Status.className = "text-[#4ade80] font-semibold";
       } else {
         d1Status.textContent = `Kurang (${diff}%)`;
-        d1Status.className = "text-amber-600 font-semibold";
+        d1Status.className = "text-[#fbbf24] font-semibold";
       }
     }
 
@@ -373,13 +369,13 @@ export function renderDashboardData(
     if (d2Status) {
       if (totalHadir === 0) {
         d2Status.textContent = "Belum ada scan";
-        d2Status.className = "text-slate-400 font-semibold";
+        d2Status.className = "text-[#a1a1aa] font-normal";
       } else if (parseFloat(rplPct) === 100 && parseFloat(aklPct) === 100) {
         d2Status.textContent = "Hadir Semua";
-        d2Status.className = "text-emerald-600 font-semibold";
+        d2Status.className = "text-[#4ade80] font-semibold";
       } else {
         d2Status.textContent = `${totalHadir}/${totalStudents} Hadir`;
-        d2Status.className = "text-slate-600 font-semibold";
+        d2Status.className = "text-[#d4d4d8] font-semibold";
       }
     }
 
@@ -421,8 +417,8 @@ export function renderDashboardData(
       d3Badge.textContent = `${totalBerkas} Berkas`;
       d3Badge.className =
         totalBerkas > 0
-          ? "text-[11px] font-mono font-bold tracking-wider uppercase text-blue-700"
-          : "text-[11px] font-mono font-bold tracking-wider uppercase text-slate-600";
+          ? "text-[11px] font-mono font-semibold text-[#d4d4d8]"
+          : "text-[11px] font-mono font-normal text-[#a1a1aa]";
     }
     if (d3Center) d3Center.textContent = `${approvedPct}%`;
     if (d3Sakit) d3Sakit.textContent = `${sakitPerms.length} (${sakitPermPct}%)`;
@@ -508,16 +504,13 @@ export function renderDashboardData(
       const numTepat = parseFloat(tepatWaktuPct);
       if (totalScan === 0) {
         d4Badge.textContent = "Menunggu";
-        d4Badge.className =
-          "text-[11px] font-mono font-bold tracking-wider uppercase text-slate-600";
+        d4Badge.className = "text-[11px] font-mono font-normal text-[#a1a1aa]";
       } else if (numTepat >= 95) {
         d4Badge.textContent = "Grade A+";
-        d4Badge.className =
-          "text-[11px] font-mono font-bold tracking-wider uppercase text-emerald-700";
+        d4Badge.className = "text-[11px] font-mono font-semibold text-[#4ade80]";
       } else if (numTepat >= 85) {
         d4Badge.textContent = "Grade A";
-        d4Badge.className =
-          "text-[11px] font-mono font-bold tracking-wider uppercase text-blue-700";
+        d4Badge.className = "text-[11px] font-mono font-semibold text-[#d4d4d8]";
       } else if (numTepat >= 75) {
         d4Badge.textContent = "Grade B";
         d4Badge.className =

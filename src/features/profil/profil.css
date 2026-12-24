@@ -275,3 +275,48 @@
         transform: none !important;
       }
     }
+
+
+/* Penyesuaian kontras stempel di mode gelap (DESIGN.md) pada tab Biodata */
+#showcase-attendance-card[data-tone="good"] #showcase-attendance-stamp > span {
+  color: #4ade80 !important;
+}
+#showcase-attendance-card[data-tone="warn"] #showcase-attendance-stamp > span {
+  color: #fbbf24 !important;
+}
+#showcase-attendance-card[data-tone="bad"] #showcase-attendance-stamp > span {
+  color: #f87171 !important;
+}
+#showcase-attendance-card[data-tone="neutral"] #showcase-attendance-stamp > span,
+#showcase-attendance-card[data-tone="izin"] #showcase-attendance-stamp > span,
+#showcase-attendance-card[data-tone="holiday"] #showcase-attendance-stamp > span,
+#showcase-attendance-stamp > span {
+  color: #e4e4e7 !important;
+}
+#bio-recent-logs-list .status-rect-stamp {
+  color: #fafafa !important;
+  border-color: #71717a !important;
+  background-color: #27272a !important;
+}
+
+/* Kontras stempel bulat di mode gelap pada tab History */
+#timeline-history-list [data-tone="hadir"] span.rounded-full,
+#timeline-history-list [data-tone="hadir"] .status-round-stamp {
+  color: #4ade80 !important;
+  border-color: #4ade80 !important;
+}
+#timeline-history-list [data-tone="terlambat"] span.rounded-full,
+#timeline-history-list [data-tone="terlambat"] .status-round-stamp {
+  color: #fbbf24 !important;
+  border-color: #fbbf24 !important;
+}
+#timeline-history-list [data-tone="bolos"] span.rounded-full,
+#timeline-history-list [data-tone="bolos"] .status-round-stamp {
+  color: #f87171 !important;
+  border-color: #f87171 !important;
+}
+#timeline-history-list [data-tone="alpa"] span.rounded-full,
+#timeline-history-list [data-tone="alpa"] .status-round-stamp {
+  color: #e4e4e7 !important;
+  border-color: #71717a !important;
+}

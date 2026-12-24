@@ -1,6 +1,8 @@
-<div class="flex flex-col gap-6 max-w-7xl mx-auto w-full">
+<div id="pengaturan-root" class="flex flex-col gap-5 max-w-7xl mx-auto w-full">
   <!-- Top Action Bar -->
   <div
+    data-reveal="up"
+    data-delay="0"
     class="p-5 sm:p-6 bg-white rounded-2xl shadow-xs border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
   >
     <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
@@ -27,9 +29,11 @@
   </div>
 
   <!-- Grid 1: Operational Hours & Vocational Rules -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
     <!-- Card 1: Jam Operasional Gerbang -->
     <section
+      data-reveal="left"
+      data-delay="60"
       class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-5"
     >
       <div class="space-y-4">
@@ -44,17 +48,17 @@
           <span class="text-xs font-semibold text-slate-500 block mb-2.5">
             Sesi Masuk Pagi
           </span>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
               <label
                 for="jam-buka-input"
-                class="block text-[11px] font-medium text-slate-600 mb-1"
+                class="block text-[11px] font-medium text-slate-600 mb-1 whitespace-nowrap"
               >
                 Buka Gerbang
               </label>
               <input
                 id="jam-buka-input"
-                class="w-full text-xs font-mono font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                class="w-full text-xs font-mono font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
                 type="time"
                 value="06:15"
               />
@@ -62,13 +66,13 @@
             <div>
               <label
                 for="jam-masuk-input"
-                class="block text-[11px] font-medium text-slate-600 mb-1"
+                class="block text-[11px] font-medium text-slate-600 mb-1 whitespace-nowrap"
               >
-                Bel Masuk (Tepat)
+                Bel Masuk
               </label>
               <input
                 id="jam-masuk-input"
-                class="w-full text-xs font-mono font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                class="w-full text-xs font-mono font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
                 type="time"
                 value="07:30"
               />
@@ -76,13 +80,13 @@
             <div>
               <label
                 for="jam-toleransi-input"
-                class="block text-[11px] font-medium text-amber-700 mb-1"
+                class="block text-[11px] font-medium text-amber-700 mb-1 whitespace-nowrap"
               >
-                Tutup Toleransi (Telat)
+                Batas Telat
               </label>
               <input
                 id="jam-toleransi-input"
-                class="w-full text-xs font-mono font-semibold text-amber-900 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-amber-500 transition"
+                class="w-full text-xs font-mono font-semibold text-amber-900 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:bg-white focus:outline-none focus:ring-1 focus:ring-amber-500 transition"
                 type="time"
                 value="07:40"
               />
@@ -128,47 +132,12 @@
         </div>
       </div>
 
-      <!-- Preset Cepat Demo -->
-      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-slate-400 text-[11px] font-medium flex items-center gap-1">
-          <span class="material-symbols-outlined text-sm text-blue-600">tune</span>
-          <span>Preset Cepat Demo:</span>
-        </span>
-        <div class="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            id="btn-preset-resmi"
-            class="px-2.5 py-1 text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition cursor-pointer"
-          >
-            Standar
-          </button>
-          <button
-            type="button"
-            id="btn-preset-demo-hadir"
-            class="px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-md transition cursor-pointer"
-          >
-            Hadir Sekarang
-          </button>
-          <button
-            type="button"
-            id="btn-preset-demo-telat"
-            class="px-2.5 py-1 text-[11px] font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 rounded-md transition cursor-pointer"
-          >
-            Telat Sekarang
-          </button>
-          <button
-            type="button"
-            id="btn-preset-demo-pulang"
-            class="px-2.5 py-1 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200/80 rounded-md transition cursor-pointer"
-          >
-            Pulang Sekarang
-          </button>
-        </div>
-      </div>
     </section>
 
     <!-- Card 2: Aturan Presensi Jurusan & Batas SP -->
     <section
+      data-reveal="right"
+      data-delay="80"
       class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4 flex flex-col justify-between"
     >
       <div class="space-y-4">
@@ -235,6 +204,8 @@
 
   <!-- Card 3: Backup Data & Keamanan -->
   <section
+    data-reveal="up"
+    data-delay="60"
     class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6"
   >
     <div
@@ -260,7 +231,7 @@
   </section>
 
   <!-- Card 5: Sesi Akun & Keluar Sistem -->
-  <section class="bg-white rounded-2xl border border-rose-100/80 shadow-xs p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <section data-reveal="up" data-delay="100" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div>
       <h2 class="text-sm font-bold text-slate-900">Sesi Akun & Keluar</h2>
       <p class="text-xs text-slate-500 mt-0.5">Akhiri sesi login pada perangkat ini.</p>
@@ -275,3 +246,66 @@
     </button>
   </section>
 </div>
+
+<style is:global>
+  #pengaturan-root .bg-white,
+  #pengaturan-root .bg-slate-50,
+  #pengaturan-root .bg-slate-50\/70,
+  #pengaturan-root .bg-slate-50\/80,
+  #pengaturan-root .bg-slate-100,
+  #pengaturan-root .bg-blue-50,
+  #pengaturan-root .bg-amber-50,
+  #pengaturan-root .bg-emerald-50,
+  #pengaturan-root .bg-rose-50 {
+    background-color: #18181b !important;
+    border-color: #27272a !important;
+    box-shadow: none !important;
+  }
+  #pengaturan-root .border-slate-100,
+  #pengaturan-root .border-slate-200,
+  #pengaturan-root .border-slate-200\/80,
+  #pengaturan-root .border-slate-300,
+  #pengaturan-root .border-rose-100\/80 {
+    border-color: #27272a !important;
+  }
+  #pengaturan-root .text-slate-900,
+  #pengaturan-root .text-slate-800,
+  #pengaturan-root h1,
+  #pengaturan-root h2,
+  #pengaturan-root h3 {
+    color: #fafafa !important;
+  }
+  #pengaturan-root .text-slate-700,
+  #pengaturan-root .text-slate-600,
+  #pengaturan-root label {
+    color: #d4d4d8 !important;
+  }
+  #pengaturan-root .text-slate-500,
+  #pengaturan-root .text-slate-400 {
+    color: #a1a1aa !important;
+  }
+  #pengaturan-root input:not([type="checkbox"]):not([type="radio"]),
+  #pengaturan-root select,
+  #pengaturan-root textarea {
+    background-color: #09090b !important;
+    border-color: #27272a !important;
+    color: #fafafa !important;
+    color-scheme: dark;
+  }
+  #pengaturan-root .text-blue-700,
+  #pengaturan-root .text-blue-600 {
+    color: #d4d4d8 !important;
+  }
+  #pengaturan-root .text-rose-700,
+  #pengaturan-root .text-rose-600 {
+    color: #fca5a5 !important;
+  }
+  #pengaturan-root .text-emerald-700,
+  #pengaturan-root .text-emerald-600 {
+    color: #4ade80 !important;
+  }
+  #pengaturan-root .bg-blue-600 {
+    background-color: #fafafa !important;
+    color: #09090b !important;
+  }
+</style>

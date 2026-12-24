@@ -1,6 +1,5 @@
 ---
 interface Props {
-  isGuruInitial: boolean;
   isStaff: boolean;
   bentoGridCols: string;
   bentoSpan3: string;
@@ -8,7 +7,6 @@ interface Props {
   bentoSpan4: string;
 }
 const {
-  isGuruInitial,
   isStaff,
   bentoGridCols,
   bentoSpan3,
@@ -21,12 +19,12 @@ const {
   <!-- HERO COVER + PROFIL ALA FACEBOOK (FULL-BLEED SAMPAI BATAS SIDEBAR) -->
   <div
     id="bio-hero-carousel"
+    data-reveal="up"
     class="relative"
-    aria-roledescription="carousel"
-    aria-label="Ringkasan Profil & Status Kehadiran"
+    aria-label="Ringkasan Profil"
   >
     <!-- Cover Banner Full-Bleed sampai tepi kontainer/sidebar -->
-    <div class="-mx-3.5 sm:-mx-6 lg:-mx-8 -mt-3.5 sm:-mt-6 lg:-mt-8 bg-white border-b border-slate-200/90">
+    <div class="-mx-3.5 sm:-mx-6 lg:-mx-8 -mt-3.5 sm:-mt-6 lg:-mt-8 bg-[#18181b] border-b border-[#27272a]">
       <div
         id="fb-cover-banner"
         data-sky-phase="malam"
@@ -158,14 +156,14 @@ const {
           <!-- Foto Profil Bulat Besar (Tengah di HP, Kiri di Desktop) + Nama -->
           <div class="flex flex-col md:flex-row items-center md:items-end gap-3.5 md:gap-5 text-center md:text-left min-w-0">
             <div class="relative -mt-12 sm:-mt-14 md:-mt-16 shrink-0 z-10">
-              <div class="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full ring-4 ring-white bg-white shadow-lg overflow-hidden">
+              <div class="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full ring-4 ring-[#18181b] bg-[#27272a] border border-[#27272a] overflow-hidden">
                 <img
                   id="profile-avatar"
                   src="/assets/avatar_male.jpg"
                   alt="Foto Profil"
                   width="128"
                   height="128"
-                  class="w-full h-full object-cover rounded-full bg-slate-100"
+                  class="w-full h-full object-cover rounded-full bg-[#27272a]"
                 />
               </div>
               <span id="profile-active-dot" class="hidden"></span>
@@ -174,13 +172,13 @@ const {
             <div class="min-w-0 md:pb-1">
               <h1
                 id="profile-name"
-                class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight break-words"
+                class="text-2xl sm:text-3xl font-bold text-[#fafafa] tracking-tight leading-tight break-words"
               >
                 Memuat data siswa...
               </h1>
               <p
                 id="profile-headline"
-                class="text-xs sm:text-sm font-medium text-slate-600 mt-1 leading-snug"
+                class="text-xs sm:text-sm font-normal text-[#a1a1aa] mt-1 leading-snug"
               >
                 -
               </p>
@@ -194,23 +192,23 @@ const {
   <!-- LOWER BENTO SHOWCASE: 4 ASYMMETRIC COLUMNS (DESKTOP) / WIDGET GRID (ANDROID) -->
   <div class={`${bentoGridCols} -mx-1 sm:-mx-3 lg:-mx-4`}>
     <!-- KOLOM 1: Portofolio (2 Mini Card + Tombol Bawah) -->
-    <div class={bentoSpan3}>
+    <div data-reveal="left" data-delay="60" class={bentoSpan3}>
       <div class="grid grid-cols-1 gap-3 flex-1">
         <!-- Card 1A: Info Status Kehadiran Hari Ini (Non-interaktif, Stempel SVG) -->
         <div
           id="showcase-attendance-card"
-          class="rounded-2xl bg-slate-100/90 text-slate-900 p-3.5 flex flex-col justify-between min-h-[168px] border border-slate-200/90 shadow-xs select-none transition-colors duration-200"
+          class="rounded-[12px] bg-[#18181b] text-[#fafafa] p-5 flex flex-col justify-between min-h-[168px] border border-[#27272a] select-none transition-colors duration-[180ms]"
         >
           <div>
-            <span class="text-xs font-bold tracking-wide block">
+            <span class="text-xs font-semibold tracking-normal text-[#d4d4d8] block">
               Status Hari Ini
             </span>
           </div>
           <div
             id="showcase-attendance-stamp"
-            class="flex-1 flex items-center justify-center py-1"
+            class="flex-1 flex items-center justify-center py-2"
           >
-            <span class="text-xs font-mono text-slate-400">Memuat...</span>
+            <span class="text-xs font-mono text-[#a1a1aa]">Memuat...</span>
           </div>
         </div>
       </div>
@@ -218,201 +216,152 @@ const {
       <button
         type="button"
         id="btn-showcase-open-history"
-        class="min-h-[44px] w-full rounded-full bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200/90 text-slate-900 font-bold text-xs shadow-2xs transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer flex items-center justify-center gap-1.5"
+        class="min-h-[44px] w-full rounded-[8px] bg-[#18181b] hover:bg-[#27272a] active:scale-[0.99] border border-[#27272a] text-[#fafafa] font-semibold text-xs transition-all duration-[180ms] ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer flex items-center justify-center gap-1.5"
       >
         <span>Lihat Riwayat Tap</span>
       </button>
     </div>
 
-    <!-- KOLOM 2: 5 Pill Identitas Cepat -->
-    <div class={bentoSpan3}>
-      <h2 class="text-base font-black text-slate-900 leading-tight">
-        Identitas Utama
-      </h2>
+    <!-- KOLOM 2: Identitas Utama (1 Kartu Gelap Bersih + Garis Sekat) -->
+    <div data-reveal="right" data-delay="100" class={bentoSpan3}>
+      <div class="rounded-[12px] bg-[#18181b] border border-[#27272a] p-5 flex flex-col h-full flex-1">
+        <h2 class="text-xs font-semibold text-[#fafafa] pb-3 border-b border-[#27272a]">
+          Identitas Utama
+        </h2>
 
-      <div
-        id="profile-details-grid"
-        class="flex flex-col gap-2.5 flex-1 justify-between text-xs"
-      >
-        <!-- Pill 1: NISN (Klik Salin) -->
-        <button
-          type="button"
-          id="row-profile-nisn"
-          class="min-h-[44px] w-full px-4 py-2 rounded-full bg-blue-50 hover:bg-blue-100/80 border border-blue-200/90 active:scale-[0.99] transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-between gap-2 text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-blue-600"
-          title="Ketuk untuk menyalin NISN"
-        >
-          <span class="flex items-center gap-2 min-w-0">
-            <span
-              class="material-symbols-outlined text-base text-blue-700 shrink-0"
-              aria-hidden="true"
-            >
-              badge
-            </span>
-            <span
-              id="profile-nisn-label"
-              class="text-[11px] font-bold text-slate-600 shrink-0"
-            >
-              NISN
-            </span>
-            <span
-              id="profile-nisn"
-              class="font-mono font-bold text-slate-900 truncate"
-            >
-              -
-            </span>
-          </span>
-          <span
-            id="profile-nisn-copy-state"
-            class="inline-flex items-center gap-0.5 text-[10px] font-mono font-semibold text-blue-700 shrink-0"
-          >
-            <span
-              class="material-symbols-outlined text-[13px]"
-              aria-hidden="true"
-            >
-              content_copy
-            </span>
-            <span>Salin</span>
-          </span>
-        </button>
-
-        <!-- Pill 2: ID RFID (Klik Buka Kartu 3D) -->
-        <button
-          type="button"
-          id="row-profile-id"
-          class="min-h-[44px] w-full px-4 py-2 rounded-full bg-sky-50 hover:bg-sky-100/80 border border-sky-200/90 active:scale-[0.99] transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-between gap-2 text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-blue-600"
-          title="Buka tampilan Kartu RFID 3D"
-        >
-          <span class="flex items-center gap-2 min-w-0">
-            <span
-              class="material-symbols-outlined text-base text-sky-700 shrink-0"
-              aria-hidden="true"
-            >
-              contactless
-            </span>
-            <span
-              id="profile-id-label"
-              class="text-[11px] font-bold text-slate-600 shrink-0"
-            >
-              ID RFID
-            </span>
-            <span
-              id="profile-custom-id"
-              class="font-mono font-bold text-slate-900 truncate"
-            >
-              -
-            </span>
-          </span>
-          <span
-            class="material-symbols-outlined text-sm text-sky-700 shrink-0 group-hover:translate-x-0.5 transition-transform"
-            aria-hidden="true"
-          >
-            arrow_forward
-          </span>
-        </button>
-
-        <!-- Pill 3: Kelas & Jurusan -->
         <div
-          id="row-profile-jurusan"
-          class="min-h-[44px] w-full px-4 py-2 rounded-full bg-indigo-50 border border-indigo-200/90 flex items-center justify-between gap-2 min-w-0"
+          id="profile-details-grid"
+          class="flex flex-col divide-y divide-[#27272a] flex-1 justify-between text-xs"
         >
-          <span class="flex items-center gap-2 min-w-0">
-            <span
-              class="material-symbols-outlined text-base text-indigo-700 shrink-0"
-              aria-hidden="true"
-            >
-              school
+          <!-- Baris 1: Kelas -->
+          <div
+            id="row-profile-jurusan"
+            class="min-h-[46px] w-full py-2.5 flex items-center justify-between gap-3 min-w-0"
+          >
+            <span class="text-[11px] font-normal text-[#a1a1aa] shrink-0">
+              Kelas
             </span>
             <span
               id="bio-class-value"
-              class="font-bold text-slate-900 shrink-0"
+              class="font-semibold text-[#fafafa] truncate text-right"
             >
               -
             </span>
-          </span>
-          <span
-            id="bio-major-value"
-            class="text-[11px] font-medium text-slate-600 truncate text-right"
-          >
-            Kompetensi Keahlian
-          </span>
-        </div>
+          </div>
 
-        <!-- Pill 4: Dark Accent Status Pill -->
-        <button
-          type="button"
-          id="btn-showcase-status-pill"
-          class="min-h-[44px] w-full px-4 py-2 rounded-full bg-[#081734] hover:bg-[#0f254f] border border-slate-800 active:scale-[0.99] transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-between gap-2 text-left cursor-pointer"
-          title="Buka riwayat presensi"
-        >
-          <span class="flex items-center gap-2 min-w-0">
+          <!-- Baris 2: Jurusan -->
+          <div class="min-h-[46px] w-full py-2.5 flex items-center justify-between gap-3 min-w-0">
+            <span class="text-[11px] font-normal text-[#a1a1aa] shrink-0">
+              Jurusan
+            </span>
             <span
-              class="material-symbols-outlined text-base text-sky-300 shrink-0"
-              aria-hidden="true"
+              id="bio-major-value"
+              class="font-semibold text-[#fafafa] truncate text-right"
             >
-              schedule
+              Kompetensi Keahlian
             </span>
-            <span class="text-[11px] font-bold text-slate-200 shrink-0">
-              Status
-            </span>
-          </span>
-          <span
-            id="showcase-pill-status-val"
-            class="text-xs font-bold text-white truncate"
-          >
-            Belum Hadir
-          </span>
-        </button>
+          </div>
 
-        <!-- Pill 5: Alamat / Domisili -->
-        <div
-          id="row-profile-city"
-          class="min-h-[44px] w-full px-4 py-2 rounded-2xl sm:rounded-full bg-white border border-slate-200/90 flex items-center justify-between gap-2 min-w-0"
-        >
-          <span class="flex items-center gap-2 shrink-0">
+          <!-- Baris 3: NISN (Klik Salin) -->
+          <button
+            type="button"
+            id="row-profile-nisn"
+            class="min-h-[46px] w-full py-2.5 px-1 -mx-1 rounded-[4px] hover:bg-[#27272a]/70 active:scale-[0.99] transition-all duration-[180ms] ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-between gap-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#d4d4d8]"
+            title="Salin NISN"
+          >
             <span
-              class="material-symbols-outlined text-base text-slate-600"
-              aria-hidden="true"
+              id="profile-nisn-label"
+              class="text-[11px] font-normal text-[#a1a1aa] shrink-0"
             >
-              home_pin
+              NISN
             </span>
+            <span class="flex items-center gap-2 min-w-0 justify-end">
+              <span
+                id="profile-nisn"
+                class="font-mono font-semibold text-[#fafafa] truncate"
+              >
+                -
+              </span>
+              <span
+                id="profile-nisn-copy-state"
+                class="text-[10px] font-mono font-semibold text-[#d4d4d8] shrink-0"
+              >
+                Salin
+              </span>
+            </span>
+          </button>
+
+          <!-- Baris 4: ID RFID (Klik Buka Kartu 3D) -->
+          <button
+            type="button"
+            id="row-profile-id"
+            class="min-h-[46px] w-full py-2.5 px-1 -mx-1 rounded-[4px] hover:bg-[#27272a]/70 active:scale-[0.99] transition-all duration-[180ms] ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-between gap-3 text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#d4d4d8]"
+            title="Buka Kartu RFID"
+          >
+            <span
+              id="profile-id-label"
+              class="text-[11px] font-normal text-[#a1a1aa] shrink-0"
+            >
+              ID RFID
+            </span>
+            <span class="flex items-center gap-1.5 min-w-0 justify-end">
+              <span
+                id="profile-custom-id"
+                class="font-mono font-semibold text-[#fafafa] truncate"
+              >
+                -
+              </span>
+              <span
+                class="material-symbols-outlined text-sm text-[#d4d4d8] shrink-0 group-hover:translate-x-0.5 transition-transform"
+                aria-hidden="true"
+              >
+                chevron_right
+              </span>
+            </span>
+          </button>
+
+          <!-- Baris 5: Alamat / Domisili -->
+          <div
+            id="row-profile-city"
+            class="min-h-[46px] w-full py-2.5 flex items-center justify-between gap-3 min-w-0"
+          >
             <span
               id="profile-city-label"
-              class="text-[11px] font-bold text-slate-600"
+              class="text-[11px] font-normal text-[#a1a1aa] shrink-0"
             >
               Alamat
             </span>
-          </span>
-          <span
-            id="profile-city"
-            class="font-bold text-slate-900 text-right leading-tight break-words"
-          >
-            Padang Ratu, Lampung
-          </span>
+            <span
+              id="profile-city"
+              class="font-semibold text-[#fafafa] text-right leading-tight break-words"
+            >
+              Padang Ratu, Lampung
+            </span>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- KOLOM 3: 2 Kotak Widget Ekspresif (Agenda Sekolah + Izin) -->
-    <div class={bentoSpan2}>
-      <!-- Widget 1: Agenda Sekolah (dialihfungsikan dari kotak Poin) -->
-      <div class="relative rounded-3xl bg-[#dbeafe] border border-blue-200/90 p-3.5 flex flex-col justify-between gap-2 min-h-[148px] shadow-2xs overflow-hidden">
-        <div class="flex items-center justify-between gap-1.5">
-          <span class="text-[11px] font-black text-[#081734] truncate">
+    <!-- KOLOM 3: Agenda Sekolah (Full Height) -->
+    <div data-reveal="left" data-delay="120" class={bentoSpan2}>
+      <div class="relative rounded-[12px] bg-[#18181b] border border-[#27272a] p-5 flex flex-col gap-3 h-full flex-1 min-h-[200px] overflow-hidden">
+        <div class="flex items-center justify-between gap-1.5 shrink-0 pb-3 border-b border-[#27272a]">
+          <span class="text-xs font-semibold text-[#fafafa] truncate">
             Agenda Sekolah
           </span>
-          <div class="flex items-center gap-1 shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0">
             {isStaff && (
               <a
                 id="btn-manage-agenda-link"
                 href="/jadwal"
-                class="hidden items-center px-1.5 py-0.5 rounded-md bg-white/80 hover:bg-white text-blue-800 font-semibold text-[10px] border border-blue-200/80"
+                class="hidden items-center px-2 py-0.5 rounded-[4px] bg-[#27272a] hover:bg-[#52525b] text-[#fafafa] font-semibold text-[10px] border border-[#3f3f46]"
               >
                 <span>Kelola</span>
               </a>
             )}
             <span
               id="profil-agenda-count-badge"
-              class="text-[#081734] font-mono font-bold text-[10px]"
+              class="text-[#d4d4d8] font-mono font-semibold text-[10px]"
             >
               0 Agenda
             </span>
@@ -421,81 +370,38 @@ const {
 
         <div
           id="profil-agenda-list"
-          class="flex-1 flex flex-col justify-center space-y-1.5 overflow-y-auto max-h-[120px] text-left"
+          data-auto-animate
+          class="flex-1 flex flex-col justify-start divide-y divide-[#27272a] overflow-y-auto text-left"
         >
-          <div class="p-2.5 rounded-xl bg-white/90 border border-blue-200/70 text-center">
-            <p class="text-[11px] font-bold text-slate-800">Tidak ada agenda</p>
-          </div>
+          <p class="py-6 text-center text-xs font-normal text-[#a1a1aa]">
+            Tidak ada agenda
+          </p>
         </div>
       </div>
-
-      <!-- Widget 2: Pengajuan / Konfirmasi Izin -->
-      <button
-        type="button"
-        id="btn-showcase-izin"
-        class="relative rounded-3xl bg-[#e0e7ff] hover:bg-[#d5defe] border border-indigo-200/90 active:scale-[0.98] p-4 flex flex-col items-center justify-center text-center gap-1.5 min-h-[148px] transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer shadow-2xs focus-visible:outline-2 focus-visible:outline-blue-600"
-        title="Buka halaman perizinan"
-      >
-        <span
-          id="showcase-tile-izin-badge"
-          class="absolute top-3 left-3.5 text-[#081734] text-[11px] font-mono font-bold"
-        >
-          {isGuruInitial ? "Guru" : "Ajukan"}
-        </span>
-        <span class="w-11 h-11 rounded-2xl bg-white border border-indigo-200 text-indigo-700 flex items-center justify-center shadow-2xs mt-2">
-          <span class="material-symbols-outlined text-xl" aria-hidden="true">
-            description
-          </span>
-        </span>
-        <span
-          id="showcase-tile-izin-title"
-          class="text-xs font-black text-slate-900"
-        >
-          {isGuruInitial ? "Konfirmasi Izin" : "Pengajuan Izin"}
-        </span>
-        <span
-          id="showcase-tile-izin-sub"
-          class="text-[11px] font-medium text-slate-600"
-        >
-          Ketuk untuk buka
-        </span>
-      </button>
     </div>
 
     <!-- KOLOM 4: Aktivitas Gerbang (Full Height) -->
-    <div class={bentoSpan4}>
-      <div class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-xs space-y-2.5 h-full flex-1 flex flex-col justify-between">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 flex items-center justify-center shrink-0">
-              <span
-                class="material-symbols-outlined text-base"
-                aria-hidden="true"
-              >
-                history
-              </span>
-            </span>
-            <h3 class="text-xs font-black text-slate-900 truncate">
-              Aktivitas Gerbang
-            </h3>
-          </div>
+    <div data-reveal="right" data-delay="160" class={bentoSpan4}>
+      <div class="rounded-[12px] bg-[#18181b] border border-[#27272a] p-5 space-y-3 h-full flex-1 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#27272a]">
+          <h3 class="text-xs font-semibold text-[#fafafa] truncate">
+            Aktivitas Gerbang
+          </h3>
           <button
             type="button"
             id="btn-hero-open-timeline"
-            class="inline-flex items-center gap-0.5 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-bold cursor-pointer shrink-0"
+            class="inline-flex items-center px-2.5 py-1 rounded-[4px] bg-[#27272a] hover:bg-[#52525b] text-[#fafafa] text-[10px] font-semibold cursor-pointer shrink-0 transition-colors duration-[180ms]"
           >
-            <span>Semua</span>
-            <span class="material-symbols-outlined text-xs" aria-hidden="true">
-              chevron_right
-            </span>
+            Semua
           </button>
         </div>
 
         <div
           id="bio-recent-logs-list"
+          data-auto-animate
           class="space-y-2 flex-1 flex flex-col justify-center"
         >
-          <p class="text-center text-sm font-semibold text-slate-400 py-6">
+          <p class="text-center text-sm font-normal text-[#a1a1aa] py-6">
             Belum ada aktifitas
           </p>
         </div>

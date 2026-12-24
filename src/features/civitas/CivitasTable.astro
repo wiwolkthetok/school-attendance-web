@@ -6,10 +6,10 @@ interface Props {
 }
 const { aklCount = 0, rplCount = 0, guruCount = 0 } = Astro.props;
 ---
-  <div class="flex flex-col gap-6">
+  <div class="flex flex-col gap-5">
     <!-- Top Action Bar -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl shadow-xs border border-slate-200/80">
-      <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+    <div data-reveal="up" data-delay="0" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#18181b] p-4 sm:p-5 rounded-[12px] border border-[#27272a]">
+      <h1 class="text-xl sm:text-2xl font-bold text-[#fafafa]">
         Data Siswa
       </h1>
 
@@ -18,7 +18,7 @@ const { aklCount = 0, rplCount = 0, guruCount = 0 } = Astro.props;
         <button
           type="button"
           onclick="window.resetAttendance()"
-          class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs transition-colors cursor-pointer"
+          class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] bg-[#09090b] hover:bg-[#27272a] text-[#f87171] border border-[#27272a] font-semibold text-xs transition-colors cursor-pointer"
           title="Reset semua status presensi hari ini kembali ke Belum Absen"
         >
           <span class="material-symbols-outlined text-base">restart_alt</span>
@@ -27,17 +27,17 @@ const { aklCount = 0, rplCount = 0, guruCount = 0 } = Astro.props;
         <button
           id="btn-open-promote-modal"
           type="button"
-          class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-200/80 shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] bg-[#09090b] hover:bg-[#27272a] text-[#d4d4d8] font-semibold text-xs border border-[#27272a] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           title="Kenaikan Kelas & Tahun Ajaran Baru (Khusus Kepsek & Waka)"
         >
-          <span class="material-symbols-outlined text-base text-slate-500">
+          <span class="material-symbols-outlined text-base text-[#a1a1aa]">
             school
           </span>
           <span class="whitespace-nowrap">Kenaikan Kelas</span>
         </button>
         <button
           id="btn-open-student-modal"
-          class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
+          class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[8px] bg-[#fafafa] hover:bg-[#e4e4e7] text-[#09090b] font-semibold text-xs transition-colors cursor-pointer"
           title="Tambah siswa Baru"
         >
           <span class="material-symbols-outlined text-base">person_add</span>
@@ -46,88 +46,94 @@ const { aklCount = 0, rplCount = 0, guruCount = 0 } = Astro.props;
       </div>
     </div>
 
-    <!-- Ringkasan Jumlah Civitas (Ringkas & Dapat Diklik) -->
+    <!-- Ringkasan Jumlah Civitas -->
     <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
       <div
         id="card-filter-akl"
-        class="category-stat-card px-4 py-3 rounded-2xl bg-white hover:border-slate-300 border border-slate-200/80 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.99] shadow-xs flex items-center justify-between cursor-pointer"
+        data-reveal="up"
+        data-delay="0"
+        class="category-stat-card px-4 py-3.5 rounded-[12px] bg-[#18181b] hover:border-[#3f3f46] border border-[#27272a] transition-colors flex items-center justify-between cursor-pointer"
       >
-        <span class="text-xs font-semibold text-blue-700">AKL</span>
-        <span class="text-lg sm:text-xl font-bold font-mono text-slate-900"><span id="stat-count-akl">{aklCount}</span></span>
+        <span class="text-xs font-semibold text-[#a1a1aa]">AKL</span>
+        <span class="text-lg sm:text-xl font-bold font-mono text-[#fafafa]"><span id="stat-count-akl">{aklCount}</span></span>
       </div>
       <div
         id="card-filter-rpl"
-        class="category-stat-card px-4 py-3 rounded-2xl bg-white hover:border-slate-300 border border-slate-200/80 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.99] shadow-xs flex items-center justify-between cursor-pointer"
+        data-reveal="up"
+        data-delay="60"
+        class="category-stat-card px-4 py-3.5 rounded-[12px] bg-[#18181b] hover:border-[#3f3f46] border border-[#27272a] transition-colors flex items-center justify-between cursor-pointer"
       >
-        <span class="text-xs font-semibold text-sky-700">RPL</span>
-        <span class="text-lg sm:text-xl font-bold font-mono text-slate-900"><span id="stat-count-rpl">{rplCount}</span></span>
+        <span class="text-xs font-semibold text-[#a1a1aa]">RPL</span>
+        <span class="text-lg sm:text-xl font-bold font-mono text-[#fafafa]"><span id="stat-count-rpl">{rplCount}</span></span>
       </div>
       <div
         id="card-filter-guru"
-        class="category-stat-card px-4 py-3 rounded-2xl bg-white hover:border-slate-300 border border-slate-200/80 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.99] shadow-xs flex items-center justify-between cursor-pointer"
+        data-reveal="up"
+        data-delay="120"
+        class="category-stat-card px-4 py-3.5 rounded-[12px] bg-[#18181b] hover:border-[#3f3f46] border border-[#27272a] transition-colors flex items-center justify-between cursor-pointer"
       >
-        <span class="text-xs font-semibold text-amber-800">Guru</span>
-        <span class="text-lg sm:text-xl font-bold font-mono text-slate-900"><span id="stat-count-guru">{guruCount}</span></span>
+        <span class="text-xs font-semibold text-[#a1a1aa]">Guru</span>
+        <span class="text-lg sm:text-xl font-bold font-mono text-[#fafafa]"><span id="stat-count-guru">{guruCount}</span></span>
       </div>
     </div>
 
-    <!-- Filters, Segmented Tabs & Instant Search with Accessible Ring-Focus -->
-    <div class="flex flex-col gap-3.5 sm:gap-4 bg-white p-3.5 sm:p-4 rounded-2xl shadow-xs border border-slate-200/80">
+    <!-- Filters, Segmented Tabs & Instant Search -->
+    <div data-reveal="up" data-delay="80" class="flex flex-col gap-3.5 sm:gap-4 bg-[#18181b] p-3.5 sm:p-4 rounded-[12px] border border-[#27272a]">
       <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         <!-- Segmented Tabs -->
-        <div class="inline-flex p-1 rounded-lg bg-slate-100 max-w-full overflow-x-auto gap-1 border border-slate-200/60 no-scrollbar select-none shrink-0">
+        <div class="inline-flex p-1 rounded-[8px] bg-[#09090b] max-w-full overflow-x-auto gap-1 border border-[#27272a] no-scrollbar select-none shrink-0">
           <button
             data-filter="all"
-            class="tab-civitas px-3 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap bg-white text-slate-900 shadow-xs cursor-pointer"
+            class="tab-civitas px-3 py-1.5 rounded-[6px] text-xs font-semibold transition-colors whitespace-nowrap bg-[#fafafa] text-[#09090b] cursor-pointer"
           >
             Semua
           </button>
           <button
             data-filter="akl"
-            class="tab-civitas px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap cursor-pointer"
+            class="tab-civitas px-3 py-1.5 rounded-[6px] text-xs font-normal text-[#a1a1aa] hover:text-[#fafafa] transition-colors whitespace-nowrap cursor-pointer"
           >
             AKL
           </button>
           <button
             data-filter="rpl"
-            class="tab-civitas px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap cursor-pointer"
+            class="tab-civitas px-3 py-1.5 rounded-[6px] text-xs font-normal text-[#a1a1aa] hover:text-[#fafafa] transition-colors whitespace-nowrap cursor-pointer"
           >
             RPL
           </button>
           <button
             data-filter="incomplete"
-            class="tab-civitas px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap cursor-pointer"
+            class="tab-civitas px-3 py-1.5 rounded-[6px] text-xs font-normal text-[#a1a1aa] hover:text-[#fafafa] transition-colors whitespace-nowrap cursor-pointer"
           >
             Belum Lengkap
           </button>
           <button
             data-filter="guru"
-            class="tab-civitas px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap cursor-pointer"
+            class="tab-civitas px-3 py-1.5 rounded-[6px] text-xs font-normal text-[#a1a1aa] hover:text-[#fafafa] transition-colors whitespace-nowrap cursor-pointer"
           >
             Guru
           </button>
           <button
             data-filter="alumni"
-            class="tab-civitas px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap cursor-pointer"
+            class="tab-civitas px-3 py-1.5 rounded-[6px] text-xs font-normal text-[#a1a1aa] hover:text-[#fafafa] transition-colors whitespace-nowrap cursor-pointer"
           >
             Alumni
           </button>
         </div>
 
-        <!-- Accessible Real-Time Search Bar -->
+        <!-- Search Bar -->
         <div class="relative flex-1 w-full lg:max-w-md">
           <label for="search-civitas-input" class="sr-only">
             Cari Siswa
           </label>
           <span
-            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none"
+            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#a1a1aa] text-base pointer-events-none"
             aria-hidden="true"
           >
             search
           </span>
           <input
             id="search-civitas-input"
-            class="w-full pl-9 pr-3.5 py-1.5 text-xs rounded-lg bg-slate-50 text-slate-800 placeholder-slate-400 border border-slate-200 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-all"
+            class="w-full pl-9 pr-3.5 py-2 text-xs rounded-[8px] bg-[#09090b] text-[#fafafa] placeholder-[#71717a] border border-[#27272a] focus:outline-none focus:border-[#d4d4d8] transition-colors"
             placeholder="Cari nama, NISN, RFID..."
             type="search"
           />
@@ -135,61 +141,44 @@ const { aklCount = 0, rplCount = 0, guruCount = 0 } = Astro.props;
       </div>
     </div>
 
-    <!-- Table of Civitas Akademika (Sticky Header + Zebra Striping + Contrast Badges) -->
-    <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden">
+    <!-- Table of Civitas Akademika -->
+    <div data-reveal="up" data-delay="120" class="bg-[#18181b] rounded-[12px] border border-[#27272a] overflow-hidden">
       <!-- Table Header Bar -->
-      <div class="px-4 sm:px-5 py-3 border-b border-slate-200/80 bg-slate-50/60 flex items-center justify-between flex-wrap gap-2">
+      <div class="px-4 sm:px-5 py-3 border-b border-[#27272a] flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
-          <span
-            class="material-symbols-outlined text-slate-500 text-lg"
-            aria-hidden="true"
-          >
-            format_list_bulleted
-          </span>
-          <h2 class="text-xs font-semibold text-slate-900 uppercase tracking-wide">
+          <h2 class="text-xs font-semibold text-[#fafafa] uppercase tracking-wide">
             Daftar Siswa
           </h2>
           <span
             id="header-total-count"
-            class="text-[11px] font-mono font-semibold text-slate-600"
+            class="text-[11px] font-mono font-normal text-[#a1a1aa]"
           >
             0 Terdaftar
           </span>
         </div>
       </div>
 
-      <!-- Desktop View: Scrollable Table (hidden below md) -->
+      <!-- Desktop View: Scrollable Table -->
       <div class="hidden md:block overflow-x-auto max-h-[580px] overflow-y-auto">
         <table class="w-full text-left text-xs min-w-[760px] table-fixed">
-          <!-- Sticky Header Locked at Top -->
-          <thead class="sticky top-0 z-10 bg-slate-50 text-slate-500 font-mono text-[10px] uppercase tracking-wider border-b border-slate-200/80">
+          <thead class="sticky top-0 z-10 bg-[#09090b] text-[#a1a1aa] font-mono text-[10px] uppercase border-b border-[#27272a]">
             <tr>
-              <th scope="col" class="py-2.5 px-4 w-[31%]">
-                Nama & ID
-              </th>
-              <th scope="col" class="py-2.5 px-3 w-[10%]">
-                Tingkat
-              </th>
-              <th scope="col" class="py-2.5 px-3 w-[16%]">
-                Jurusan
-              </th>
-              <th scope="col" class="py-2.5 px-3 w-[22%]">
-                Status
-              </th>
-              <th scope="col" class="py-2.5 px-3 text-center w-[21%]">
-                Aksi
-              </th>
+              <th scope="col" class="py-2.5 px-4 w-[31%]">Nama &amp; ID</th>
+              <th scope="col" class="py-2.5 px-3 w-[10%]">Tingkat</th>
+              <th scope="col" class="py-2.5 px-3 w-[16%]">Jurusan</th>
+              <th scope="col" class="py-2.5 px-3 w-[22%]">Status</th>
+              <th scope="col" class="py-2.5 px-3 text-center w-[21%]">Aksi</th>
             </tr>
           </thead>
-          <!-- Zebra-striped table rows -->
           <tbody
-            class="divide-y divide-slate-100 text-slate-700"
+            class="divide-y divide-[#27272a] text-[#d4d4d8]"
             id="studentsTableBody"
+            data-auto-animate
           >
             <tr>
               <td
                 colspan="5"
-                class="py-8 text-center text-slate-400 font-medium"
+                class="py-8 text-center text-[#a1a1aa] font-normal"
               >
                 Memuat data siswa...
               </td>
@@ -198,14 +187,24 @@ const { aklCount = 0, rplCount = 0, guruCount = 0 } = Astro.props;
         </table>
       </div>
 
-      <!-- Mobile View: Responsive Card List (visible on mobile < md) -->
+      <!-- Mobile View -->
       <div
         id="studentsMobileList"
-        class="md:hidden max-h-[580px] overflow-y-auto p-3 sm:p-4 space-y-2.5 bg-slate-50/40"
+        data-auto-animate
+        class="md:hidden max-h-[580px] overflow-y-auto p-3 sm:p-4 space-y-2.5 bg-[#09090b]"
       >
-        <div class="py-8 text-center text-slate-400 font-medium text-xs">
+        <div class="py-8 text-center text-[#a1a1aa] font-normal text-xs">
           Memuat data siswa...
         </div>
       </div>
     </div>
   </div>
+
+<style is:global>
+  #studentsTableBody .status-rect-stamp,
+  #studentsMobileList .status-rect-stamp {
+    color: #fafafa !important;
+    border-color: #52525b !important;
+    background-color: #27272a !important;
+  }
+</style>

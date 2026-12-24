@@ -192,7 +192,7 @@ export function initCivitasPage() {
         if (tbody) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="5" class="py-10 text-center text-slate-400 font-medium">
+              <td colspan="5" class="py-10 text-center text-[#a1a1aa] font-normal">
                 Tidak ada siswa yang sesuai dengan filter pencarian.
               </td>
             </tr>
@@ -200,7 +200,7 @@ export function initCivitasPage() {
         }
         if (mobileContainer) {
           mobileContainer.innerHTML = `
-            <div class="py-10 text-center text-slate-400 font-medium text-xs">
+            <div class="py-10 text-center text-[#a1a1aa] font-normal text-xs">
               Tidak ada siswa yang sesuai dengan filter pencarian.
             </div>
           `;
@@ -446,25 +446,25 @@ export function initCivitasPage() {
         // Desktop Table Row (hanya dibangun saat viewport desktop)
         if (isDesktop) {
           tableHtml += `
-          <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-blue-50/40 transition-colors duration-150 group">
+          <tr class="bg-[#18181b] hover:bg-[#27272a]/50 transition-colors group">
             <td class="py-3 px-4">
               <div class="flex items-center gap-3">
-                ${renderDefaultAvatarHtml(item.name, item.gender, "w-8 h-8 rounded-lg")}
+                ${renderDefaultAvatarHtml(item.name, item.gender, "w-8 h-8 rounded-[6px]")}
                 <div class="truncate">
-                  <a href="/profil-siswa?id=${item.id}" class="font-semibold text-xs text-slate-900 group-hover:text-blue-600 transition-colors truncate hover:underline block" title="Buka Profil ${roleLabel}">
+                  <a href="/profil-siswa?id=${item.id}" class="font-semibold text-xs text-[#fafafa] group-hover:underline truncate block" title="Buka Profil ${roleLabel}">
                     ${escapeHtml(item.name)}
                   </a>
-                  <p class="text-[10px] text-slate-400 font-mono mt-0.5">
+                  <p class="text-[10px] text-[#a1a1aa] font-mono mt-0.5">
                     ID: ${escapeHtml(item.identifier || "-")} • ${rfidBadgeHtml}
                   </p>
                 </div>
               </div>
             </td>
             <td class="py-3 px-3">
-              <span class="font-mono text-xs font-medium text-slate-700">${tingkat}</span>
+              <span class="font-mono text-xs font-medium text-[#d4d4d8]">${tingkat}</span>
             </td>
             <td class="py-3 px-3 truncate">
-              <span class="text-xs font-medium text-slate-800">${escapeHtml(item.className || (item.category ? item.category.toUpperCase() : "Belum Diisi"))}</span>
+              <span class="text-xs font-medium text-[#fafafa]">${escapeHtml(item.className || (item.category ? item.category.toUpperCase() : "Belum Diisi"))}</span>
               ${tagBadge}${incompleteBadge}
             </td>
             <td class="py-3 px-3">${statusBadgeHtml}</td>
@@ -472,7 +472,7 @@ export function initCivitasPage() {
               <div class="flex items-center justify-center gap-1">
                 <a
                   href="/profil-siswa?id=${item.id}"
-                  class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 active:scale-95 transition-all inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-blue-600"
+                  class="w-8 h-8 rounded-[8px] hover:bg-[#27272a] text-[#a1a1aa] hover:text-[#fafafa] active:scale-95 transition-colors inline-flex items-center justify-center"
                   title="Buka Halaman Profil ${roleLabel}"
                   aria-label="Buka profil ${escapeHtml(item.name)}"
                 >
@@ -482,7 +482,7 @@ export function initCivitasPage() {
                   type="button"
                   data-uid="${isItemAdmin ? "" : item.rfidUid}"
                   data-is-alumni="${isItemAlumni}"
-                  class="btn-row-tap w-8 h-8 rounded-lg hover:bg-blue-50 text-slate-500 hover:text-blue-700 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-blue-600"
+                  class="btn-row-tap w-8 h-8 rounded-[8px] hover:bg-[#27272a] text-[#a1a1aa] hover:text-[#fafafa] active:scale-95 transition-colors cursor-pointer inline-flex items-center justify-center"
                   title="Simulasi Tap RFID"
                   aria-label="Simulasi tap RFID ${escapeHtml(item.name)}"
                 >
@@ -491,7 +491,7 @@ export function initCivitasPage() {
                 <button
                   type="button"
                   data-id="${item.id}"
-                  class="btn-row-edit w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-blue-600"
+                  class="btn-row-edit w-8 h-8 rounded-[8px] hover:bg-[#27272a] text-[#a1a1aa] hover:text-[#fafafa] active:scale-95 transition-colors cursor-pointer inline-flex items-center justify-center"
                   title="Edit Data & Pairing Kartu"
                   aria-label="Edit data ${escapeHtml(item.name)}"
                 >
@@ -501,7 +501,7 @@ export function initCivitasPage() {
                   type="button"
                   data-id="${item.id}"
                   data-name="${escapeHtml(item.name)}"
-                  class="btn-row-delete w-8 h-8 rounded-lg hover:bg-rose-50 text-slate-500 hover:text-rose-700 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-rose-600"
+                  class="btn-row-delete w-8 h-8 rounded-[8px] hover:bg-[#27272a] text-[#a1a1aa] hover:text-[#f87171] active:scale-95 transition-colors cursor-pointer inline-flex items-center justify-center"
                   title="Hapus ${roleLabel}"
                   aria-label="Hapus ${escapeHtml(item.name)}"
                 >
@@ -514,15 +514,15 @@ export function initCivitasPage() {
         } else {
           // Mobile Card Item (hanya dibangun saat viewport mobile)
           mobileHtml += `
-          <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-2.5">
+          <div class="p-3.5 rounded-[8px] bg-[#18181b] border border-[#27272a] space-y-2.5">
             <div class="flex items-start justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
-                ${renderDefaultAvatarHtml(item.name, item.gender, "w-8 h-8 rounded-lg")}
+                ${renderDefaultAvatarHtml(item.name, item.gender, "w-8 h-8 rounded-[6px]")}
                 <div class="min-w-0">
-                  <a href="/profil-siswa?id=${item.id}" class="font-semibold text-slate-900 hover:text-blue-600 transition-colors block truncate text-xs" title="Buka Profil ${roleLabel}">
+                  <a href="/profil-siswa?id=${item.id}" class="font-semibold text-[#fafafa] hover:underline block truncate text-xs" title="Buka Profil ${roleLabel}">
                     ${escapeHtml(item.name)}
                   </a>
-                  <p class="text-[10px] text-slate-400 font-mono mt-0.5">
+                  <p class="text-[10px] text-[#a1a1aa] font-mono mt-0.5">
                     ID: ${escapeHtml(item.identifier || "-")} • ${rfidBadgeHtml}
                   </p>
                 </div>
@@ -532,17 +532,17 @@ export function initCivitasPage() {
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between pt-2 border-t border-slate-100 gap-2">
+            <div class="flex flex-wrap items-center justify-between pt-2 border-t border-[#27272a] gap-2">
               <div class="flex items-center gap-1.5 flex-wrap min-w-0 text-[11px]">
-                <span class="font-mono font-semibold text-slate-600">${tingkat}</span>
-                <span class="text-slate-300">•</span>
-                <span class="text-blue-700 font-semibold truncate max-w-[140px]">${escapeHtml(item.className || (item.category ? item.category.toUpperCase() : "Belum Diisi"))}</span>
+                <span class="font-mono font-semibold text-[#d4d4d8]">${tingkat}</span>
+                <span class="text-[#52525b]">•</span>
+                <span class="text-[#fafafa] font-semibold truncate max-w-[140px]">${escapeHtml(item.className || (item.category ? item.category.toUpperCase() : "Belum Diisi"))}</span>
                 ${tagBadge}${incompleteBadge}
               </div>
               <div class="flex items-center gap-0.5 shrink-0 ml-auto">
                 <a
                   href="/profil-siswa?id=${item.id}"
-                  class="w-10 h-10 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-slate-900 active:scale-95 transition-all inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-blue-600"
+                  class="w-10 h-10 rounded-[8px] hover:bg-[#27272a] text-[#a1a1aa] hover:text-[#fafafa] active:scale-95 transition-colors inline-flex items-center justify-center"
                   title="Buka Profil ${roleLabel}"
                   aria-label="Buka profil ${escapeHtml(item.name)}"
                 >
@@ -644,6 +644,7 @@ export function initCivitasPage() {
     const stepPanel1 = document.getElementById("step-panel-1");
     const quickMajorSection = document.getElementById("quick-major-section");
     const quickStudentPanel = document.getElementById("quick-student-panel");
+    const quickAdminPanel = document.getElementById("quick-admin-panel");
     const stepPanel2 = document.getElementById("step-panel-2");
     const stepPanel3 = document.getElementById("step-panel-3");
     const stepPanel4 = document.getElementById("step-panel-4");
@@ -658,10 +659,57 @@ export function initCivitasPage() {
     const quickNameInput = document.getElementById("quick-student-name") as HTMLInputElement | null;
     const btnQuickGenUid = document.getElementById("btn-quick-gen-uid");
     const quickSummaryMajor = document.getElementById("quick-summary-major");
+    const quickAdminUsernameInput = document.getElementById("quick-admin-username") as HTMLInputElement | null;
+    const quickAdminUidInput = document.getElementById("quick-admin-uid") as HTMLInputElement | null;
+    const btnQuickAdminRegen = document.getElementById("btn-quick-admin-regen");
+    const btnQuickAdminCopy = document.getElementById("btn-quick-admin-copy");
 
     function isQuickStudentMode(): boolean {
       return !idInput?.value && selectedRole === "siswa";
     }
+
+    function isQuickAdminMode(): boolean {
+      return !idInput?.value && selectedRole === "admin";
+    }
+
+    function generateRandomAdminCredentials() {
+      const letters = "abcdefghijklmnopqrstuvwxyz";
+      let uname = "";
+      for (let i = 0; i < 5; i++) {
+        uname += letters[Math.floor(Math.random() * letters.length)];
+      }
+      let uid = String(1 + Math.floor(Math.random() * 9));
+      for (let i = 0; i < 9; i++) {
+        uid += String(Math.floor(Math.random() * 10));
+      }
+      if (quickAdminUsernameInput) quickAdminUsernameInput.value = uname;
+      if (quickAdminUidInput) quickAdminUidInput.value = uid;
+      if (btnQuickAdminCopy) btnQuickAdminCopy.textContent = "Salin Data Login";
+    }
+
+    btnQuickAdminRegen?.addEventListener("click", () => {
+      if (formError) formError.classList.add("hidden");
+      generateRandomAdminCredentials();
+    });
+
+    btnQuickAdminCopy?.addEventListener("click", async () => {
+      const uname = quickAdminUsernameInput?.value || "";
+      const uid = quickAdminUidInput?.value || "";
+      if (!uname || !uid) return;
+      const text = `Username: ${uname}\nID Login: ${uid}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (btnQuickAdminCopy) btnQuickAdminCopy.textContent = "Tersalin";
+        setTimeout(() => {
+          if (btnQuickAdminCopy) btnQuickAdminCopy.textContent = "Salin Data Login";
+        }, 1600);
+      } catch {
+        if (formError) {
+          formError.textContent = `Gagal menyalin otomatis. Catat manual — ${text}`;
+          formError.classList.remove("hidden");
+        }
+      }
+    });
 
     function setQuickMajor(major: "" | "rpl" | "akl") {
       quickSelectedMajor = major;
@@ -1093,15 +1141,19 @@ export function initCivitasPage() {
       }
 
       const quickMode = isQuickStudentMode();
+      const quickAdmin = isQuickAdminMode();
+      const twoStep = quickMode || quickAdmin;
       quickMajorSection?.classList.toggle("hidden", !quickMode);
-      stepIndicator3?.classList.toggle("hidden", quickMode);
-      stepIndicator4?.classList.toggle("hidden", quickMode);
+      stepIndicator3?.classList.toggle("hidden", twoStep);
+      stepIndicator4?.classList.toggle("hidden", twoStep);
       if (stepLabel1) stepLabel1.textContent = quickMode ? "Peran & Jurusan" : "Pilih Peran";
-      if (stepLabel2) stepLabel2.textContent = quickMode ? "ID, RFID & Nama" : "Data Pokok";
+      if (stepLabel2) stepLabel2.textContent = quickMode ? "ID, RFID & Nama" : quickAdmin ? "Akun Admin" : "Data Pokok";
       if (step1HintText) {
         step1HintText.textContent = quickMode
           ? "Pilih siswa dan jurusan, lalu isi ID, RFID, dan nama."
-          : "Formulir akan menyesuaikan otomatis berdasarkan peran.";
+          : quickAdmin
+            ? "Username dan ID Login Admin dibuat otomatis di langkah berikutnya."
+            : "Formulir akan menyesuaikan otomatis berdasarkan peran.";
       }
       if (modal?.classList.contains("flex")) {
         updateStepUI(Math.min(currentStep, quickMode ? 2 : 4));
@@ -1335,18 +1387,27 @@ export function initCivitasPage() {
 
     function updateStepUI(targetStep: number) {
       const quickMode = isQuickStudentMode();
-      currentStep = quickMode ? Math.min(2, Math.max(1, targetStep)) : targetStep;
+      const quickAdmin = isQuickAdminMode();
+      const twoStep = quickMode || quickAdmin;
+      currentStep = twoStep ? Math.min(2, Math.max(1, targetStep)) : targetStep;
+
+      if (quickAdmin && currentStep === 2) {
+        if (!quickAdminUsernameInput?.value || !quickAdminUidInput?.value) {
+          generateRandomAdminCredentials();
+        }
+      }
 
       // Toggle Panels
       stepPanel1?.classList.toggle("hidden", currentStep !== 1);
       quickStudentPanel?.classList.toggle("hidden", !(quickMode && currentStep === 2));
-      stepPanel2?.classList.toggle("hidden", quickMode || currentStep !== 2);
-      stepPanel3?.classList.toggle("hidden", quickMode || currentStep !== 3);
-      stepPanel4?.classList.toggle("hidden", quickMode || currentStep !== 4);
+      quickAdminPanel?.classList.toggle("hidden", !(quickAdmin && currentStep === 2));
+      stepPanel2?.classList.toggle("hidden", twoStep || currentStep !== 2);
+      stepPanel3?.classList.toggle("hidden", twoStep || currentStep !== 3);
+      stepPanel4?.classList.toggle("hidden", twoStep || currentStep !== 4);
 
       // Update Stepper Progress Line
       if (stepperLine) {
-        stepperLine.style.width = quickMode
+        stepperLine.style.width = twoStep
           ? currentStep === 1
             ? "0%"
             : "100%"
@@ -1360,7 +1421,7 @@ export function initCivitasPage() {
       }
 
       // Update Stepper Indicators
-      const maxSteps = quickMode ? 2 : 4;
+      const maxSteps = twoStep ? 2 : 4;
       for (let s = 1; s <= 4; s++) {
         const badge = document.getElementById(`step-badge-${s}`);
         const label = document.getElementById(`step-label-${s}`);
@@ -1398,12 +1459,12 @@ export function initCivitasPage() {
         btnStepNext?.classList.remove("hidden");
         if (btnStepNext) btnStepNext.textContent = "Lanjut →";
         btnSubmitStudent?.classList.add("hidden");
-      } else if (quickMode && currentStep === 2) {
+      } else if (twoStep && currentStep === 2) {
         btnStepPrev?.classList.remove("hidden");
         if (btnStepPrev) btnStepPrev.textContent = "← Kembali";
         btnStepNext?.classList.add("hidden");
         btnSubmitStudent?.classList.remove("hidden");
-        setTimeout(() => quickUidInput?.focus(), 60);
+        if (quickMode) setTimeout(() => quickUidInput?.focus(), 60);
       } else if (currentStep === 2) {
         btnStepPrev?.classList.remove("hidden");
         if (btnStepPrev) btnStepPrev.textContent = "← Kembali";
@@ -1483,6 +1544,9 @@ export function initCivitasPage() {
       if (idInput) idInput.value = "";
       if (quickUidInput) quickUidInput.value = "";
       if (quickNameInput) quickNameInput.value = "";
+      if (quickAdminUsernameInput) quickAdminUsernameInput.value = "";
+      if (quickAdminUidInput) quickAdminUidInput.value = "";
+      if (btnQuickAdminCopy) btnQuickAdminCopy.textContent = "Salin Data Login";
       setQuickMajor("");
       if (addressInput) addressInput.value = "Padang Ratu, Lampung";
       if (birthInput) birthInput.value = "";
@@ -1632,9 +1696,29 @@ export function initCivitasPage() {
       if (formError) formError.classList.add("hidden");
 
       const quickMode = isQuickStudentMode();
+      const quickAdmin = isQuickAdminMode();
       let payload: Record<string, any>;
 
-      if (quickMode) {
+      if (quickAdmin) {
+        const aName = quickAdminUsernameInput?.value?.trim() || "";
+        const aUid = quickAdminUidInput?.value?.trim() || "";
+        if (!/^[a-zA-Z]{5}$/.test(aName) || !/^[0-9]{10}$/.test(aUid)) {
+          generateRandomAdminCredentials();
+          if (formError) {
+            formError.textContent = "Data akun dibuat ulang. Silakan salin lalu klik Simpan lagi.";
+            formError.classList.remove("hidden");
+          }
+          return;
+        }
+        payload = {
+          name: aName,
+          rfidUid: aUid,
+          role: "admin",
+          category: "admin",
+          className: "Administrator Sekolah",
+          tag: "admin",
+        };
+      } else if (quickMode) {
         if (!validateStep(1)) {
           updateStepUI(1);
           validateStep(1);
@@ -1867,10 +1951,10 @@ export function initCivitasPage() {
       tab.addEventListener("click", () => {
         document.querySelectorAll(".tab-civitas").forEach((t) => {
           t.className =
-            "tab-civitas px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap cursor-pointer";
+            "tab-civitas px-3 py-1.5 rounded-[6px] text-xs font-normal text-[#a1a1aa] hover:text-[#fafafa] transition-colors whitespace-nowrap cursor-pointer";
         });
         tab.className =
-          "tab-civitas px-3 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap bg-white text-slate-900 shadow-xs cursor-pointer";
+          "tab-civitas px-3 py-1.5 rounded-[6px] text-xs font-semibold transition-colors whitespace-nowrap bg-[#fafafa] text-[#09090b] cursor-pointer";
         activeFilter = (tab as HTMLElement).dataset.filter || "all";
         renderTable();
       });
@@ -1904,10 +1988,10 @@ export function initCivitasPage() {
         const f = (t as HTMLElement).dataset.filter;
         if (f === filter) {
           t.className =
-            "tab-civitas px-3 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap bg-white text-slate-900 shadow-xs cursor-pointer";
+            "tab-civitas px-3 py-1.5 rounded-[6px] text-xs font-semibold transition-colors whitespace-nowrap bg-[#fafafa] text-[#09090b] cursor-pointer";
         } else {
           t.className =
-            "tab-civitas px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap cursor-pointer";
+            "tab-civitas px-3 py-1.5 rounded-[6px] text-xs font-normal text-[#a1a1aa] hover:text-[#fafafa] transition-colors whitespace-nowrap cursor-pointer";
         }
       });
     }

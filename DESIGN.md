@@ -5,18 +5,18 @@ description: "Framework-agnostic design rules for web and mobile app implementat
 # ─── Colors ───────────────────────────────────────────────
 colors:
   # Brand
-  primary:       "#4f46e5"
-  primaryStrong: "#312e81"
-  primarySoft:   "#c7d2fe"
-  accent:        "#4f46e5"
+  primary:       "#52525b"
+  primaryStrong: "#18181b"
+  primarySoft:   "#d4d4d8"
+  accent:        "#52525b"
 
   # Surfaces
-  surface:       "#eef2ff"
-  surfaceMuted:  "#c7d2fe"
+  surface:       "#fafafa"
+  surfaceMuted:  "#e4e4e7"
 
   # Text & Border
-  text:          "#1e1b4b"
-  border:        "#3730a3"
+  text:          "#09090b"
+  border:        "#27272a"
 
   # Feedback
   success:       "#16A34A"
@@ -25,11 +25,11 @@ colors:
 
 # ─── Typography ───────────────────────────────────────────
 typography:
-  family:        "system-ui, -apple-system, Segoe UI, sans-serif"
-  displayFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
+  family:        "Nunito Sans, system-ui, sans-serif"
+  displayFamily: "Nunito Sans, system-ui, sans-serif"
   monoFamily:    "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-  source:        "system font stack"
-  weights:       "300, 400, 500, 600"
+  source:        "Optional Google Font: https://fonts.google.com/specimen/Nunito+Sans"
+  weights:       "300, 400, 600, 700"
   defaultWeight: 600
   tone:          "sans"
 
@@ -95,113 +95,108 @@ This file is a portable design skill. Any AI or engineer should be able to read 
 7. Verify desktop and mobile before finishing.
 
 ## Visual Direction
-- Color direction: Indigo - Focused app chrome.
-- Typography direction: System Sans - Clean product UI.
-- Style direction: School - Editorial ebook and course pages with thick borders, offset shadows, bold lessons, and structured learning sections
-- References: Peakpages ebook landing, Neo-brutalist ebook pages, Bold course sales pages, Thick-border lesson card systems.
-- Visual style: Indigo color direction, System Sans typography, School style.
+- Color direction: Neutral - Quiet grayscale.
+- Typography direction: Rounded Sans - Friendly controls.
+- Style direction: Minimalistic - White-space led product pages with bold type, pill navigation, and quiet social proof
+- References: Mobbin landing pages, Minimal app directory heroes, Floating logo proof sections, Editorial SaaS pages.
+- Visual style: Neutral color direction, Rounded Sans typography, Minimalistic style.
 
-## Style System: School
-Use School to create confident learning and knowledge-product interfaces: ebook launches, course pages, playbooks, guides, creator products, workshop pages, and educational SaaS marketing. The style relies on a clean paper-like background, thick dark borders, offset shadows, bold editorial typography, square bullet markers, strong CTA blocks, book/course mockups, chapter lists, lesson grids, problem/solution cards, and testimonials. It should feel structured, practical, and high-trust, like a premium workbook page rather than a generic school app.
+## Style System: Minimalistic
+Use Minimalistic to create quiet, premium product pages that feel spacious, intentional, and editorial. The signature is a white or off-white stage, a compact centered pill navigation, oversized black typography, short supporting copy, simple rounded CTAs, pale gray proof logos, and occasional floating app icons around a central metric or message. It works best for SaaS, product directories, design tools, portfolios, documentation, and premium web apps where trust and clarity matter more than decoration.
 
 ### Layout Rules
-- use a paper-like white, off-white, or warm cream base surface with near-black/navy text and strong contrast.
-- use the selected color as the book cover, badge, icon, or secondary accent when appropriate; keep the dark border as the structural anchor.
-- use a hero split: editorial copy and bullet promises on one side, book/course/mockup card on the other.
-- build the page in clear learning sections: problem, why it happens, what you will learn, table of contents, testimonials, FAQ, and final CTA.
-- use 2-column grids for problem/why cards and lesson lists; use 3-column rows for testimonials when there is room.
-- sections should feel like printed workbook spreads with boxed content, disciplined spacing, and obvious reading order.
-- use thick outer section frames or boxed bands to separate major content blocks.
-- avoid gradients, textures, glass, and decorative backgrounds; typography, borders, square bullets, and offset shadows carry the identity.
-- mobile layout should stack to single-column with consistent spacing and full-width cards.
+- lead with a centered first viewport: small product mark or app icon, one large headline, one short support line, and one or two compact CTAs.
+- use a compact pill navigation near the top center; keep it horizontally balanced, softly tinted, and visually lighter than the hero headline.
+- let whitespace be the main layout material; large blank areas are acceptable only when they frame a clear message, proof point, or product preview.
+- place trust logos in a quiet gray row after the hero; make them secondary, evenly spaced, and clearly lower priority than the CTA.
+- use large pale rounded preview blocks below the fold to hint at product content without adding visual noise.
+- for proof sections, arrange floating app icons or brand marks around one central statistic or sentence with generous distance between items.
+- keep content containers narrow for reading: 720px to 900px for hero copy, 1120px to 1280px for preview or logo fields.
+- mobile layout should collapse to a single centered column, with floating logos reduced, hidden, or converted into a simple grid.
 
 ### Component Patterns
-- cards must use 2px to 3px dark border with a 4px to 8px offset shadow in the same dark color.
-- primary CTA buttons should use the main accent or selected color with dark text, thick border, and offset shadow.
-- secondary buttons can use dark outline style with paper background and the same offset-shadow language.
-- bullet points should use small filled squares (5px to 8px) in the selected accent, red, indigo, or gold depending on palette.
-- headings should be bold editorial sans or slab-like serif with tight line height and large scale.
-- body text should be dark navy/charcoal on paper surfaces with comfortable line height (1.45 to 1.65).
-- navigation should feel like a boxed header: logo block, simple links, primary CTA button, and optional square icon button.
-- book or course covers should be bold rectangular blocks with thick border, offset shadow, small metadata label, title, subtitle, author, and bottom rule.
-- chapter rows should be wide bordered strips with strong title text and consistent offset shadow.
-- testimonial cards should include quote marks, a short horizontal rule, name, and role; keep the copy practical and direct.
-- lesson checklist items should be boxed rows with square bullets and strong left alignment.
-- accordion and FAQ items should use the same thick-border strip treatment with clear expand indicators.
+- headlines should be large, black, and confident with tight line-height; use weight and scale instead of decoration.
+- body text should be muted gray, short, and centered in marketing surfaces; avoid long paragraphs in the hero.
+- primary CTAs should be black filled pills with white text; secondary CTAs should be white or transparent pills with a thin gray border.
+- nav items should sit inside a single rounded pill container; active or primary nav actions can use a black pill inside it.
+- app icons and brand marks should use rounded-square tiles with simple shadows or hairline borders, never heavy cards.
+- logo rows should be grayscale or low-contrast to avoid competing with the headline.
+- large preview containers should be pale gray, rounded, and mostly quiet; avoid filling them with fake dense content.
+- forms, tables, and dashboards should keep the same restraint: visible labels, clear rows, and minimal dividers.
 
 ### Existing Project Refactor Rules
-- inventory the existing interface first: navigation, hero, content sections, CTAs, cards, forms, and footer.
-- preserve all content and map it into learning/product sections: promise, problem, lessons, chapters, proof, FAQ, and conversion.
-- do not remove real content to make room for decorative elements.
-- patch borders, shadows, backgrounds, and typography section by section instead of rebuilding the whole page.
-- if a section already has clear structure, add boxed frames, thick borders, square bullets, and offset shadows without changing the content order.
-- when converting cards, ensure every card has the consistent 1.5–2px border + offset shadow pattern.
-- if a section is text-heavy, improve hierarchy with eyebrow labels, bold headings, chapter rows, and square bullet icons before adding more containers.
-- if the product is not an ebook or course, adapt the pattern into a practical guide, checklist, docs, workshop, or knowledge-base framing.
+- inventory the existing interface first: navigation, hero, content sections, CTAs, forms, data, and footer.
+- preserve every section, but reduce competing wrappers, borders, shadows, and secondary text until hierarchy becomes obvious.
+- do not delete real copy, images, logos, or features to create empty space; reorganize and prioritize instead.
+- patch spacing, typography, and color section by section instead of rebuilding the whole page.
+- if the product already has brand logos, customer logos, app icons, or metrics, convert them into quiet proof moments instead of decorative badges.
+- if a section is already minimal and readable, preserve it and only align spacing, radius, and typography.
+- when simplifying clutter, keep completion paths visible: signup, pricing, login, search, filters, forms, and navigation must remain reachable.
+- if a page is data-heavy, use Minimalistic for shell, spacing, typography, and hierarchy; do not hide required density.
 - preserve semantic structure: headings, landmarks, lists, and form labels must remain correct.
 
 ### Spacing Rules
-- use a disciplined spacing scale: 4px, 8px, 12px, 16px, 24px, 32px, 48px, 64px.
-- section padding should be 64px to 96px on desktop, 48px to 64px on mobile.
-- card padding should be 24px to 32px for standard cards, 16px for compact list items.
-- keep gutters consistent at 16px to 24px in 2-column grids.
-- keep container max width around 1120px to 1280px for main content.
-- use vertical spacing of 48px to 64px between major sections.
-- avoid tight stacking of cards — let the offset shadow breathe with at least 8px clearance.
+- use a consistent spacing scale: 4px, 8px, 12px, 16px, 24px, 32px, 48px, 64px, 96px.
+- hero spacing should be generous: 96px to 160px vertical breathing room on desktop when content is sparse enough.
+- section padding should usually be 72px to 120px on desktop, 48px to 72px on mobile.
+- pill navigation should be compact: 8px to 12px internal padding, balanced gaps, and no oversized height.
+- icon constellations need large gaps; do not let floating logos cluster near the central message.
+- card padding should be 24px to 32px for standard cards, 16px to 20px for compact proof or logo tiles.
+- form field spacing should be 16px to 24px between fields, 8px between label and input.
+- keep container max width around 1120px to 1280px for main content, 720px to 900px for centered hero copy.
+- use consistent gutters of 16px to 24px in grid layouts.
+- prefer blank space over divider lines, except for subtle borders around buttons, nav pills, and preview surfaces.
 
 ### Visual Hierarchy Rules
-- headings should be the largest and boldest element in each section, using serif or heavy sans-serif.
-- the hero headline should dominate the first viewport with a strong supporting subtitle below.
-- CTA buttons should be the most visually prominent interactive element on the page.
-- bullet icons (small colored squares) should create visual rhythm in list sections.
-- use accent color on CTAs, badges, bullet squares, quote marks, book covers, and small icon buttons.
-- use dark navy/charcoal for borders, shadows, major headings, and card outlines.
-- avoid using more than two accent colors in a single section.
-- let the thick borders and offset shadows carry the visual weight — avoid adding gradients or extra effects.
-- eyebrow labels should be uppercase, letter-spaced, and muted to establish editorial structure.
+- typography is the primary hierarchy tool: one dominant headline, one muted support line, and small confident labels.
+- use black, white, and gray as the main palette; accent color should be limited to product marks, app icons, or one key visual signal.
+- the primary CTA should be the strongest interactive object; everything else should feel quieter.
+- floating icons should support the story and proof, not become a decorative wallpaper.
+- avoid gradients, glows, glass effects, neumorphic relief, dense card grids, and heavy shadows.
+- keep borders thin, pale, and functional; use them mainly to define pills, icon tiles, and preview shells.
+- large numbers or proof statements can become hero-scale elements when the section is about credibility.
 
 ### Style Anti-patterns
-- use gradients, textures, or decorative backgrounds.
-- add soft shadows, blur, or glassmorphism effects.
-- use too many accent colors or let the selected color replace the dark structural border.
-- make borders thin or invisible — the thick border is the core identity.
-- use rounded corners excessively — prefer subtle radius (4px to 8px) or sharp corners.
-- let the offset shadow clip or overlap adjacent cards.
-- turn it into a classroom dashboard with calendars and student tables unless the product actually needs that.
-- remove real proof, chapter information, or learning outcomes to make the design cleaner.
+- turn Minimalistic into a generic blank page with no proof, product signal, or clear action.
+- add decorative gradients, blurred blobs, glass panels, neumorphic surfaces, or busy background patterns.
+- use many competing accent colors outside app icons, brand marks, or real product assets.
+- nest content in excessive cards, bordered panels, or dense feature grids.
+- let floating logos overlap text, CTAs, navigation, or each other.
+- use low-contrast gray for important copy, labels, or controls.
+- make every element bold; restraint only works when hierarchy has clear contrast.
 
 ### Style Checklist
-- background reads as paper-like white, off-white, or cream with dark high-contrast text.
-- cards, CTAs, chapter rows, and mockups use thick dark borders with offset shadows.
-- the selected accent is used intentionally for CTA fills, badges, bullet squares, quote marks, or book covers.
-- the page includes strong learning structure: problem, outcomes, chapters, testimonials, FAQ, or equivalent sections.
-- headings are bold editorial serif or sans-serif with tight line height.
-- content stays practical and readable, not decorative.
-- the result feels like a premium ebook/course page with neo-brutalist discipline.
+- the first viewport has a clear centered message, strong typography, and compact actions.
+- navigation reads as a refined pill, not a generic full-width header.
+- trust logos, app icons, or metrics are present when the page needs credibility.
+- floating elements have enough space and never compete with the main text.
+- preview blocks are pale, rounded, and quiet rather than card-heavy.
+- black, white, and gray carry most of the interface, with accent used intentionally.
+- the result feels premium, sparse, useful, and deliberate rather than unfinished.
 
 ## Design Tokens
 Use semantic tokens first. Raw values from frontmatter are source values, not permission to scatter hex codes or one-off sizes through implementation.
 
 ### Color
-- Primary action color: #4f46e5.
-- Strong primary: #312e81. Use for high-emphasis text, selected state, or strong borders.
-- Soft primary: #c7d2fe. Use for subtle surfaces, selected backgrounds, or calm highlights.
-- Surface: #eef2ff.
-- Muted surface: #c7d2fe.
-- Text: #1e1b4b.
-- Border: #3730a3.
+- Primary action color: #52525b.
+- Strong primary: #18181b. Use for high-emphasis text, selected state, or strong borders.
+- Soft primary: #d4d4d8. Use for subtle surfaces, selected backgrounds, or calm highlights.
+- Surface: #fafafa.
+- Muted surface: #e4e4e7.
+- Text: #09090b.
+- Border: #27272a.
 - Success, warning, and danger are semantic states. Pair them with labels, icons, or position; never rely on color alone.
 - When moving from a dark theme to a light or warm theme, update inherited light text classes such as white, muted-white, or low-opacity foregrounds.
 - Do not apply one warm/cream/brown palette across the entire page without contrast, hierarchy, and content anchors.
 
 ### Text Selection
-- Use this style-specific `::selection` treatment for School. It should follow the selected color tokens and stay readable.
+- Use this style-specific `::selection` treatment for Minimalistic. It should follow the selected color tokens and stay readable.
 ```css
-/* School selection: workbook marker block. */
+/* Minimalistic selection: quiet editorial inversion. */
 ::selection {
-  background-color: #4f46e5;
-  color: #eef2ff;
-  text-shadow: 3px 3px 0 #3730a3;
+  background-color: #09090b;
+  color: #fafafa;
+  text-shadow: none;
 }
 ```
 - If the selected color changes, keep the same style behavior but re-check text/background contrast.
@@ -214,10 +209,10 @@ Use semantic tokens first. Raw values from frontmatter are source values, not pe
 - Do not finish with invisible text, hidden CTAs, empty hero areas, or decorative backgrounds replacing product content.
 
 ### Typography
-- Primary family: system-ui, -apple-system, Segoe UI, sans-serif.
-- Display family: system-ui, -apple-system, Segoe UI, sans-serif.
+- Primary family: Nunito Sans, system-ui, sans-serif.
+- Display family: Nunito Sans, system-ui, sans-serif.
 - Monospace family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace.
-- Allowed weights: 300, 400, 500, 600.
+- Allowed weights: 300, 400, 600, 700.
 - Default UI weight: 600.
 - Keep heading levels semantic. Visual size must follow layout importance, not HTML heading number.
 - Keep letter spacing at 0 by default. Use uppercase labels sparingly and only for short metadata.
@@ -271,12 +266,12 @@ Clear, concise, implementation-focused, low-jargon, and helpful without being de
 - define default, hover, active, focus-visible, disabled, loading, success, and error states.
 - design mobile-first, then enhance for tablet and desktop density.
 - keep implementation guidance portable across React, Vue, Svelte, plain HTML/CSS, and mobile UI stacks.
-- use paper backgrounds with dark navy/charcoal text and high contrast.
-- apply thick dark borders with offset shadows to cards, chapter rows, book covers, CTAs, and major section frames.
-- use the selected accent intentionally for primary CTAs, badges, bullet squares, and book/course cover fills.
-- create clear educational structure with chapter lists, lesson checklists, problem/why cards, testimonials, and FAQ blocks.
-- keep typography bold, clean, and editorial with strong headings and readable body copy.
-- preserve content rhythm with disciplined spacing, boxed sections, and clear reading order.
+- use white or off-white surfaces with black type and subtle gray supporting text.
+- create a focused hero with a product mark, large headline, short subcopy, and compact CTAs.
+- use pill navigation and pill CTAs when the product surface is marketing-oriented.
+- use quiet proof: grayscale logos, small trust labels, large central metrics, or floating brand icons.
+- keep visual assets sparse, real, and recognizable; one icon can carry more weight than several illustrations.
+- preserve clarity on mobile by simplifying floating elements into a small grid or hiding nonessential marks.
 
 ## Rules: Don't
 - use low-contrast text, hidden focus indicators, or color-only state communication.
@@ -285,14 +280,13 @@ Clear, concise, implementation-focused, low-jargon, and helpful without being de
 - mix unrelated visual metaphors in the same screen.
 - depend on framework-specific component names in design rules.
 - add decorative motion without reduced-motion fallbacks.
-- use gradients, textures, or decorative backgrounds.
-- add soft shadows, blur, or glassmorphism effects.
-- use too many accent colors or let the selected color replace the dark structural border.
-- make borders thin or invisible — the thick border is the core identity.
-- use rounded corners excessively — prefer subtle radius (4px to 8px) or sharp corners.
-- let the offset shadow clip or overlap adjacent cards.
-- turn it into a classroom dashboard with calendars and student tables unless the product actually needs that.
-- remove real proof, chapter information, or learning outcomes to make the design cleaner.
+- turn Minimalistic into a generic blank page with no proof, product signal, or clear action.
+- add decorative gradients, blurred blobs, glass panels, neumorphic surfaces, or busy background patterns.
+- use many competing accent colors outside app icons, brand marks, or real product assets.
+- nest content in excessive cards, bordered panels, or dense feature grids.
+- let floating logos overlap text, CTAs, navigation, or each other.
+- use low-contrast gray for important copy, labels, or controls.
+- make every element bold; restraint only works when hierarchy has clear contrast.
 
 ## AI Implementation Checklist
 - Read this file before changing UI, layout, component styling, or interaction behavior.

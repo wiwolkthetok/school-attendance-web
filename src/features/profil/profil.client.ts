@@ -1,9 +1,7 @@
     import {
       STUDENT_CLASS_OPTIONS,
       findCivitasByRef,
-      formatBirthDateIndo,
       getStudentProfileCompletionStatus,
-      parseBirthDateToIso,
       renderDefaultAvatarHtml,
       resolveDefaultAvatar,
       validateWhatsAppNumber,
@@ -1054,13 +1052,12 @@ export function initProfilPage() {
       let holidayNoticeHtml = "";
       if (isTodayHoliday) {
         holidayNoticeHtml += `
-          <div class="p-3.5 rounded-xl bg-rose-50/90 border border-rose-200/80 space-y-1">
+          <div class="py-3 first:pt-1 space-y-0.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase text-rose-700">Hari Ini Libur</span>
-              <span class="text-[11px] font-mono font-semibold text-rose-700">Tidak Ada KBM</span>
+              <span class="text-[10px] font-semibold uppercase text-[#f87171]">Libur</span>
+              <span class="text-[10px] font-mono text-[#a1a1aa]">Tanpa KBM</span>
             </div>
-            <h4 class="text-xs sm:text-sm font-bold text-rose-950">${escapeHtml(todayHolidayLabel)}</h4>
-            <p class="text-[11px] text-rose-700">Presensi siswa diliburkan dan otomatis bebas Alpa.</p>
+            <h4 class="text-xs font-semibold text-[#fafafa]">${escapeHtml(todayHolidayLabel)}</h4>
           </div>
         `;
       }
@@ -1072,14 +1069,12 @@ export function initProfilPage() {
                 ? fmtShortDate(h.startDate)
                 : `${fmtShortDate(h.startDate)} s/d ${fmtShortDate(h.endDate)}`;
             return `
-              <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[10px] font-bold uppercase text-amber-700">Libur Terdekat</span>
-                    <span class="text-[11px] font-mono text-amber-800">${escapeHtml(rangeTxt)}</span>
-                  </div>
-                  <div class="text-xs font-semibold text-slate-900 truncate mt-0.5">${escapeHtml(h.label)}</div>
+              <div class="py-3 first:pt-1 space-y-0.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-[10px] font-semibold uppercase text-[#fbbf24]">Libur Terdekat</span>
+                  <span class="text-[10px] font-mono text-[#a1a1aa]">${escapeHtml(rangeTxt)}</span>
                 </div>
+                <div class="text-xs font-semibold text-[#fafafa] truncate">${escapeHtml(h.label)}</div>
               </div>
             `;
           })
@@ -1098,30 +1093,22 @@ export function initProfilPage() {
 
       if (totalCount === 0 && !holidayNoticeHtml) {
         container.innerHTML = `
-          <div class="py-4 px-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-3 text-left">
-            <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg" aria-hidden="true">event_available</span>
-            </span>
-            <div>
-              <p class="text-xs font-bold text-slate-700">Tidak ada agenda kegiatan terdekat</p>
-              <p class="text-[11px] text-slate-600 mt-0.5">Jadwal ujian, rapat, atau pengumuman libur sekolah akan tampil di sini.</p>
-            </div>
-          </div>
+          <p class="py-6 text-center text-xs font-normal text-[#a1a1aa]">Tidak ada agenda</p>
         `;
         return;
       }
 
       const renderCard = (item: any, isPast: boolean) => {
-        let catBg = "text-teal-700";
+        let catBg = "text-[#d4d4d8]";
         let catName = "KBM";
         if (item.category === "rapat") {
-          catBg = "text-rose-700";
+          catBg = "text-[#f87171]";
           catName = "Rapat";
         } else if (item.category === "lsp") {
-          catBg = "text-purple-700";
+          catBg = "text-[#d4d4d8]";
           catName = "UKK";
         } else if (item.category === "khusus") {
-          catBg = "text-amber-700";
+          catBg = "text-[#fbbf24]";
           catName = "Khusus";
         }
 
@@ -1135,7 +1122,7 @@ export function initProfilPage() {
         let countdownBadge = "";
         if (isPast) {
           countdownBadge =
-            '<span class="text-[10px] font-bold text-slate-500">Selesai</span>';
+            '<span class="text-[10px] font-semibold text-[#a1a1aa]">Selesai</span>';
         } else {
           const startStr = item.startDate || item.date || "";
           const endStr = item.endDate || startStr;
@@ -1152,12 +1139,12 @@ export function initProfilPage() {
 
             if (diffStart <= 0 && diffEnd >= 0) {
               const label = isMultiDay ? "Berlangsung" : "Hari Ini";
-              countdownBadge = `<span class="text-[10px] font-bold text-emerald-700">${label}</span>`;
+              countdownBadge = `<span class="text-[10px] font-semibold text-[#4ade80]">${label}</span>`;
             } else if (diffStart === 1) {
               countdownBadge =
-                '<span class="text-[10px] font-bold text-blue-700">Besok</span>';
+                '<span class="text-[10px] font-semibold text-[#d4d4d8]">Besok</span>';
             } else if (diffStart > 1) {
-              countdownBadge = `<span class="text-[10px] font-bold text-indigo-700">H-${diffStart}</span>`;
+              countdownBadge = `<span class="text-[10px] font-semibold text-[#d4d4d8]">H-${diffStart}</span>`;
             }
           }
         }
@@ -1165,48 +1152,44 @@ export function initProfilPage() {
         const leadDays = Number(item.notifyLeadDays ?? 0);
         const leadNotice =
           !isSiswaViewer && !isGuruVis && leadDays > 0
-            ? `<span class="text-[10px] font-semibold text-slate-600">H-${leadDays} Siswa</span>`
+            ? `<span class="text-[10px] font-semibold text-[#a1a1aa]">H-${leadDays}</span>`
             : "";
 
         const cardClass = isPast
-          ? "p-3.5 rounded-2xl bg-slate-50/50 border border-slate-200/60 opacity-75 hover:opacity-100 hover:bg-white hover:border-slate-300 transition-all space-y-1.5"
-          : "p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/70 hover:bg-white hover:border-slate-300 hover:shadow-xs transition-all space-y-1.5";
+          ? "py-3 first:pt-1 space-y-1 opacity-70"
+          : "py-3 first:pt-1 space-y-1";
 
         const titleClass = isPast
-          ? "text-xs font-semibold text-slate-600 leading-snug"
-          : "text-xs font-bold text-slate-900 leading-snug";
+          ? "text-xs font-normal text-[#a1a1aa] leading-snug"
+          : "text-xs font-semibold text-[#fafafa] leading-snug";
 
         return `
           <div class="${cardClass}">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-2 flex-wrap text-[10px]">
-                <span class="font-bold uppercase ${catBg}">
+                <span class="font-semibold uppercase ${catBg}">
                   ${catName}
                 </span>
-                ${countdownBadge ? `<span class="text-slate-300">•</span>${countdownBadge}` : ""}
+                ${countdownBadge}
                 ${
                   !isSiswaViewer
                     ? isGuruVis
-                      ? '<span class="text-slate-300">•</span><span class="font-bold text-amber-800 flex items-center gap-0.5"><span class="material-symbols-outlined text-[11px]">lock</span>Khusus Guru</span>'
-                      : '<span class="text-slate-300">•</span><span class="font-bold text-blue-700">Publik</span>'
+                      ? '<span class="font-semibold text-[#fbbf24]">Guru</span>'
+                      : '<span class="font-semibold text-[#a1a1aa]">Publik</span>'
                     : ""
                 }
-                ${leadNotice ? `<span class="text-slate-300">•</span>${leadNotice}` : ""}
-                ${isMultiDay ? '<span class="text-slate-300">•</span><span class="font-bold text-purple-700">Multi Hari</span>' : ""}
+                ${leadNotice}
               </div>
-              <span class="text-[11px] font-mono font-bold text-slate-500">
-                ${escapeHtml(item.timeStart)} - ${escapeHtml(item.timeEnd)} WIB
+              <span class="text-[10px] font-mono text-[#a1a1aa]">
+                ${escapeHtml(item.timeStart)} - ${escapeHtml(item.timeEnd)}
               </span>
             </div>
             <h4 class="${titleClass}">
               ${escapeHtml(item.title)}
             </h4>
-            <div class="text-[11px] text-slate-500 flex items-center gap-2 pt-0.5">
-              <span class="font-medium">📅 ${escapeHtml(dateDisplay)}</span>
-              <span class="text-slate-300">•</span>
-              <span class="truncate">📍 ${escapeHtml(item.room || "SMK")}</span>
-              <span class="text-slate-300">•</span>
-              <span class="font-bold text-slate-700 truncate">${escapeHtml(item.classTarget || "Semua")}</span>
+            <div class="text-[11px] text-[#a1a1aa] flex items-center gap-2 flex-wrap">
+              <span class="font-mono">${escapeHtml(dateDisplay)}</span>
+              <span class="truncate">${escapeHtml(item.room || "SMK")}</span>
             </div>
           </div>
         `;
@@ -1784,15 +1767,16 @@ export function initProfilPage() {
         );
         if (attendanceCardEl) {
           const cardBgMap: Record<string, string> = {
-            neutral: "bg-slate-100/90 border-slate-200/90 text-slate-900",
-            good: "bg-emerald-50/90 border-emerald-200 text-emerald-950",
-            warn: "bg-amber-50/90 border-amber-200 text-amber-950",
-            bad: "bg-rose-50/90 border-rose-200 text-rose-950",
-            izin: "bg-violet-50/90 border-violet-200 text-violet-950",
-            holiday: "bg-sky-50/90 border-sky-200 text-sky-950",
+            neutral: "bg-[#18181b] border-[#27272a] text-[#fafafa]",
+            good: "bg-[#18181b] border-[#16A34A]/60 text-[#fafafa]",
+            warn: "bg-[#18181b] border-[#D97706]/60 text-[#fafafa]",
+            bad: "bg-[#18181b] border-[#DC2626]/60 text-[#fafafa]",
+            izin: "bg-[#18181b] border-[#52525b] text-[#fafafa]",
+            holiday: "bg-[#18181b] border-[#52525b] text-[#fafafa]",
           };
           const toneStyle = cardBgMap[opts.tone] || cardBgMap.neutral;
-          attendanceCardEl.className = `rounded-2xl p-3.5 flex flex-col justify-between min-h-[168px] border shadow-xs select-none transition-colors duration-200 ${toneStyle}`;
+          attendanceCardEl.dataset.tone = opts.tone;
+          attendanceCardEl.className = `rounded-[12px] p-4 flex flex-col justify-between min-h-[168px] border select-none transition-colors duration-[180ms] ${toneStyle}`;
         }
         if (stampEl) {
           const sKey =
@@ -1951,17 +1935,17 @@ export function initProfilPage() {
         const recentThree = [...civitasLogs].reverse().slice(0, 3);
         if (recentThree.length === 0) {
           bioRecentLogsList.innerHTML = `
-            <p class="text-center text-sm font-semibold text-slate-400 py-6">Belum ada aktifitas</p>
+            <p class="text-center text-sm font-normal text-[#a1a1aa] py-6">Belum ada aktifitas</p>
           `;
         } else {
           bioRecentLogsList.innerHTML = recentThree
             .map((log: any) => {
               const sessionTxt = log.type === "pulang" ? "Pulang" : "Masuk";
               return `
-                <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/80 flex items-center justify-between gap-2.5">
+                <div class="p-3 rounded-[8px] bg-[#27272a]/70 border border-[#3f3f46] flex items-center justify-between gap-2.5">
                   <div class="min-w-0">
-                    <p class="text-xs font-bold text-slate-900 truncate">Presensi ${escapeHtml(sessionTxt)} • ${escapeHtml(log.time || "-")} WIB</p>
-                    <p class="text-[11px] text-slate-600 font-mono truncate mt-0.5">${escapeHtml(log.date || "-")}</p>
+                    <p class="text-xs font-semibold text-[#fafafa] truncate">Presensi ${escapeHtml(sessionTxt)} • ${escapeHtml(log.time || "-")} WIB</p>
+                    <p class="text-[11px] text-[#a1a1aa] font-mono truncate mt-0.5">${escapeHtml(log.date || "-")}</p>
                   </div>
                   ${renderRectStamp(log.status || "Hadir", log.status || "hadir")}
                 </div>
@@ -2284,29 +2268,29 @@ export function initProfilPage() {
             key: "hadir",
             label: "HADIR",
             rank: 1,
-            border: "border-emerald-200",
-            bg: "bg-emerald-50/80",
+            border: "border-[#27272a]",
+            bg: "bg-[#09090b]",
           },
           terlambat: {
             key: "terlambat",
             label: "TERLAMBAT",
             rank: 2,
-            border: "border-amber-200",
-            bg: "bg-amber-50/80",
+            border: "border-[#27272a]",
+            bg: "bg-[#09090b]",
           },
           alpa: {
             key: "alpa",
             label: "ALPA",
             rank: 3,
-            border: "border-slate-300",
-            bg: "bg-slate-100/90",
+            border: "border-[#27272a]",
+            bg: "bg-[#09090b]",
           },
           bolos: {
             key: "bolos",
             label: "BOLOS",
             rank: 4,
-            border: "border-rose-200",
-            bg: "bg-rose-50/80",
+            border: "border-[#27272a]",
+            bg: "bg-[#09090b]",
           },
         };
 
@@ -2344,19 +2328,19 @@ export function initProfilPage() {
           tlHistoryBadge.textContent =
             dailyCards.length > 0 ? `${dailyCards.length} Hari` : "0 Hari";
           tlHistoryBadge.className =
-            "text-[10px] font-mono font-semibold uppercase text-slate-600 whitespace-nowrap";
+            "text-[11px] font-mono font-normal text-[#a1a1aa] whitespace-nowrap";
         }
 
         if (!tlHistoryList) return;
         if (dailyCards.length === 0) {
-          tlHistoryList.className = "py-10 text-center";
+          tlHistoryList.className = "py-12 text-center";
           tlHistoryList.innerHTML =
-            '<p class="text-sm sm:text-base font-semibold text-slate-400">Belum ada aktifitas</p>';
+            '<p class="text-sm font-normal text-[#a1a1aa]">Belum ada aktifitas</p>';
           return;
         }
 
         tlHistoryList.className =
-          "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 pt-2.5";
+          "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3";
         tlHistoryList.innerHTML = dailyCards
           .map((item) => {
             const dateLabel = (() => {
@@ -2371,16 +2355,16 @@ export function initProfilPage() {
                 return item.date;
               }
             })();
-            const footerText = isGuru ? "Aktif" : `Poin ( ${activePts} / 100 )`;
+            const footerText = isGuru ? "Aktif" : `Poin ${activePts} / 100`;
             return `
-              <div class="relative aspect-square rounded-2xl border ${item.border} ${item.bg} p-3 pt-4 flex flex-col items-center justify-between text-center select-none">
-                <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full border ${item.border} bg-white text-[10px] font-mono font-bold text-slate-700 leading-none whitespace-nowrap">
+              <div data-tone="${escapeHtml(item.key)}" class="aspect-square rounded-[8px] border ${item.border} ${item.bg} p-3 flex flex-col items-center justify-between text-center select-none">
+                <span class="text-[11px] font-mono font-normal text-[#a1a1aa] leading-none whitespace-nowrap">
                   ${escapeHtml(dateLabel)}
                 </span>
                 <div class="flex-1 flex items-center justify-center">
                   ${renderRoundStamp(item.label, item.key, "w-20 h-20")}
                 </div>
-                <span class="text-[11px] font-mono font-bold text-slate-700 whitespace-nowrap">
+                <span class="text-[11px] font-mono font-normal text-[#d4d4d8] whitespace-nowrap">
                   ${escapeHtml(footerText)}
                 </span>
               </div>
@@ -2634,26 +2618,26 @@ export function initProfilPage() {
           }
         }
 
-        // 2. Update Big Points Circle
+        // 2. Update Big Points Display (Minimalistic Dark)
         if (poinDisplayVal) poinDisplayVal.textContent = String(points);
         if (circleContainer) {
           const baseCircleCls =
-            "w-44 h-44 sm:w-48 sm:h-48 rounded-full border-4 bg-white shadow-sm flex flex-col items-center justify-center text-center p-4 transition-all";
+            "flex flex-col items-center justify-center text-center rounded-[12px] border bg-[#09090b] px-10 py-7 min-w-[240px] transition-colors duration-[180ms]";
           if (points >= 50) {
-            circleContainer.className = `${baseCircleCls} border-emerald-500/30`;
+            circleContainer.className = `${baseCircleCls} border-[#27272a]`;
             if (poinDisplayVal)
               poinDisplayVal.className =
-                "text-4xl sm:text-5xl font-black text-emerald-600 font-mono leading-none mt-1";
+                "text-6xl sm:text-7xl font-bold font-mono text-[#4ade80] leading-none mt-2";
           } else if (points >= 10) {
-            circleContainer.className = `${baseCircleCls} border-amber-500/40`;
+            circleContainer.className = `${baseCircleCls} border-[#d97706]/50`;
             if (poinDisplayVal)
               poinDisplayVal.className =
-                "text-4xl sm:text-5xl font-black text-amber-700 font-mono leading-none mt-1";
+                "text-6xl sm:text-7xl font-bold font-mono text-[#fbbf24] leading-none mt-2";
           } else {
-            circleContainer.className = `${baseCircleCls} border-rose-500/40`;
+            circleContainer.className = `${baseCircleCls} border-[#dc2626]/50`;
             if (poinDisplayVal)
               poinDisplayVal.className =
-                "text-4xl sm:text-5xl font-black text-rose-700 font-mono leading-none mt-1";
+                "text-6xl sm:text-7xl font-bold font-mono text-[#f87171] leading-none mt-2";
           }
         }
 
@@ -2725,23 +2709,23 @@ export function initProfilPage() {
           const spSuffix = spInfo.spBadge ? ` • ${spInfo.spBadge}` : "";
           if (points <= 0) {
             poinStatusPill.className =
-              "text-[11px] font-mono font-bold text-rose-700 inline-block";
+              "text-xs font-semibold text-[#f87171] mt-4 inline-block";
             poinStatusPill.textContent = `Akses Terkunci${spSuffix}`;
           } else if (spInfo.spBk || points < 10) {
             poinStatusPill.className =
-              "text-[11px] font-mono font-semibold text-rose-700 inline-block";
+              "text-xs font-semibold text-[#f87171] mt-4 inline-block";
             poinStatusPill.textContent = `${points < 10 ? "Kritis" : "Pembinaan"} (${points} Poin)${spSuffix}`;
           } else if (spInfo.spWali || points < 50) {
             poinStatusPill.className =
-              "text-[11px] font-mono font-semibold text-amber-700 inline-block";
+              "text-xs font-semibold text-[#fbbf24] mt-4 inline-block";
             poinStatusPill.textContent = `Peringatan (${points} Poin)${spSuffix}`;
           } else if (points === 100) {
             poinStatusPill.className =
-              "text-[11px] font-mono font-semibold text-emerald-700 inline-block";
+              "text-xs font-semibold text-[#4ade80] mt-4 inline-block";
             poinStatusPill.textContent = "Status: Disiplin (100 Poin)";
           } else {
             poinStatusPill.className =
-              "text-[11px] font-mono font-semibold text-blue-700 inline-block";
+              "text-xs font-semibold text-[#d4d4d8] mt-4 inline-block";
             poinStatusPill.textContent = `Status: Aktif (${points} Poin)`;
           }
         }
@@ -2764,14 +2748,9 @@ export function initProfilPage() {
         if (poinHistoryContainer) {
           if (deductions.length === 0) {
             poinHistoryContainer.innerHTML = `
-              <div class="p-3.5 rounded-lg bg-slate-50/70 border border-slate-200/60 flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-base">verified</span>
-                </div>
-                <div class="text-xs space-y-0.5">
-                  <p class="font-bold text-slate-800">Catatan Poin Bersih</p>
-                  <p class="text-slate-500 text-[11px]">Siswa hadir tepat waktu tanpa catatan pengurangan poin semester ini.</p>
-                </div>
+              <div class="py-8 text-center">
+                <p class="text-sm font-semibold text-[#d4d4d8]">Catatan Poin Bersih</p>
+                <p class="text-xs text-[#a1a1aa] mt-1">Tidak ada pengurangan poin pada semester ini.</p>
               </div>
             `;
           } else {
@@ -2810,35 +2789,20 @@ export function initProfilPage() {
                 } catch {}
 
                 return `
-                <div class="p-3.5 rounded-lg bg-white border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-colors space-y-2">
+                <div class="p-3.5 rounded-[8px] bg-[#09090b] border border-[#27272a] space-y-1.5">
                   <div class="flex items-center justify-between gap-2 flex-wrap">
                     <div class="flex items-center gap-2">
-                      <span class="w-6 h-6 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-xs font-mono font-bold flex items-center justify-center">
-                        #${deductions.length - idx}
-                      </span>
-                      <span class="text-xs font-bold text-slate-800">${formattedDate}</span>
-                      <span class="text-[11px] font-mono text-slate-400">• ${d.time} WIB</span>
+                      <span class="text-xs font-mono text-[#a1a1aa]">#${deductions.length - idx}</span>
+                      <span class="text-xs font-semibold text-[#fafafa]">${formattedDate}</span>
+                      <span class="text-[11px] font-mono text-[#a1a1aa]">• ${d.time} WIB</span>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                      <span class="text-[10px] font-mono font-bold ${d.minutesLate > 0 ? "text-amber-700" : "text-rose-700"}">
-                        ${dedBadgeLabel}
-                      </span>
-                      <span class="text-[10px] font-mono font-bold text-rose-700">
-                        -${d.pointsDeducted} Poin
-                      </span>
-                      <span class="text-[10px] font-mono font-medium text-slate-600">
-                        Sisa ${d.remainingPoints ?? "-"} Poin
-                      </span>
+                    <div class="flex items-center gap-2 text-[11px] font-mono">
+                      <span class="${d.minutesLate > 0 ? "text-[#fbbf24]" : "text-[#f87171]"}">${dedBadgeLabel}</span>
+                      <span class="font-semibold text-[#f87171]">-${d.pointsDeducted}</span>
+                      <span class="text-[#a1a1aa]">Sisa ${d.remainingPoints ?? "-"}</span>
                     </div>
                   </div>
-
-                  <!-- Alasan / Keterangan Sebab Poin Berkurang -->
-                  <div class="p-2 rounded-md bg-slate-50 border border-slate-200/60 text-xs text-slate-600 flex items-start gap-2">
-                    <span class="material-symbols-outlined text-rose-500 text-sm shrink-0 mt-0.5">report_problem</span>
-                    <div class="min-w-0">
-                      <p class="text-[11px] text-slate-600">${escapeHtml(d.reason)}</p>
-                    </div>
-                  </div>
+                  <p class="text-xs text-[#d4d4d8]">${escapeHtml(d.reason)}</p>
                 </div>
               `;
               })
@@ -3122,10 +3086,9 @@ export function initProfilPage() {
       if (myPermContainer) {
         if (civitasPerms.length === 0) {
           myPermContainer.innerHTML = `
-            <div class="p-6 rounded-xl bg-slate-50 border border-slate-200/80 text-center text-xs text-slate-500">
-              <span class="material-symbols-outlined text-3xl text-slate-400 block mb-1">note_alt</span>
-              Belum ada riwayat permohonan izin yang diajukan. Silahkan isi formulir di atas untuk mengajukan izin baru.
-            </div>
+            <p class="py-8 text-center text-sm text-[#a1a1aa]">
+              Belum ada riwayat pengajuan izin
+            </p>
           `;
         } else {
           myPermContainer.innerHTML = civitasPerms
@@ -3149,16 +3112,9 @@ export function initProfilPage() {
                 : isDisp
                   ? "assignment_turned_in"
                   : "family_restroom";
-              const catBadgeBg = isSakit
-                ? "bg-amber-50 text-amber-700 border-amber-200/80"
-                : isDisp
-                  ? "bg-purple-50 text-purple-700 border-purple-200/80"
-                  : "bg-blue-50 text-blue-700 border-blue-200/80";
-              const catTextCls = isSakit
-                ? "text-amber-700"
-                : isDisp
-                  ? "text-purple-700"
-                  : "text-blue-700";
+              const catBadgeBg =
+                "bg-[#18181b] text-[#d4d4d8] border-[#27272a]";
+              const catTextCls = "text-[#d4d4d8]";
               const catLabel = isSakit
                 ? "Sakit"
                 : isDisp
@@ -3166,22 +3122,22 @@ export function initProfilPage() {
                   : "Keluarga";
 
               return `
-              <div class="p-4 sm:p-4.5 rounded-xl bg-white border border-slate-200/80 hover:border-slate-300 transition-all space-y-3 shadow-xs" id="perm-card-${p.id}">
+              <div class="p-4 rounded-[8px] bg-[#09090b] border border-[#27272a] hover:border-[#3f3f46] transition-colors space-y-3" id="perm-card-${p.id}">
                 <div class="flex items-start justify-between gap-3 flex-wrap">
                   <div class="flex items-start gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl ${catBadgeBg} border flex items-center justify-center shrink-0 mt-0.5">
-                      <span class="material-symbols-outlined text-lg">${catIcon}</span>
+                    <div class="w-9 h-9 rounded-[8px] ${catBadgeBg} border flex items-center justify-center shrink-0 mt-0.5">
+                      <span class="material-symbols-outlined text-base">${catIcon}</span>
                     </div>
                     <div class="space-y-1 min-w-0">
                       <div class="flex items-center gap-2 flex-wrap">
-                        <span class="font-mono text-[10px] font-semibold text-slate-400">${escapeHtml(p.id)}</span>
-                        <span class="text-[10px] font-bold ${catTextCls}">${catLabel}</span>
+                        <span class="font-mono text-[10px] text-[#a1a1aa]">${escapeHtml(p.id)}</span>
+                        <span class="text-[11px] font-semibold ${catTextCls}">${catLabel}</span>
                         ${statusBadge}
-                        ${p.jurusan ? `<span class="text-[10px] font-bold text-blue-700 uppercase">${escapeHtml(p.jurusan)}</span>` : ""}
+                        ${p.jurusan ? `<span class="text-[10px] font-semibold text-[#a1a1aa] uppercase">${escapeHtml(p.jurusan)}</span>` : ""}
                       </div>
-                      <h4 class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(p.title || "Alasan Permohonan Izin")}</h4>
-                      <p class="text-[11px] text-slate-500 font-mono">
-                        Rentang: <strong class="text-slate-700">${escapeHtml(p.startDate)}</strong> s/d <strong class="text-slate-700">${escapeHtml(p.endDate || p.startDate)}</strong> (${p.daysCount || 1} Hari)
+                      <h4 class="text-xs sm:text-sm font-semibold text-[#fafafa]">${escapeHtml(p.title || "Alasan Permohonan Izin")}</h4>
+                      <p class="text-[11px] text-[#a1a1aa] font-mono">
+                        <strong class="text-[#d4d4d8]">${escapeHtml(p.startDate)}</strong> s/d <strong class="text-[#d4d4d8]">${escapeHtml(p.endDate || p.startDate)}</strong> (${p.daysCount || 1} Hari)
                       </p>
                     </div>
                   </div>
@@ -3193,19 +3149,17 @@ export function initProfilPage() {
                         ? `
                       <button
                         type="button"
-                        class="btn-edit-my-perm px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition flex items-center gap-1 cursor-pointer"
+                        class="btn-edit-my-perm px-3 py-1.5 rounded-[8px] bg-[#18181b] hover:bg-[#27272a] text-[#d4d4d8] border border-[#27272a] text-xs font-semibold transition-colors cursor-pointer"
                         data-id="${p.id}"
                       >
-                        <span class="material-symbols-outlined text-sm text-slate-500">edit</span>
-                        <span>Edit</span>
+                        Edit
                       </button>
                       <button
                         type="button"
-                        class="btn-delete-my-perm px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition flex items-center gap-1 cursor-pointer"
+                        class="btn-delete-my-perm px-3 py-1.5 rounded-[8px] bg-[#18181b] hover:bg-[#27272a] text-[#f87171] border border-[#27272a] text-xs font-semibold transition-colors cursor-pointer"
                         data-id="${p.id}"
                       >
-                        <span class="material-symbols-outlined text-sm">delete</span>
-                        <span>Batalkan</span>
+                        Batalkan
                       </button>
                     `
                         : `
@@ -4111,20 +4065,20 @@ export function initProfilPage() {
           if (!circle || !text) return;
           if (state === "active") {
             circle.className =
-              "w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all bg-blue-600 text-white shadow-xs";
+              "w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold transition-colors bg-[#fafafa] text-[#09090b]";
             circle.innerHTML = `${num}`;
-            text.className = "text-[10px] font-semibold text-blue-600";
+            text.className = "text-[11px] font-semibold text-[#fafafa]";
           } else if (state === "done") {
             circle.className =
-              "w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all bg-emerald-600 text-white shadow-xs";
+              "w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold transition-colors bg-[#27272a] text-[#4ade80] border border-[#3f3f46]";
             circle.innerHTML =
               '<span class="material-symbols-outlined text-sm">check</span>';
-            text.className = "text-[10px] font-medium text-emerald-700";
+            text.className = "text-[11px] font-normal text-[#d4d4d8]";
           } else {
             circle.className =
-              "w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all bg-slate-100 text-slate-500 border border-slate-200";
+              "w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold transition-colors bg-[#09090b] text-[#a1a1aa] border border-[#27272a]";
             circle.innerHTML = `${num}`;
-            text.className = "text-[10px] font-medium text-slate-400";
+            text.className = "text-[11px] font-normal text-[#a1a1aa]";
           }
         };
 
@@ -4598,24 +4552,24 @@ export function initProfilPage() {
           const chev = b.querySelector(".material-symbols-outlined:last-child");
           if (isTarget) {
             b.className =
-              "profile-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors text-left cursor-pointer bg-slate-100 text-slate-900 border border-slate-200/80 shadow-2xs";
+              "profile-nav-btn active is-revealed w-full flex items-center justify-between px-3.5 py-2.5 rounded-[8px] text-xs font-semibold transition-colors text-left cursor-pointer bg-[#27272a] text-[#fafafa]";
             if (icon)
               icon.className =
-                "material-symbols-outlined text-[17px] text-blue-600";
+                "material-symbols-outlined text-[17px] text-[#fafafa]";
             if (chev) {
               chev.className =
-                "material-symbols-outlined text-xs text-slate-400";
+                "material-symbols-outlined text-xs text-[#d4d4d8]";
               (chev as HTMLElement).style.opacity = "1";
             }
           } else {
             b.className =
-              "profile-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50";
+              "profile-nav-btn is-revealed w-full flex items-center justify-between px-3.5 py-2.5 rounded-[8px] text-xs font-medium transition-colors text-left cursor-pointer text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/60";
             if (icon)
               icon.className =
-                "material-symbols-outlined text-[17px] text-slate-500";
+                "material-symbols-outlined text-[17px] text-[#71717a]";
             if (chev) {
               chev.className =
-                "material-symbols-outlined text-xs text-slate-400";
+                "material-symbols-outlined text-xs text-[#71717a]";
               (chev as HTMLElement).style.opacity = "0.6";
             }
           }
@@ -4625,8 +4579,8 @@ export function initProfilPage() {
           const b = btn as HTMLElement;
           const isTarget = b.dataset.target === targetId;
           b.className = isTarget
-            ? "profile-top-nav-btn active min-h-[40px] px-3 py-1.5 text-xs font-bold text-slate-900 border-b-2 border-[#081734] transition-colors cursor-pointer whitespace-nowrap"
-            : "profile-top-nav-btn min-h-[40px] px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition-colors cursor-pointer whitespace-nowrap";
+            ? "profile-top-nav-btn active min-h-[40px] px-3 py-1.5 text-xs font-semibold text-[#fafafa] border-b-2 border-[#fafafa] transition-colors duration-[180ms] cursor-pointer whitespace-nowrap"
+            : "profile-top-nav-btn min-h-[40px] px-3 py-1.5 text-xs font-normal text-[#a1a1aa] hover:text-[#fafafa] border-b-2 border-transparent transition-colors duration-[180ms] cursor-pointer whitespace-nowrap";
         });
 
         sections.forEach((sec) => {
@@ -4649,22 +4603,22 @@ export function initProfilPage() {
           if (isTarget) {
             if (box) {
               box.className =
-                "bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 bg-blue-100 text-blue-700 shadow-2xs ease-[cubic-bezier(0.32,0.72,0,1)]";
+                "bnav-icon-box w-11 h-7 rounded-[8px] flex items-center justify-center transition-colors duration-[180ms] bg-[#27272a] text-[#fafafa]";
             }
             if (icon) icon.classList.add("font-bold");
             if (label) {
               label.className =
-                "bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-blue-700 font-bold mt-1";
+                "bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-[180ms] whitespace-nowrap text-[#fafafa] font-semibold mt-1";
             }
           } else {
             if (box) {
               box.className =
-                "bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-slate-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]";
+                "bnav-icon-box w-11 h-7 rounded-[8px] flex items-center justify-center transition-colors duration-[180ms] text-[#a1a1aa] group-hover:text-[#fafafa] group-hover:bg-[#27272a]";
             }
             if (icon) icon.classList.remove("font-bold");
             if (label) {
               label.className =
-                "bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-slate-500 font-medium group-hover:text-slate-700 mt-1";
+                "bnav-label text-[9.5px] tracking-tight leading-tight transition-colors duration-[180ms] whitespace-nowrap text-[#a1a1aa] font-normal group-hover:text-[#fafafa] mt-1";
             }
           }
         });
@@ -5080,7 +5034,6 @@ export function initProfilPage() {
     // ================= INTERACTIVE 1-BY-1 ROBOT ONBOARDING WIZARD =================
     let onbQueue: string[] = [];
     let onbIndex = 0;
-    let onbTotalSteps = 0;
     let onbActive = false;
     let onbCompleted = false;
     let onbSelectedCat = "rpl";
@@ -5093,7 +5046,6 @@ export function initProfilPage() {
     const onbWelcomeStage = document.getElementById("onboarding-welcome-stage");
     const onbWelcomeTitle = document.getElementById("onb-welcome-title");
     const onbWelcomeSub = document.getElementById("onb-welcome-sub");
-    const onbWelcomeProgress = document.getElementById("onb-welcome-progress");
     const onbModal = document.getElementById("onboarding-robot-modal");
     const onbRobotShell = document.getElementById("onb-robot-shell");
     const onbSpeechEl = document.getElementById("onb-robot-speech");
@@ -5164,269 +5116,261 @@ export function initProfilPage() {
       }
     }
 
-    function renderOnbClassPicker(cat: "rpl" | "akl", selectedClass: string) {
-      const classes =
-        cat === "akl" ? STUDENT_CLASS_OPTIONS.akl : STUDENT_CLASS_OPTIONS.rpl;
-      const box = document.getElementById("onb-class-choices");
-      if (!box) return;
-      box.innerHTML = classes
-        .map((cls) => {
-          const active = cls === selectedClass;
-          return `<button type="button" data-onb-cls="${cls}" class="onb-cls-btn min-h-[46px] px-3 py-2 rounded-xl border text-xs font-bold transition-all ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer ${
-            active
-              ? "bg-blue-600 text-white border-blue-600 shadow-xs"
-              : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
-          }">${cls}</button>`;
-        })
-        .join("");
-      box.querySelectorAll(".onb-cls-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          clearOnbError();
-          onbSelectedClass = (btn as HTMLElement).dataset.onbCls || "";
-          renderOnbClassPicker(
-            onbSelectedCat as "rpl" | "akl",
-            onbSelectedClass,
-          );
-        });
-      });
-    }
-
     function renderOnbStep() {
       clearOnbError();
-      const field = onbQueue[onbIndex];
-      const firstName = (currentCivitas?.name || "Siswa")
-        .trim()
-        .split(/\s+/)[0];
-      if (!field) {
-        finishOnbWizard(firstName);
-        return;
-      }
-
-      const stepNum = Math.min(onbIndex + 1, onbTotalSteps);
-      const pct = Math.max(
-        10,
-        Math.round((stepNum / Math.max(1, onbTotalSteps)) * 100),
-      );
-      if (onbStepPill)
-        onbStepPill.textContent = `Langkah ${stepNum} / ${onbTotalSteps}`;
-      if (onbProgressBar) onbProgressBar.style.width = `${pct}%`;
-
-      if (onbBtnSkip) {
-        onbBtnSkip.classList.toggle("hidden", field !== "email");
-      }
-      if (onbBtnNextLabel) {
-        onbBtnNextLabel.textContent =
-          onbIndex === onbQueue.length - 1 ? "Simpan & Selesai" : "Lanjut";
-      }
-      if (onbBtnNextIcon) {
-        onbBtnNextIcon.textContent =
-          onbIndex === onbQueue.length - 1 ? "check_circle" : "arrow_forward";
-      }
-
       if (!onbStageBody) return;
 
-      if (field === "className") {
-        const lockedMajor =
-          currentCivitas?.category === "rpl" ||
-          currentCivitas?.category === "akl"
-            ? currentCivitas.category
-            : "";
-        onbSelectedCat =
-          lockedMajor || (currentCivitas?.category === "akl" ? "akl" : "rpl");
-        onbSelectedClass = currentCivitas?.className || "";
-        const majorFullName =
-          onbSelectedCat === "akl"
-            ? "Akuntansi & Keuangan Lembaga (AKL)"
-            : "Rekayasa Perangkat Lunak (RPL)";
+      const civ = currentCivitas || {};
+      const lockedMajor =
+        civ.category === "rpl" || civ.category === "akl" ? civ.category : "";
+      onbSelectedCat = lockedMajor || (civ.category === "akl" ? "akl" : "rpl");
+      onbSelectedClass = "";
+      onbSelectedGender = "";
+      const isoBirth = "";
+      const initAddr = "";
+      const initEmail = "";
+      const initNisn = "";
+      const initPhone = "";
 
-        setOnbRobotState(
-          "talk",
-          lockedMajor
-            ? `Halo ${firstName}! Kamu terdaftar di jurusan ${lockedMajor.toUpperCase()}. Sekarang pilih kelasmu.`
-            : `Halo ${firstName}! Kamu masuk jurusan dan kelas mana sekarang?`,
-        );
+      if (onbBtnSkip) onbBtnSkip.classList.add("hidden");
+      if (onbBtnNextLabel) onbBtnNextLabel.textContent = "Simpan & Selesai";
+      if (onbBtnNextIcon) onbBtnNextIcon.textContent = "check_circle";
 
-        const majorBlock = lockedMajor
-          ? `
-            <div class="rounded-xl bg-blue-50/70 border border-blue-200/80 px-3.5 py-2.5 flex items-center justify-between gap-2">
-              <span class="text-xs font-medium text-slate-600">Jurusan Terdaftar</span>
-              <span class="text-xs font-bold text-blue-900">${majorFullName}</span>
-            </div>`
-          : `
+      const classes =
+        onbSelectedCat === "akl"
+          ? STUDENT_CLASS_OPTIONS.akl
+          : STUDENT_CLASS_OPTIONS.rpl;
+
+      const clsBtnHtml = (selected: string) =>
+        classes
+          .map((cls) => {
+            const active = cls === selected;
+            const shortLabel = cls.split(/\s+/)[0] || cls;
+            return `<button type="button" data-onb-cls="${cls}" class="onb-cls-btn min-h-[44px] px-3 py-2 rounded-[8px] border text-sm font-semibold transition-colors cursor-pointer ${
+              active
+                ? "bg-[#fafafa] text-[#09090b] border-[#fafafa]"
+                : "bg-[#09090b] text-[#d4d4d8] border-[#27272a] hover:border-[#52525b]"
+            }">${shortLabel}</button>`;
+          })
+          .join("");
+
+      const genderBtnHtml = (selected: string) => `
+        <button type="button" data-onb-gender="L" class="onb-gender-btn min-h-[44px] px-3 py-2 rounded-[8px] border text-xs font-semibold transition-colors cursor-pointer ${
+          selected === "L"
+            ? "bg-[#fafafa] text-[#09090b] border-[#fafafa]"
+            : "bg-[#09090b] text-[#d4d4d8] border-[#27272a] hover:border-[#52525b]"
+        }">Laki-laki</button>
+        <button type="button" data-onb-gender="P" class="onb-gender-btn min-h-[44px] px-3 py-2 rounded-[8px] border text-xs font-semibold transition-colors cursor-pointer ${
+          selected === "P"
+            ? "bg-[#fafafa] text-[#09090b] border-[#fafafa]"
+            : "bg-[#09090b] text-[#d4d4d8] border-[#27272a] hover:border-[#52525b]"
+        }">Perempuan</button>`;
+
+      onbStageBody.innerHTML = `
+        <div class="space-y-4">
+          ${
+            lockedMajor
+              ? ""
+              : `<div>
+                  <label class="block text-xs font-semibold text-[#d4d4d8] mb-1.5">Jurusan</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-onb-cat="rpl" class="onb-cat-btn min-h-[42px] px-3 py-2 rounded-[8px] border text-xs font-semibold cursor-pointer ${onbSelectedCat === "rpl" ? "bg-[#fafafa] text-[#09090b] border-[#fafafa]" : "bg-[#09090b] text-[#d4d4d8] border-[#27272a]"}">RPL</button>
+                    <button type="button" data-onb-cat="akl" class="onb-cat-btn min-h-[42px] px-3 py-2 rounded-[8px] border text-xs font-semibold cursor-pointer ${onbSelectedCat === "akl" ? "bg-[#fafafa] text-[#09090b] border-[#fafafa]" : "bg-[#09090b] text-[#d4d4d8] border-[#27272a]"}">AKL</button>
+                  </div>
+                </div>`
+          }
+
+          <div>
+            <label class="block text-xs font-semibold text-[#d4d4d8] mb-1.5">Kelas</label>
+            <div id="onb-class-choices" class="grid grid-cols-3 gap-2">${clsBtnHtml(onbSelectedClass)}</div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <span class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Jurusan</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-onb-cat="rpl" class="onb-cat-btn min-h-[46px] px-3 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${onbSelectedCat === "rpl" ? "bg-blue-50 text-blue-800 border-blue-500 ring-2 ring-blue-100" : "bg-slate-50 text-slate-700 border-slate-200"}">RPL</button>
-                <button type="button" data-onb-cat="akl" class="onb-cat-btn min-h-[46px] px-3 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${onbSelectedCat === "akl" ? "bg-blue-50 text-blue-800 border-blue-500 ring-2 ring-blue-100" : "bg-slate-50 text-slate-700 border-slate-200"}">AKL</button>
-              </div>
-            </div>`;
-
-        onbStageBody.innerHTML = `
-          <div class="space-y-3">
-            ${majorBlock}
-            <div>
-              <span class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Kelas *</span>
-              <div id="onb-class-choices" class="grid grid-cols-3 gap-2"></div>
+              <label for="onb-all-nisn" class="block text-xs font-semibold text-[#d4d4d8] mb-1.5">NISN</label>
+              <input id="onb-all-nisn" type="text" inputmode="numeric" maxlength="20" value="${escapeHtml(initNisn)}" placeholder="Contoh: 0081234567" class="w-full min-h-[44px] px-3 py-2 rounded-[8px] border text-sm font-mono" />
             </div>
-          </div>`;
-        renderOnbClassPicker(onbSelectedCat as "rpl" | "akl", onbSelectedClass);
-        onbStageBody.querySelectorAll(".onb-cat-btn").forEach((btn) => {
+            <div>
+              <label for="onb-all-phone" class="block text-xs font-semibold text-[#d4d4d8] mb-1.5">No. WhatsApp</label>
+              <input id="onb-all-phone" type="tel" inputmode="numeric" maxlength="15" value="${escapeHtml(initPhone)}" placeholder="08xxxxxxxxxx" class="w-full min-h-[44px] px-3 py-2 rounded-[8px] border text-sm font-mono" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-[#d4d4d8] mb-1.5">Jenis Kelamin</label>
+              <div id="onb-gender-choices" class="grid grid-cols-2 gap-2">${genderBtnHtml(onbSelectedGender)}</div>
+            </div>
+            <div>
+              <label for="onb-all-birthdate" class="block text-xs font-semibold text-[#d4d4d8] mb-1.5">Tanggal Lahir</label>
+              <input id="onb-all-birthdate" type="date" min="1950-01-01" max="${new Date().getFullYear()}-12-31" value="${escapeHtml(isoBirth)}" class="w-full min-h-[44px] px-3 py-2 rounded-[8px] border text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label for="onb-all-address" class="block text-xs font-semibold text-[#d4d4d8] mb-1.5">Alamat Lengkap</label>
+            <textarea id="onb-all-address" rows="2" placeholder="Kampung / Desa, Kecamatan" class="w-full px-3 py-2 rounded-[8px] border text-sm leading-relaxed">${escapeHtml(initAddr)}</textarea>
+          </div>
+
+          <div>
+            <label for="onb-all-email" class="block text-xs font-semibold text-[#d4d4d8] mb-1.5">Email <span class="text-[#71717a] font-normal">(opsional)</span></label>
+            <input id="onb-all-email" type="email" value="${escapeHtml(initEmail)}" placeholder="nama@email.com" class="w-full min-h-[44px] px-3 py-2 rounded-[8px] border text-sm" />
+          </div>
+        </div>
+      `;
+
+      const wireClsBtns = () => {
+        onbStageBody.querySelectorAll(".onb-cls-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             clearOnbError();
-            onbSelectedCat =
-              (btn as HTMLElement).dataset.onbCat === "akl" ? "akl" : "rpl";
-            onbSelectedClass = "";
-            onbStageBody.querySelectorAll(".onb-cat-btn").forEach((b) => {
-              const active =
-                (b as HTMLElement).dataset.onbCat === onbSelectedCat;
-              b.className = `onb-cat-btn min-h-[46px] px-3 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${active ? "bg-blue-50 text-blue-800 border-blue-500 ring-2 ring-blue-100" : "bg-slate-50 text-slate-700 border-slate-200"}`;
-            });
-            renderOnbClassPicker(onbSelectedCat as "rpl" | "akl", "");
+            onbSelectedClass = (btn as HTMLElement).dataset.onbCls || "";
+            const box = document.getElementById("onb-class-choices");
+            if (box) {
+              box.querySelectorAll(".onb-cls-btn").forEach((b) => {
+                const isAct = (b as HTMLElement).dataset.onbCls === onbSelectedClass;
+                b.className = `onb-cls-btn min-h-[44px] px-3 py-2 rounded-[8px] border text-sm font-semibold transition-colors cursor-pointer ${
+                  isAct
+                    ? "bg-[#fafafa] text-[#09090b] border-[#fafafa]"
+                    : "bg-[#09090b] text-[#d4d4d8] border-[#27272a] hover:border-[#52525b]"
+                }`;
+              });
+            }
           });
         });
-      } else if (field === "identifier") {
-        setOnbRobotState(
-          "talk",
-          `Bagus, ${firstName}! Sekarang masukkan nomor NISN kamu.`,
-        );
-        onbStageBody.innerHTML = `
-          <div class="space-y-2">
-            <label for="onb-nisn-input" class="block text-xs font-semibold text-slate-700">NISN Siswa *</label>
-            <input id="onb-nisn-input" type="text" inputmode="numeric" maxlength="20" placeholder="Contoh: 0068472911" class="w-full min-h-[48px] px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white" />
-            <p class="text-[11px] text-slate-500">Isi 6 sampai 20 digit angka NISN resmi.</p>
-          </div>`;
-        const el = document.getElementById(
-          "onb-nisn-input",
-        ) as HTMLInputElement | null;
+      };
+      wireClsBtns();
+
+      ["onb-all-nisn", "onb-all-phone"].forEach((id) => {
+        const el = document.getElementById(id) as HTMLInputElement | null;
         el?.addEventListener("input", () => {
-          el.value = el.value.replace(/[^0-9]/g, "");
+          const digits = el.value.replace(/\D/g, "");
+          if (el.value !== digits) el.value = digits;
           clearOnbError();
         });
-        setTimeout(() => el?.focus(), 60);
-      } else if (field === "phone") {
-        setOnbRobotState(
-          "talk",
-          `Boleh minta nomor WhatsApp aktif untuk info presensi?`,
-        );
-        onbStageBody.innerHTML = `
-          <div class="space-y-2">
-            <label for="onb-phone-input" class="block text-xs font-semibold text-slate-700">Nomor WhatsApp *</label>
-            <input id="onb-phone-input" type="tel" inputmode="tel" placeholder="Contoh: 082177889900" class="w-full min-h-[48px] px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white" />
-            <p id="onb-phone-hint" class="text-[11px] text-slate-500">Diawali 08 atau 628 (10-13 digit).</p>
-          </div>`;
-        const el = document.getElementById(
-          "onb-phone-input",
-        ) as HTMLInputElement | null;
-        const hint = document.getElementById("onb-phone-hint");
-        el?.addEventListener("input", () => {
+      });
+
+      onbStageBody.querySelectorAll(".onb-gender-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
           clearOnbError();
-          const v = el.value.trim();
-          if (!v && hint) {
-            hint.textContent = "Diawali 08 atau 628 (10-13 digit).";
-            hint.className = "text-[11px] text-slate-500";
-          } else if (hint) {
-            const check = validateWhatsAppNumber(v);
-            hint.textContent = check.message;
-            hint.className = check.valid
-              ? "text-[11px] font-semibold text-emerald-700"
-              : "text-[11px] text-amber-700";
+          onbSelectedGender = (btn as HTMLElement).dataset.onbGender || "";
+          onbStageBody.querySelectorAll(".onb-gender-btn").forEach((b) => {
+            const isAct =
+              (b as HTMLElement).dataset.onbGender === onbSelectedGender;
+            b.className = `onb-gender-btn min-h-[44px] px-3 py-2 rounded-[8px] border text-xs font-semibold transition-colors cursor-pointer ${
+              isAct
+                ? "bg-[#fafafa] text-[#09090b] border-[#fafafa]"
+                : "bg-[#09090b] text-[#d4d4d8] border-[#27272a] hover:border-[#52525b]"
+            }`;
+          });
+        });
+      });
+
+      onbStageBody.querySelectorAll(".onb-cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          clearOnbError();
+          onbSelectedCat = (btn as HTMLElement).dataset.onbCat || "rpl";
+          onbSelectedClass = "";
+          onbStageBody.querySelectorAll(".onb-cat-btn").forEach((b) => {
+            const isAct = (b as HTMLElement).dataset.onbCat === onbSelectedCat;
+            b.className = `onb-cat-btn min-h-[42px] px-3 py-2 rounded-[8px] border text-xs font-semibold cursor-pointer ${
+              isAct
+                ? "bg-[#fafafa] text-[#09090b] border-[#fafafa]"
+                : "bg-[#09090b] text-[#d4d4d8] border-[#27272a]"
+            }`;
+          });
+          const box = document.getElementById("onb-class-choices");
+          if (box) {
+            const newClasses =
+              onbSelectedCat === "akl"
+                ? STUDENT_CLASS_OPTIONS.akl
+                : STUDENT_CLASS_OPTIONS.rpl;
+            box.innerHTML = newClasses
+              .map(
+                (cls) =>
+                  `<button type="button" data-onb-cls="${cls}" class="onb-cls-btn min-h-[44px] px-3 py-2 rounded-[8px] border text-sm font-semibold transition-colors cursor-pointer bg-[#09090b] text-[#d4d4d8] border-[#27272a] hover:border-[#52525b]">${cls.split(/\s+/)[0] || cls}</button>`,
+              )
+              .join("");
+            wireClsBtns();
           }
         });
-        setTimeout(() => el?.focus(), 60);
-      } else if (field === "gender") {
-        onbSelectedGender =
-          currentCivitas?.gender === "P"
-            ? "P"
-            : currentCivitas?.gender === "L"
-              ? "L"
-              : "";
-        setOnbRobotState(
-          "talk",
-          `Pilih jenis kelaminmu supaya kartu digitalmu akurat.`,
-        );
-        const renderG = () => {
-          onbStageBody.innerHTML = `
-            <div class="space-y-2">
-              <span class="block text-xs font-semibold text-slate-700">Jenis Kelamin *</span>
-              <div class="grid grid-cols-2 gap-3">
-                <button type="button" data-onb-gender="L" class="onb-gender-btn min-h-[60px] px-4 py-3 rounded-2xl border text-left transition-all cursor-pointer ${onbSelectedGender === "L" ? "bg-blue-50 border-blue-600 text-blue-900 ring-2 ring-blue-100" : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"}">
-                  <span class="block text-xs font-bold">Laki-laki</span>
-                  <span class="block text-[10px] opacity-75">Putra (L)</span>
-                </button>
-                <button type="button" data-onb-gender="P" class="onb-gender-btn min-h-[60px] px-4 py-3 rounded-2xl border text-left transition-all cursor-pointer ${onbSelectedGender === "P" ? "bg-blue-50 border-blue-600 text-blue-900 ring-2 ring-blue-100" : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"}">
-                  <span class="block text-xs font-bold">Perempuan</span>
-                  <span class="block text-[10px] opacity-75">Putri (P)</span>
-                </button>
-              </div>
-            </div>`;
-          onbStageBody.querySelectorAll(".onb-gender-btn").forEach((btn) => {
-            btn.addEventListener("click", () => {
-              clearOnbError();
-              onbSelectedGender =
-                (btn as HTMLElement).dataset.onbGender === "P" ? "P" : "L";
-              renderG();
-            });
-          });
-        };
-        renderG();
-      } else if (field === "birthDate") {
-        setOnbRobotState("talk", `Kapan tanggal lahirmu, ${firstName}?`);
-        const isoInit = parseBirthDateToIso(currentCivitas?.birthDate || "");
-        onbStageBody.innerHTML = `
-          <div class="space-y-2">
-            <label for="onb-birth-input" class="block text-xs font-semibold text-slate-700">Tanggal Lahir *</label>
-            <input id="onb-birth-input" type="date" value="${escapeHtml(isoInit)}" class="w-full min-h-[48px] px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white" />
-            <p id="onb-birth-preview" class="text-[11px] text-slate-500">Format tampilan: ${escapeHtml(isoInit ? formatBirthDateIndo(isoInit) : "-")}</p>
-          </div>`;
-        const el = document.getElementById(
-          "onb-birth-input",
-        ) as HTMLInputElement | null;
-        const preview = document.getElementById("onb-birth-preview");
-        el?.addEventListener("change", () => {
+      });
+
+      if (onbForm) {
+        onbForm.onsubmit = async (e) => {
+          e.preventDefault();
+          if (onbCompleted) {
+            closeOnbModal();
+            loadData();
+            return;
+          }
           clearOnbError();
-          if (preview)
-            preview.textContent = `Format tampilan: ${el.value ? formatBirthDateIndo(el.value) : "-"}`;
-        });
-        setTimeout(() => el?.focus(), 60);
-      } else if (field === "address") {
-        setOnbRobotState(
-          "talk",
-          `Tinggal sedikit lagi! Di mana alamat rumahmu?`,
-        );
-        const addrInit =
-          currentCivitas?.address && currentCivitas.address !== "-"
-            ? currentCivitas.address
-            : "";
-        onbStageBody.innerHTML = `
-          <div class="space-y-2">
-            <label for="onb-address-input" class="block text-xs font-semibold text-slate-700">Alamat Lengkap *</label>
-            <textarea id="onb-address-input" rows="2" placeholder="Contoh: Kampung Karang Jawa, Padang Ratu" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white resize-none">${escapeHtml(addrInit)}</textarea>
-          </div>`;
-        const el = document.getElementById(
-          "onb-address-input",
-        ) as HTMLTextAreaElement | null;
-        el?.addEventListener("input", clearOnbError);
-        setTimeout(() => el?.focus(), 60);
-      } else if (field === "email") {
-        setOnbRobotState(
-          "talk",
-          `Terakhir, punya email aktif? Boleh dilewati jika belum ada.`,
-        );
-        const emailInit =
-          currentCivitas?.email && currentCivitas.email !== "-"
-            ? currentCivitas.email
-            : "";
-        onbStageBody.innerHTML = `
-          <div class="space-y-2">
-            <label for="onb-email-input" class="block text-xs font-semibold text-slate-700">Email Aktif (Opsional)</label>
-            <input id="onb-email-input" type="email" value="${escapeHtml(emailInit)}" placeholder="Contoh: nama@email.com" class="w-full min-h-[48px] px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white" />
-          </div>`;
-        const el = document.getElementById(
-          "onb-email-input",
-        ) as HTMLInputElement | null;
-        el?.addEventListener("input", clearOnbError);
-        setTimeout(() => el?.focus(), 60);
+          const nisn = (
+            document.getElementById("onb-all-nisn") as HTMLInputElement | null
+          )?.value.trim() || "";
+          const rawPhone = (
+            document.getElementById("onb-all-phone") as HTMLInputElement | null
+          )?.value.trim() || "";
+          const birthDate = (
+            document.getElementById("onb-all-birthdate") as HTMLInputElement | null
+          )?.value.trim() || "";
+          const address = (
+            document.getElementById("onb-all-address") as HTMLTextAreaElement | null
+          )?.value.trim() || "";
+          const email = (
+            document.getElementById("onb-all-email") as HTMLInputElement | null
+          )?.value.trim() || "";
+
+          if (!onbSelectedClass) {
+            showOnbError("Pilih kelas terlebih dahulu.");
+            return;
+          }
+          if (!/^[0-9]{6,20}$/.test(nisn) || nisn === "0000000000") {
+            showOnbError("NISN harus terdiri dari 6 sampai 20 digit angka.");
+            return;
+          }
+          const phoneCheck = validateWhatsAppNumber(rawPhone);
+          if (!phoneCheck.valid) {
+            showOnbError(phoneCheck.message);
+            return;
+          }
+          if (onbSelectedGender !== "L" && onbSelectedGender !== "P") {
+            showOnbError("Pilih jenis kelamin.");
+            return;
+          }
+          if (!birthDate) {
+            showOnbError("Tanggal lahir wajib diisi.");
+            return;
+          }
+          const birthYear = Number(birthDate.split("-")[0] || 0);
+          if (birthYear < 1950 || birthYear > new Date().getFullYear()) {
+            showOnbError("Tahun lahir harus antara 1950 sampai tahun ini.");
+            return;
+          }
+          if (address.length < 4) {
+            showOnbError("Alamat lengkap minimal 4 karakter.");
+            return;
+          }
+          if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showOnbError("Format email belum valid (atau kosongkan saja).");
+            return;
+          }
+
+          await submitOnboardingField(
+            {
+              category: onbSelectedCat,
+              className: onbSelectedClass,
+              identifier: nisn,
+              phone: phoneCheck.cleaned,
+              gender: onbSelectedGender,
+              birthDate,
+              address,
+              email,
+            },
+            true,
+          );
+        };
       }
+      return;
     }
 
     function finishOnbWizard(firstName: string) {
@@ -5442,13 +5386,11 @@ export function initProfilPage() {
       );
       if (onbStageBody) {
         onbStageBody.innerHTML = `
-          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80 flex items-center gap-3">
-            <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-xl">task_alt</span>
-            </span>
+          <div class="p-4 rounded-[8px] bg-[#09090b] border border-[#27272a] flex items-center gap-3">
+            <span class="material-symbols-outlined text-2xl text-[#4ade80] shrink-0">task_alt</span>
             <div>
-              <p class="text-xs font-bold text-emerald-950">Biodata Lengkap</p>
-              <p class="text-[11px] text-emerald-800 mt-0.5">Kartu digital dan profil sekolah siap digunakan.</p>
+              <p class="text-sm font-semibold text-[#fafafa]">Biodata Lengkap</p>
+              <p class="text-xs text-[#a1a1aa] mt-0.5">Kartu digital dan profil siap digunakan.</p>
             </div>
           </div>`;
       }
@@ -5539,9 +5481,9 @@ export function initProfilPage() {
           }
         } catch {}
         window.dispatchEvent(new CustomEvent("auth-civitas-updated"));
-        renderProfile(false);
 
         if (isSkip || onbIndex + 1 >= onbQueue.length) {
+          renderProfile(false);
           finishOnbWizard(
             (currentCivitas?.name || "Siswa").trim().split(/\s+/)[0],
           );
@@ -5571,92 +5513,6 @@ export function initProfilPage() {
       }
     });
 
-    onbForm?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (onbCompleted) {
-        closeOnbModal();
-        loadData();
-        return;
-      }
-      clearOnbError();
-      const field = onbQueue[onbIndex];
-      if (field === "className") {
-        if (!onbSelectedClass) {
-          showOnbError("Pilih jurusan dan kelas kamu dulu ya.");
-          return;
-        }
-        submitOnboardingField({
-          category: onbSelectedCat,
-          className: onbSelectedClass,
-        });
-      } else if (field === "identifier") {
-        const val =
-          (
-            document.getElementById("onb-nisn-input") as HTMLInputElement | null
-          )?.value.trim() || "";
-        if (!/^[0-9]{6,20}$/.test(val) || val === "0000000000") {
-          showOnbError("NISN harus terdiri dari 6 sampai 20 digit angka.");
-          return;
-        }
-        submitOnboardingField({ identifier: val });
-      } else if (field === "phone") {
-        const val =
-          (
-            document.getElementById(
-              "onb-phone-input",
-            ) as HTMLInputElement | null
-          )?.value.trim() || "";
-        const check = validateWhatsAppNumber(val);
-        if (!check.valid) {
-          showOnbError(check.message);
-          return;
-        }
-        submitOnboardingField({ phone: check.cleaned });
-      } else if (field === "gender") {
-        if (onbSelectedGender !== "L" && onbSelectedGender !== "P") {
-          showOnbError("Pilih jenis kelamin Laki-laki atau Perempuan.");
-          return;
-        }
-        submitOnboardingField({ gender: onbSelectedGender });
-      } else if (field === "birthDate") {
-        const val =
-          (
-            document.getElementById(
-              "onb-birth-input",
-            ) as HTMLInputElement | null
-          )?.value.trim() || "";
-        if (!val) {
-          showOnbError("Silakan isi tanggal lahirmu.");
-          return;
-        }
-        submitOnboardingField({ birthDate: val });
-      } else if (field === "address") {
-        const val =
-          (
-            document.getElementById(
-              "onb-address-input",
-            ) as HTMLTextAreaElement | null
-          )?.value.trim() || "";
-        if (val.length < 4) {
-          showOnbError("Alamat lengkap minimal 4 karakter ya.");
-          return;
-        }
-        submitOnboardingField({ address: val });
-      } else if (field === "email") {
-        const val =
-          (
-            document.getElementById(
-              "onb-email-input",
-            ) as HTMLInputElement | null
-          )?.value.trim() || "";
-        if (val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
-          showOnbError("Format email belum valid, atau tekan Lewati.");
-          return;
-        }
-        submitOnboardingField({ email: val });
-      }
-    });
-
     function maybeStartStudentOnboarding() {
       if (!isSiswaAccountSession()) return;
       if (
@@ -5675,7 +5531,6 @@ export function initProfilPage() {
 
       onbQueue = [...status.missingFields];
       onbIndex = 0;
-      onbTotalSteps = onbQueue.length;
       onbCompleted = false;
       onbActive = true;
 
@@ -5687,42 +5542,124 @@ export function initProfilPage() {
       const firstName = (currentCivitas?.name || "Siswa")
         .trim()
         .split(/\s+/)[0];
-      const catUpper =
-        currentCivitas?.category === "rpl" || currentCivitas?.category === "akl"
-          ? currentCivitas.category.toUpperCase()
-          : "";
-      if (onbWelcomeTitle) onbWelcomeTitle.textContent = `Halo, ${firstName}!`;
+      if (onbWelcomeTitle) {
+        onbWelcomeTitle.textContent = "Wah, ada siswa baru nih!";
+      }
       if (onbWelcomeSub) {
-        onbWelcomeSub.textContent = catUpper
-          ? `Kartu jurusan ${catUpper} kamu sudah aktif. Mari lengkapi kelas dan biodatamu sebentar.`
-          : "Kartumu sudah aktif. Mari lengkapi kelas dan biodatamu sebentar.";
+        onbWelcomeSub.textContent = `Halo ${firstName}, selamat datang di sistem absensi kami. Sebelum mulai, lengkapi beberapa data dulu ya.`;
       }
 
       clearWelcomeTimers();
-      if (onbWelcomeProgress) onbWelcomeProgress.style.width = "0%";
-      onbWelcomeStage.classList.remove("hidden", "opacity-0");
-      onbWelcomeStage.classList.add("flex");
-
-      const reduceMotion = window.matchMedia?.(
-        "(prefers-reduced-motion: reduce)",
-      )?.matches;
-      requestAnimationFrame(() => {
-        if (onbWelcomeProgress) onbWelcomeProgress.style.width = "100%";
-      });
-
-      const introDurationMs = reduceMotion ? 450 : 2500;
-      onbWelcomeTimer = window.setTimeout(() => {
-        onbWelcomeStage.classList.add("opacity-0");
-        onbWelcomeFadeTimer = window.setTimeout(
-          () => {
-            onbWelcomeStage.classList.add("hidden");
-            onbWelcomeStage.classList.remove("flex");
-            if (onbActive) openOnbFormModal();
-          },
-          reduceMotion ? 60 : 300,
-        );
-      }, introDurationMs);
+      startOnboardingWelcomeStage(
+        "Wah, ada siswa baru nih!",
+        `Halo ${firstName}, selamat datang di sistem absensi kami. Sebelum mulai, lengkapi beberapa data dulu ya.`,
+        () => {
+          if (onbActive) openOnbFormModal();
+        },
+      );
     }
+
+    let onbTypeTimer: number | null = null;
+
+    function runOnbTypewriter(titleText: string, subText: string) {
+      if (onbTypeTimer) {
+        clearTimeout(onbTypeTimer);
+        onbTypeTimer = null;
+      }
+      const startBtn = document.getElementById("btn-onb-welcome-start");
+      if (onbWelcomeTitle) onbWelcomeTitle.textContent = "";
+      if (onbWelcomeSub) onbWelcomeSub.textContent = "";
+      if (startBtn) {
+        startBtn.classList.add("opacity-0", "pointer-events-none");
+      }
+
+      const typeString = (
+        el: HTMLElement | null,
+        text: string,
+        speedMs: number,
+        onDone: () => void,
+      ) => {
+        if (!el) return onDone();
+        let i = 0;
+        const step = () => {
+          if (i < text.length) {
+            el.textContent += text[i];
+            i++;
+            onbTypeTimer = window.setTimeout(step, speedMs);
+          } else {
+            onDone();
+          }
+        };
+        step();
+      };
+
+      onbTypeTimer = window.setTimeout(() => {
+        typeString(onbWelcomeTitle, titleText, 65, () => {
+          onbTypeTimer = window.setTimeout(() => {
+            typeString(onbWelcomeSub, subText, 40, () => {
+              if (startBtn) {
+                startBtn.classList.remove("opacity-0", "pointer-events-none");
+              }
+            });
+          }, 380);
+        });
+      }, 3100);
+    }
+
+    function startOnboardingWelcomeStage(
+      titleText: string,
+      subText: string,
+      onFinish?: () => void,
+    ) {
+      if (!onbWelcomeStage) return;
+      onbWelcomeStage.classList.remove("hidden", "opacity-0", "is-playing");
+      onbWelcomeStage.classList.add("flex");
+      void onbWelcomeStage.offsetWidth;
+      onbWelcomeStage.classList.add("is-playing");
+      runOnbTypewriter(titleText, subText);
+
+      const startBtn = document.getElementById("btn-onb-welcome-start");
+      if (startBtn) {
+        startBtn.onclick = () => {
+          if (onbTypeTimer) {
+            clearTimeout(onbTypeTimer);
+            onbTypeTimer = null;
+          }
+          onbWelcomeStage.classList.add("opacity-0");
+          onbWelcomeFadeTimer = window.setTimeout(() => {
+            onbWelcomeStage.classList.add("hidden");
+            onbWelcomeStage.classList.remove("flex", "is-playing");
+            onFinish?.();
+          }, 260);
+        };
+      }
+    }
+
+    (window as any).testWelcome = (nama = "Budi") => {
+      startOnboardingWelcomeStage(
+        "Wah, ada siswa baru nih!",
+        `Halo ${nama}, selamat datang di sistem absensi kami. Sebelum mulai, lengkapi beberapa data dulu ya.`,
+        () => {
+          (window as any).testCardForm?.();
+        },
+      );
+    };
+
+    (window as any).testCardForm = (stepIdx = 0) => {
+      onbQueue = [
+        "className",
+        "identifier",
+        "phone",
+        "gender",
+        "birthDate",
+        "address",
+        "email",
+      ];
+      onbIndex = Math.max(0, Math.min(onbQueue.length - 1, stepIdx));
+      onbCompleted = false;
+      onbActive = true;
+      openOnbFormModal();
+    };
 
     (function initFbCoverSkyPhase() {
       const coverEl = document.getElementById("fb-cover-banner");

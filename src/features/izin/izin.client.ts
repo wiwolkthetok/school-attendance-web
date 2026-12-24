@@ -191,9 +191,8 @@ export function initIzinPage() {
 
     if (filtered.length === 0) {
       listContainer.innerHTML = `
-        <div class="bg-white rounded-xl p-10 text-center text-slate-400 border border-slate-200/80">
-          <span class="material-symbols-outlined text-3xl mb-1.5 text-slate-300">inbox</span>
-          <p class="text-xs font-medium text-slate-500">Belum ada surat izin</p>
+        <div class="bg-[#18181b] rounded-[12px] p-10 text-center text-[#a1a1aa] border border-[#27272a]">
+          <p class="text-sm font-normal text-[#a1a1aa]">Belum ada surat izin</p>
         </div>
       `;
       return;
@@ -224,41 +223,36 @@ export function initIzinPage() {
           if (isMenunggu) {
             actionHtml = `
               <div class="flex items-center gap-1.5 sm:gap-2">
-                <button data-action="reject" data-id="${item.id}" class="btn-action-reject px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-semibold transition active:scale-95 flex items-center gap-1 cursor-pointer">
-                  <span class="material-symbols-outlined text-sm">cancel</span>
+                <button data-action="reject" data-id="${item.id}" class="btn-action-reject px-2.5 sm:px-3 py-1.5 rounded-[8px] bg-[#09090b] hover:bg-[#27272a] text-[#f87171] border border-[#27272a] text-xs font-semibold transition-colors active:scale-95 flex items-center gap-1 cursor-pointer">
                   <span>Tolak</span>
                 </button>
-                <button data-action="approve" data-id="${item.id}" class="btn-action-approve px-3 sm:px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-xs active:scale-95 flex items-center gap-1 cursor-pointer">
-                  <span class="material-symbols-outlined text-sm">check_circle</span>
+                <button data-action="approve" data-id="${item.id}" class="btn-action-approve px-3 sm:px-3.5 py-1.5 rounded-[8px] bg-[#fafafa] hover:bg-[#e4e4e7] text-[#09090b] text-xs font-semibold transition-colors active:scale-95 flex items-center gap-1 cursor-pointer">
                   <span>Setujui</span>
                 </button>
               </div>
             `;
           } else if (isDisetujui) {
             actionHtml = `
-              <button data-action="reject" data-id="${item.id}" class="btn-action-reject px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 border border-slate-200 text-xs font-medium transition active:scale-95 flex items-center gap-1 cursor-pointer" title="Batalkan dan ubah status ke Ditolak">
-                <span class="material-symbols-outlined text-xs">close</span>
+              <button data-action="reject" data-id="${item.id}" class="btn-action-reject px-2.5 py-1 rounded-[8px] bg-[#09090b] hover:bg-[#27272a] text-[#f87171] border border-[#27272a] text-xs font-medium transition-colors active:scale-95 flex items-center gap-1 cursor-pointer" title="Batalkan dan ubah status ke Ditolak">
                 <span>Tolak</span>
               </button>
             `;
           } else if (isDitolak) {
             actionHtml = `
-              <button data-action="approve" data-id="${item.id}" class="btn-action-approve px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-200 text-slate-600 border border-slate-200 text-xs font-medium transition active:scale-95 flex items-center gap-1 cursor-pointer" title="Ubah status ke Disetujui">
-                <span class="material-symbols-outlined text-xs">check_circle</span>
+              <button data-action="approve" data-id="${item.id}" class="btn-action-approve px-2.5 py-1 rounded-[8px] bg-[#09090b] hover:bg-[#27272a] text-[#4ade80] border border-[#27272a] text-xs font-medium transition-colors active:scale-95 flex items-center gap-1 cursor-pointer" title="Ubah status ke Disetujui">
                 <span>Setujui</span>
               </button>
             `;
           } else {
             actionHtml = `
-              <button data-action="approve" data-id="${item.id}" class="btn-action-approve px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-slate-200 text-xs font-medium transition active:scale-95 flex items-center gap-1 cursor-pointer" title="Buka kembali dan setujui izin ini">
-                <span class="material-symbols-outlined text-xs">check</span>
+              <button data-action="approve" data-id="${item.id}" class="btn-action-approve px-2.5 py-1 rounded-[8px] bg-[#09090b] hover:bg-[#27272a] text-[#d4d4d8] border border-[#27272a] text-xs font-medium transition-colors active:scale-95 flex items-center gap-1 cursor-pointer" title="Buka kembali dan setujui izin ini">
                 <span>Setujui</span>
               </button>
             `;
           }
         } else {
           actionHtml = `
-            <span class="text-slate-600 text-xs font-semibold">
+            <span class="text-[#d4d4d8] text-xs font-semibold">
               ${item.status}
             </span>
           `;
@@ -269,48 +263,40 @@ export function initIzinPage() {
           studentsData as any[],
         );
         return `
-          <article class="bg-white rounded-xl p-3.5 sm:p-4.5 shadow-xs hover:border-slate-300 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border border-slate-200/80">
+          <article class="bg-[#18181b] rounded-[12px] p-4 hover:border-[#3f3f46] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border border-[#27272a]">
             <div class="flex items-start sm:items-center gap-3 sm:gap-3.5">
-              ${renderDefaultAvatarHtml(item.name, matchedStudent?.gender || item.gender, "w-11 h-11 sm:w-12 sm:h-12 rounded-lg")}
+              ${renderDefaultAvatarHtml(item.name, matchedStudent?.gender || item.gender, "w-11 h-11 sm:w-12 sm:h-12 rounded-[8px]")}
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <h4 class="text-xs sm:text-sm font-semibold text-slate-900 truncate">${escapeHtml(item.name)}</h4>
-                  <span class="text-[11px] font-mono text-slate-600">${escapeHtml(item.className || "-")}</span>
-                  <span class="text-[10px] font-mono font-semibold text-slate-500">${escapeHtml(badgeTag)} • ${item.daysCount || 1}H</span>
+                  <h4 class="text-xs sm:text-sm font-semibold text-[#fafafa] truncate">${escapeHtml(item.name)}</h4>
+                  <span class="text-[11px] font-mono text-[#a1a1aa]">${escapeHtml(item.className || "-")}</span>
+                  <span class="text-[10px] font-mono font-semibold text-[#d4d4d8]">${escapeHtml(badgeTag)} • ${item.daysCount || 1}H</span>
                   ${statusBadge}
                 </div>
-                <p class="text-xs text-slate-700 mt-1 flex flex-wrap items-center gap-1 sm:gap-1.5">
-                  <span class="material-symbols-outlined text-sm text-slate-400 shrink-0">article</span>
+                <p class="text-xs text-[#d4d4d8] mt-1 flex flex-wrap items-center gap-1 sm:gap-1.5">
                   <span class="font-medium break-words">${escapeHtml(item.title)}</span>
-                  <span class="text-slate-300 hidden sm:inline">•</span>
-                  <span class="text-slate-500 font-mono text-[11px] w-full sm:w-auto mt-0.5 sm:mt-0">${escapeHtml(item.startDate)} s/d ${escapeHtml(item.endDate)}</span>
+                  <span class="text-[#52525b] hidden sm:inline">•</span>
+                  <span class="text-[#a1a1aa] font-mono text-[11px] w-full sm:w-auto mt-0.5 sm:mt-0">${escapeHtml(item.startDate)} s/d ${escapeHtml(item.endDate)}</span>
                 </p>
-                <div class="flex flex-wrap items-center gap-2 sm:gap-3 mt-1.5 text-[11px] text-slate-400">
-                  <span class="flex items-center gap-1 truncate max-w-full">
-                    <span class="material-symbols-outlined text-sm text-slate-400 shrink-0">task</span>
-                    <span class="truncate">Lampiran: ${escapeHtml(item.attachmentNote || "Surat Permohonan")}</span>
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 mt-1.5 text-[11px] text-[#a1a1aa]">
+                  <span class="truncate max-w-full">
+                    Lampiran: ${escapeHtml(item.attachmentNote || "Surat Permohonan")}
                   </span>
                   ${
                     item.photoProof
-                      ? `
-                    <span class="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-blue-700">
-                      <span class="material-symbols-outlined text-xs text-blue-600">photo_library</span>
-                      <span>Foto Bukti</span>
-                    </span>
-                  `
+                      ? `<span class="text-[10px] font-mono font-semibold text-[#d4d4d8]">Foto Bukti</span>`
                       : ""
                   }
                 </div>
               </div>
             </div>
-            <div class="w-full lg:w-auto flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 pt-2.5 sm:pt-0 border-t border-slate-100 lg:border-0 shrink-0">
+            <div class="w-full lg:w-auto flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 pt-2.5 sm:pt-0 border-t border-[#27272a] lg:border-0 shrink-0">
               <button
                 type="button"
                 data-id="${item.id}"
-                class="btn-view-detail px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80 text-xs font-medium transition active:scale-95 flex items-center gap-1 cursor-pointer"
+                class="btn-view-detail px-3 py-1.5 rounded-[8px] bg-[#09090b] hover:bg-[#27272a] text-[#d4d4d8] border border-[#27272a] text-xs font-medium transition-colors active:scale-95 flex items-center gap-1 cursor-pointer"
                 title="Lihat foto bukti surat & rincian permohonan siswa"
               >
-                <span class="material-symbols-outlined text-sm text-slate-500">visibility</span>
                 <span class="whitespace-nowrap">Detail</span>
               </button>
               <div class="flex items-center gap-1.5 sm:gap-2">
@@ -319,7 +305,7 @@ export function initIzinPage() {
                   type="button"
                   data-id="${item.id}"
                   data-name="${item.name}"
-                  class="btn-action-delete p-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-xs transition active:scale-95 flex items-center justify-center cursor-pointer"
+                  class="btn-action-delete p-1.5 rounded-[8px] bg-[#09090b] hover:bg-[#27272a] text-[#a1a1aa] hover:text-[#f87171] border border-[#27272a] text-xs transition-colors active:scale-95 flex items-center justify-center cursor-pointer"
                   title="Hapus permohonan ini secara permanen"
                 >
                   <span class="material-symbols-outlined text-base">delete</span>
@@ -736,10 +722,10 @@ export function initIzinPage() {
     tab.addEventListener("click", () => {
       document.querySelectorAll(".tab-category").forEach((t) => {
         t.className =
-          "tab-category tab-notch-inactive whitespace-nowrap shrink-0 min-h-[44px] px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition-all duration-200 flex items-center gap-1.5 sm:gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-1";
+          "tab-category tab-notch-inactive whitespace-nowrap shrink-0 min-h-[44px] px-3.5 sm:px-4 py-2 text-xs font-normal text-[#a1a1aa] hover:text-[#fafafa] transition-colors flex items-center gap-1.5 cursor-pointer";
       });
       tab.className =
-        "tab-category tab-notch-active whitespace-nowrap shrink-0 min-h-[44px] px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs font-bold text-slate-900 transition-all duration-200 flex items-center gap-1.5 sm:gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-1";
+        "tab-category tab-notch-active whitespace-nowrap shrink-0 min-h-[44px] px-3.5 sm:px-4 py-2 text-xs font-semibold text-[#fafafa] transition-colors flex items-center gap-1.5 cursor-pointer";
       activeCategory = (tab as HTMLElement).dataset.category || "all";
       renderList();
     });

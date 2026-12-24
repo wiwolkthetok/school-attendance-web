@@ -7,7 +7,6 @@ import Sidebar from "../components/Sidebar.astro";
 import Navbar from "../components/Navbar.astro";
 import BottomNav from "../components/BottomNav.astro";
 import PwaMeta from "../components/PwaMeta.astro";
-import AdminSimulator from "../features/layout/AdminSimulator.astro";
 import { getRouteByPath, type AppActiveNav } from "../config/routes";
 import { CLIENT_DATA_CACHE_KEYS } from "../utils/clientCache";
 import { getVerifiedSession } from "../utils/authSession";
@@ -45,6 +44,12 @@ const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
       as="font"
       type="font/woff2"
       crossorigin
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
     />
     <PwaMeta />
 
@@ -158,22 +163,34 @@ const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
 
       /* Folder Tabs */
       .tab-notch-active {
-        background-color: #ffffff;
-        border-top-left-radius: 12px;
-        border-top-right-radius: 12px;
+        background-color: #18181b;
+        border: 1px solid #27272a;
+        border-bottom-color: #18181b;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
         position: relative;
-        box-shadow: 0 -2px 6px -1px rgba(0, 0, 0, 0.05);
       }
       .tab-notch-inactive {
-        background-color: #e4e9f7;
-        border-top-left-radius: 10px;
-        border-top-right-radius: 10px;
+        background-color: #09090b;
+        border: 1px solid transparent;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
       }
 
       /* Accessibility Focus Rings */
       *:focus-visible {
-        outline: 2px solid #2563eb;
+        outline: 2px solid #d4d4d8;
         outline-offset: 2px;
+      }
+
+      body {
+        font-family: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+
+      ::selection {
+        background-color: #fafafa;
+        color: #09090b;
+        text-shadow: none;
       }
 
       /* Table Sticky Header & Zebra Striping Utilities */
@@ -209,6 +226,35 @@ const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
       #main-content {
         animation: pageFadeIn 0.1s ease-out both;
       }
+
+      /* Lapisan Luar: Bidirectional Scroll Reveal (once: false / mirror) */
+      [data-reveal] {
+        opacity: 0;
+        transition:
+          opacity 420ms cubic-bezier(0.32, 0.72, 0, 1),
+          transform 460ms cubic-bezier(0.32, 0.72, 0, 1);
+        will-change: opacity, transform;
+      }
+      [data-reveal="up"] {
+        transform: translate3d(0, 22px, 0);
+      }
+      [data-reveal="left"] {
+        transform: translate3d(-24px, 0, 0);
+      }
+      [data-reveal="right"] {
+        transform: translate3d(24px, 0, 0);
+      }
+      [data-reveal].is-revealed {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        [data-reveal] {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
+      }
     </style>
   </head>
   <body
@@ -219,13 +265,13 @@ const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
     data-session-is-pure-admin={serverSession?.isPureAdmin ? "true" : "false"}
     class={
       fullscreen
-        ? "bg-[#f4f7fe] text-slate-800 min-h-screen font-sans antialiased relative selection:bg-blue-600 selection:text-white"
-        : "bg-[#005461] text-slate-800 min-h-screen md:h-screen md:overflow-hidden font-sans antialiased p-0 sm:p-5 lg:p-6 flex items-center justify-center relative selection:bg-blue-600 selection:text-white"
+        ? "bg-[#09090b] text-[#fafafa] min-h-screen font-sans antialiased relative overflow-x-clip"
+        : "bg-[#09090b] text-[#fafafa] min-h-screen md:h-screen md:overflow-hidden font-sans antialiased p-0 sm:p-5 lg:p-6 flex items-center justify-center relative overflow-x-clip"
     }
   >
     {fullscreen ? (
       <div
-        class="w-full min-h-screen flex flex-col bg-[#f4f7fe]"
+        class="w-full min-h-screen flex flex-col bg-[#09090b]"
         id="main-content"
       >
         <div class="flex-1 w-full" id="page-content">
@@ -233,7 +279,7 @@ const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
         </div>
       </div>
     ) : (
-      <div class="w-full max-w-[1520px] bg-white rounded-none sm:rounded-[26px] shadow-2xl overflow-clip md:overflow-hidden flex flex-col md:flex-row min-h-screen sm:min-h-[calc(100dvh-2.5rem)] md:h-[calc(100dvh-2.5rem)] lg:h-[calc(100dvh-3rem)] border-0 sm:border border-white/70">
+      <div class="w-full max-w-[1520px] bg-[#18181b] rounded-none sm:rounded-[12px] overflow-clip md:overflow-hidden flex flex-col md:flex-row min-h-screen sm:min-h-[calc(100dvh-2.5rem)] md:h-[calc(100dvh-2.5rem)] lg:h-[calc(100dvh-3rem)] border-0 sm:border border-[#27272a]">
         {Astro.slots.has("sidebar") ? (
           <slot name="sidebar" />
         ) : (
@@ -241,7 +287,7 @@ const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
         )}
 
         <main
-          class="flex-1 bg-[#f4f7fe] flex flex-col md:overflow-y-auto min-w-0"
+          class="flex-1 bg-[#09090b] flex flex-col md:overflow-y-auto overflow-x-clip min-w-0"
           id="main-content"
         >
           {Astro.slots.has("navbar") ? (
@@ -272,9 +318,8 @@ const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
       class="fixed top-6 right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"
     ></div>
 
-    <AdminSimulator />
-
     <script>
+      import autoAnimate from "@formkit/auto-animate";
       import { initLayoutClock } from "../features/layout/layoutClock.client";
       import {
         initLayoutAuthGuard,
@@ -286,6 +331,76 @@ const serverSession = getVerifiedSession(Astro.request, Astro.cookies);
       initLayoutClock();
       initLayoutRealtime();
       initPageReveal();
+
+      let revealObserver: IntersectionObserver | null = null;
+
+      function attachAutoAnimateHelper(
+        target: HTMLElement | null,
+        options?: Parameters<typeof autoAnimate>[1],
+      ) {
+        if (!target || target.dataset.autoAnimateBound === "1") return;
+        target.dataset.autoAnimateBound = "1";
+        autoAnimate(target, options ?? { duration: 260, easing: "ease-out" });
+      }
+
+      (window as any).attachAutoAnimate = attachAutoAnimateHelper;
+
+      function initBidirectionalAnimations() {
+        if (revealObserver) {
+          revealObserver.disconnect();
+          revealObserver = null;
+        }
+
+        const revealEls = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-reveal]"),
+        );
+        const reduceMotion = window.matchMedia?.(
+          "(prefers-reduced-motion: reduce)",
+        )?.matches;
+
+        if (revealEls.length) {
+          if (reduceMotion || typeof IntersectionObserver === "undefined") {
+            revealEls.forEach((el) => el.classList.add("is-revealed"));
+          } else {
+            revealObserver = new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  const el = entry.target as HTMLElement;
+                  const delayMs = Number(el.dataset.delay || "0") || 0;
+                  if (entry.isIntersecting) {
+                    el.style.transitionDelay = delayMs ? `${delayMs}ms` : "0ms";
+                    el.classList.add("is-revealed");
+                  } else {
+                    el.style.transitionDelay = "0ms";
+                    el.classList.remove("is-revealed");
+                  }
+                });
+              },
+              { threshold: 0.08, rootMargin: "0px 0px -20px 0px" },
+            );
+            revealEls.forEach((el) => revealObserver?.observe(el));
+          }
+        }
+
+        if (!reduceMotion) {
+          document
+            .querySelectorAll<HTMLElement>("[data-auto-animate]")
+            .forEach((el) => {
+              if (!el.hasAttribute("data-reveal")) {
+                attachAutoAnimateHelper(el);
+              }
+            });
+        }
+      }
+
+      initBidirectionalAnimations();
+      document.addEventListener("astro:page-load", initBidirectionalAnimations);
+      document.addEventListener("astro:before-swap", () => {
+        if (revealObserver) {
+          revealObserver.disconnect();
+          revealObserver = null;
+        }
+      });
     </script>
   </body>
 </html>

@@ -53,7 +53,7 @@ const items = isGuruSession ? guruNavItems : isSiswaSession ? siswaNavItems : ad
 
 <nav
   aria-label="Navigasi Bawah Mobile"
-  class="fixed bottom-0 inset-x-0 z-40 w-full bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] md:hidden select-none safe-bottom touch-manipulation"
+  class="fixed bottom-0 inset-x-0 z-40 w-full bg-[#18181b] border-t border-[#27272a] md:hidden select-none safe-bottom touch-manipulation"
   id="bottom-nav-root"
 >
   <div class={`grid ${isCompactRole ? "grid-cols-3 max-w-sm mx-auto" : "grid-cols-6"} items-center px-1 py-1.5 w-full`}>
@@ -67,15 +67,15 @@ const items = isGuruSession ? guruNavItems : isSiswaSession ? siswaNavItems : ad
             <button
               type="button"
               id="bnav-logout-btn"
-              class="flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
+              class="flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors active:scale-95 group relative touch-manipulation cursor-pointer"
               title="Keluar dari Aplikasi"
             >
-              <div class="w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-rose-500 group-hover:bg-rose-50 ease-[cubic-bezier(0.32,0.72,0,1)]">
+              <div class="w-11 h-7 rounded-full flex items-center justify-center transition-colors text-[#f87171] group-hover:bg-[#27272a]">
                 <span class="material-symbols-outlined text-[20px]">
                   {item.icon}
                 </span>
               </div>
-              <span class="text-[9.5px] tracking-tight leading-tight transition-colors duration-200 mt-1 whitespace-nowrap text-rose-500 font-bold">
+              <span class="text-[9.5px] leading-tight mt-1 whitespace-nowrap text-[#f87171] font-semibold">
                 {item.label}
               </span>
             </button>
@@ -85,29 +85,26 @@ const items = isGuruSession ? guruNavItems : isSiswaSession ? siswaNavItems : ad
         return (
           <a
             href={item.href}
-            data-astro-prefetch="load"
-            class="flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
+            class="flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors active:scale-95 group relative touch-manipulation cursor-pointer"
             aria-current={isActive ? "page" : undefined}
           >
-            <!-- Pill Container Konsentris -->
             <div
-              class={`w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+              class={`w-11 h-7 rounded-full flex items-center justify-center transition-colors ${
                 isActive
-                  ? "bg-blue-100 text-blue-700 shadow-2xs"
-                  : "text-slate-400 group-hover:text-slate-600 group-hover:bg-slate-100"
+                  ? "bg-[#27272a] text-[#fafafa]"
+                  : "text-[#a1a1aa] group-hover:text-[#fafafa]"
               }`}
             >
-              <span class={`material-symbols-outlined text-[20px] transition-transform duration-200 ${isActive ? "scale-105 font-bold" : ""}`}>
+              <span class={`material-symbols-outlined text-[20px] ${isActive ? "font-semibold" : ""}`}>
                 {item.icon}
               </span>
             </div>
 
-            <!-- Label Menu Ringkas & Jelas -->
             <span
-              class={`text-[9.5px] tracking-tight leading-tight transition-colors duration-200 mt-1 whitespace-nowrap ${
+              class={`text-[9.5px] leading-tight mt-1 whitespace-nowrap ${
                 isActive
-                  ? "text-blue-700 font-bold"
-                  : "text-slate-500 font-medium group-hover:text-slate-700"
+                  ? "text-[#fafafa] font-semibold"
+                  : "text-[#a1a1aa] font-normal group-hover:text-[#fafafa]"
               }`}
             >
               {item.label}
@@ -126,19 +123,32 @@ const items = isGuruSession ? guruNavItems : isSiswaSession ? siswaNavItems : ad
 </style>
 
 <script>
-  // Prefetch pintar saat tombol disentuh/ditekan (on-demand), bukan borongan di awal
-  document.querySelectorAll('#bottom-nav-root a[href]').forEach((el) => {
-    const triggerPrefetch = () => {
-      const href = el.getAttribute('href');
-      if (href && !href.startsWith('#') && !document.querySelector(`link[rel="prefetch"][href="${href}"]`)) {
-        const link = document.createElement('link');
-        link.rel = 'prefetch';
-        link.href = href;
-        document.head.appendChild(link);
-      }
-    };
-    el.addEventListener('touchstart', triggerPrefetch, { passive: true, once: true });
-    el.addEventListener('mouseenter', triggerPrefetch, { once: true });
+  // Feedback aktif instan saat menu BottomNav diklik
+  const navLinks = document.querySelectorAll<HTMLAnchorElement>("#bottom-nav-root a[href]");
+  navLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      if (link.getAttribute("aria-current") === "page") return;
+      navLinks.forEach((el) => {
+        el.removeAttribute("aria-current");
+        const pill = el.querySelector("div");
+        const icon = el.querySelector(".material-symbols-outlined");
+        const label = el.querySelector("span:last-child");
+        pill?.classList.remove("bg-[#27272a]", "text-[#fafafa]");
+        pill?.classList.add("text-[#a1a1aa]");
+        icon?.classList.remove("font-semibold");
+        label?.classList.remove("text-[#fafafa]", "font-semibold");
+        label?.classList.add("text-[#a1a1aa]", "font-normal");
+      });
+      link.setAttribute("aria-current", "page");
+      const activePill = link.querySelector("div");
+      const activeIcon = link.querySelector(".material-symbols-outlined");
+      const activeLabel = link.querySelector("span:last-child");
+      activePill?.classList.remove("text-[#a1a1aa]");
+      activePill?.classList.add("bg-[#27272a]", "text-[#fafafa]");
+      activeIcon?.classList.add("font-semibold");
+      activeLabel?.classList.remove("text-[#a1a1aa]", "font-normal");
+      activeLabel?.classList.add("text-[#fafafa]", "font-semibold");
+    });
   });
 
   // Tombol Logout Mobile

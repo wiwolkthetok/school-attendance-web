@@ -44,32 +44,32 @@ export function initRekapitulasiPage() {
 
           if (isTarget) {
             b.className =
-              "rekap-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs";
+              "rekap-nav-btn active is-revealed w-full flex items-center justify-between px-3.5 py-2.5 rounded-[8px] text-xs font-semibold transition-colors active:scale-[0.98] text-left cursor-pointer bg-[#27272a] text-[#fafafa]";
             const icon = b.querySelector(
               ".material-symbols-outlined:first-child",
             );
             if (icon)
               icon.className =
-                "material-symbols-outlined text-[17px] text-blue-600";
+                "material-symbols-outlined text-[17px] text-[#fafafa]";
             if (chev)
               chev.className =
-                "material-symbols-outlined text-xs text-blue-600";
+                "material-symbols-outlined text-xs text-[#d4d4d8]";
 
             if (titleEl && b.dataset.title)
               titleEl.textContent = b.dataset.title;
             if (descEl && b.dataset.desc) descEl.textContent = b.dataset.desc;
           } else {
             b.className =
-              "rekap-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent";
+              "rekap-nav-btn is-revealed w-full flex items-center justify-between px-3.5 py-2.5 rounded-[8px] text-xs font-medium transition-colors active:scale-[0.98] text-left cursor-pointer text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/60";
             const icon = b.querySelector(
               ".material-symbols-outlined:first-child",
             );
             if (icon)
               icon.className =
-                "material-symbols-outlined text-[17px] text-slate-500";
+                "material-symbols-outlined text-[17px] text-[#71717a]";
             if (chev)
               chev.className =
-                "material-symbols-outlined text-xs text-slate-400";
+                "material-symbols-outlined text-xs text-[#71717a]";
           }
         });
 
@@ -85,22 +85,22 @@ export function initRekapitulasiPage() {
           if (isTarget) {
             if (box) {
               box.className =
-                "bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 bg-blue-100 text-blue-700 shadow-2xs ease-[cubic-bezier(0.32,0.72,0,1)]";
+                "bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-colors bg-[#27272a] text-[#fafafa]";
             }
-            if (icon) icon.classList.add("font-bold");
+            if (icon) icon.classList.add("font-semibold");
             if (label) {
               label.className =
-                "bnav-label text-[10px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-blue-700 font-bold mt-1";
+                "bnav-label text-[10px] leading-tight whitespace-nowrap text-[#fafafa] font-semibold mt-1";
             }
           } else {
             if (box) {
               box.className =
-                "bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-slate-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]";
+                "bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-colors text-[#a1a1aa]";
             }
-            if (icon) icon.classList.remove("font-bold");
+            if (icon) icon.classList.remove("font-semibold");
             if (label) {
               label.className =
-                "bnav-label text-[10px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-slate-500 font-medium group-hover:text-slate-700 mt-1";
+                "bnav-label text-[10px] leading-tight whitespace-nowrap text-[#a1a1aa] font-normal mt-1";
             }
           }
         });
@@ -1643,27 +1643,27 @@ export function initRekapitulasiPage() {
             <div
               class="text-[10px] font-mono font-semibold transition-all ${
                 isHighlighted
-                  ? "text-blue-700 opacity-100 -translate-y-0.5"
-                  : "text-slate-400 opacity-0 group-hover:opacity-100"
+                  ? "text-slate-900 -translate-y-0.5"
+                  : "text-slate-400 group-hover:text-slate-900"
               }"
             >
               ${item.percentage}%
             </div>
 
-            <div class="w-full max-w-[40px] bg-slate-100 rounded-t-md overflow-hidden flex flex-col justify-end h-28 relative">
+            <div class="trend-bar-track w-full max-w-[44px] bg-slate-100 rounded-t-md overflow-hidden flex flex-col justify-end h-28 relative">
               <div
-                class="absolute inset-x-0 border-t border-dashed border-slate-300 z-10 pointer-events-none"
+                class="trend-bar-threshold absolute inset-x-0 border-t border-dashed border-slate-300 z-10 pointer-events-none"
                 style="bottom: 90%"
                 title="Ambang Batas 90%"
               ></div>
 
               <div
-                class="w-full rounded-t-md transition-all duration-300 ${
+                class="w-full min-h-[2px] rounded-t-md transition-all duration-300 ${
                   isHighlighted
-                    ? "bg-blue-600 shadow-xs"
+                    ? "trend-bar-fill-active bg-blue-600 shadow-xs"
                     : item.percentage >= 90
-                      ? "bg-slate-300 group-hover:bg-blue-400"
-                      : "bg-amber-300 group-hover:bg-amber-400"
+                      ? "trend-bar-fill-ok bg-slate-300 group-hover:bg-blue-400"
+                      : "trend-bar-fill-warn bg-amber-300 group-hover:bg-amber-400"
                 }"
                 style="height: ${item.percentage}%"
               ></div>

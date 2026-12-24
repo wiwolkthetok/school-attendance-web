@@ -1,15 +1,8 @@
-import type { PengaturanPreset, PengaturanValues } from "./pengaturan.types";
+import type { PengaturanValues } from "./pengaturan.types";
 
 function toMinutes(timeStr: string): number {
   const [h, m] = (timeStr || "00:00").split(":").map(Number);
   return (h || 0) * 60 + (m || 0);
-}
-
-function toHHMM(totalM: number): string {
-  const normalized = ((totalM % 1440) + 1440) % 1440;
-  const h = Math.floor(normalized / 60).toString().padStart(2, "0");
-  const m = (normalized % 60).toString().padStart(2, "0");
-  return `${h}:${m}`;
 }
 
 export function initPengaturanPage() {
@@ -146,64 +139,6 @@ export function initPengaturanPage() {
       btnReset.disabled = false;
     }
   }
-
-  function applyPreset(type: PengaturanPreset) {
-    if (type === "resmi") {
-      if (jamBukaInput) jamBukaInput.value = "06:15";
-      if (jamMasukInput) jamMasukInput.value = "07:30";
-      if (jamToleransiInput) jamToleransiInput.value = "07:40";
-      if (jamPulangInput) jamPulangInput.value = "13:30";
-      if (jamTutupPulangInput) jamTutupPulangInput.value = "15:00";
-    } else {
-      const wibParts = new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Jakarta",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      }).formatToParts(new Date());
-      const wibH = Number(wibParts.find((p) => p.type === "hour")?.value || 0) % 24;
-      const wibM = Number(wibParts.find((p) => p.type === "minute")?.value || 0);
-      const curM = wibH * 60 + wibM;
-      const clampM = (m: number) => Math.max(0, Math.min(23 * 60 + 58, m));
-      if (type === "hadir") {
-        const buka = clampM(curM - 30);
-        const masuk = clampM(Math.max(buka + 5, curM + 20));
-        const toleransi = clampM(Math.max(masuk + 5, curM + 45));
-        const pulang = clampM(Math.max(toleransi + 5, curM + 180));
-        if (jamBukaInput) jamBukaInput.value = toHHMM(buka);
-        if (jamMasukInput) jamMasukInput.value = toHHMM(masuk);
-        if (jamToleransiInput) jamToleransiInput.value = toHHMM(toleransi);
-        if (jamPulangInput) jamPulangInput.value = toHHMM(pulang);
-        if (jamTutupPulangInput) jamTutupPulangInput.value = "23:59";
-      } else if (type === "telat") {
-        const buka = clampM(curM - 45);
-        const masuk = clampM(Math.max(buka + 5, curM - 10));
-        const toleransi = clampM(Math.max(masuk + 5, curM + 30));
-        const pulang = clampM(Math.max(toleransi + 5, curM + 180));
-        if (jamBukaInput) jamBukaInput.value = toHHMM(buka);
-        if (jamMasukInput) jamMasukInput.value = toHHMM(masuk);
-        if (jamToleransiInput) jamToleransiInput.value = toHHMM(toleransi);
-        if (jamPulangInput) jamPulangInput.value = toHHMM(pulang);
-        if (jamTutupPulangInput) jamTutupPulangInput.value = "23:59";
-      } else if (type === "pulang") {
-        const buka = clampM(Math.min(6 * 60, curM - 90));
-        const masuk = clampM(Math.max(buka + 5, curM - 60));
-        const toleransi = clampM(Math.max(masuk + 5, curM - 30));
-        const pulang = clampM(Math.max(toleransi + 5, curM - 15));
-        if (jamBukaInput) jamBukaInput.value = toHHMM(buka);
-        if (jamMasukInput) jamMasukInput.value = toHHMM(masuk);
-        if (jamToleransiInput) jamToleransiInput.value = toHHMM(toleransi);
-        if (jamPulangInput) jamPulangInput.value = toHHMM(pulang);
-        if (jamTutupPulangInput) jamTutupPulangInput.value = "23:59";
-      }
-    }
-    saveSettings();
-  }
-
-  document.getElementById("btn-preset-resmi")?.addEventListener("click", () => applyPreset("resmi"));
-  document.getElementById("btn-preset-demo-hadir")?.addEventListener("click", () => applyPreset("hadir"));
-  document.getElementById("btn-preset-demo-telat")?.addEventListener("click", () => applyPreset("telat"));
-  document.getElementById("btn-preset-demo-pulang")?.addEventListener("click", () => applyPreset("pulang"));
 
   document.getElementById("btn-download-backup")?.addEventListener("click", async () => {
     const btn = document.getElementById("btn-download-backup") as HTMLButtonElement | null;

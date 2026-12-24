@@ -9,27 +9,28 @@ interface Props {
 const { isStudentView, hasStaffBackInitial, staffBackHrefInitial, staffBackLabelInitial, isGuruInitial } = Astro.props;
 ---
   <aside
-
     class={
       isStudentView
         ? "hidden"
-        : "hidden md:flex md:w-52 bg-white text-slate-700 flex-col justify-between shrink-0 select-none border-r border-slate-200/80 overflow-y-auto h-auto md:h-full p-3.5 space-y-5"
+        : "hidden md:flex md:w-52 bg-[#18181b] text-[#a1a1aa] flex-col justify-between shrink-0 select-none border-r border-[#27272a] overflow-y-auto h-auto md:h-full p-3.5 space-y-5"
     }
     aria-label="Sidebar Khusus Profil Siswa"
   >
-    <div class="space-y-6">
+    <div class="space-y-5">
       <!-- Tombol Kembali (Menu Utama Admin/Kepsek/Waka atau Jadwal Guru) -->
       <div
         id="sidebar-back-to-menu"
-        class={`${hasStaffBackInitial ? "" : "hidden "}pb-3 border-b border-slate-100`}
+        data-reveal="left"
+        data-delay="0"
+        class={`${hasStaffBackInitial ? "" : "hidden "}pb-3 border-b border-[#27272a]`}
       >
         <a
           id="sidebar-back-link"
           href={staffBackHrefInitial}
-          class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-xs transition duration-150 w-full border border-slate-200/80 shadow-2xs"
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-[8px] bg-[#09090b] hover:bg-[#27272a] text-[#d4d4d8] hover:text-[#fafafa] font-semibold text-xs transition-colors w-full border border-[#27272a]"
           title={staffBackLabelInitial}
         >
-          <span class="material-symbols-outlined text-base text-slate-500">
+          <span class="material-symbols-outlined text-base text-[#a1a1aa]">
             arrow_back
           </span>
           <span id="sidebar-back-label">{staffBackLabelInitial}</span>
@@ -42,15 +43,17 @@ const { isStudentView, hasStaffBackInitial, staffBackHrefInitial, staffBackLabel
         <button
           type="button"
           data-target="sec-biodata"
-          class="profile-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors text-left cursor-pointer bg-slate-100 text-slate-900 border border-slate-200/80 shadow-2xs"
+          data-reveal="left"
+          data-delay="50"
+          class="profile-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-[8px] text-xs font-semibold transition-colors text-left cursor-pointer bg-[#27272a] text-[#fafafa]"
         >
           <span class="flex items-center gap-2.5">
-            <span class="material-symbols-outlined text-[17px] text-blue-600">
+            <span class="material-symbols-outlined text-[17px] text-[#fafafa]">
               badge
             </span>
             <span>Profil</span>
           </span>
-          <span class="material-symbols-outlined text-xs text-slate-400">
+          <span class="material-symbols-outlined text-xs text-[#d4d4d8]">
             chevron_right
           </span>
         </button>
@@ -59,15 +62,17 @@ const { isStudentView, hasStaffBackInitial, staffBackHrefInitial, staffBackLabel
         <button
           type="button"
           data-target="sec-card"
-          class="profile-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+          data-reveal="left"
+          data-delay="100"
+          class="profile-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-[8px] text-xs font-medium transition-colors text-left cursor-pointer text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/60"
         >
           <span class="flex items-center gap-2.5">
-            <span class="material-symbols-outlined text-[17px] text-slate-500">
+            <span class="material-symbols-outlined text-[17px] text-[#71717a]">
               contactless
             </span>
             <span>Card</span>
           </span>
-          <span class="material-symbols-outlined text-xs text-slate-400">
+          <span class="material-symbols-outlined text-xs text-[#71717a]">
             chevron_right
           </span>
         </button>
@@ -76,15 +81,17 @@ const { isStudentView, hasStaffBackInitial, staffBackHrefInitial, staffBackLabel
         <button
           type="button"
           data-target="sec-timeline"
-          class="profile-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+          data-reveal="left"
+          data-delay="150"
+          class="profile-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-[8px] text-xs font-medium transition-colors text-left cursor-pointer text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/60"
         >
           <span class="flex items-center gap-2.5">
-            <span class="material-symbols-outlined text-[17px] text-slate-500">
+            <span class="material-symbols-outlined text-[17px] text-[#71717a]">
               history
             </span>
             <span>History</span>
           </span>
-          <span class="material-symbols-outlined text-xs text-slate-400">
+          <span class="material-symbols-outlined text-xs text-[#71717a]">
             chevron_right
           </span>
         </button>
@@ -93,15 +100,17 @@ const { isStudentView, hasStaffBackInitial, staffBackHrefInitial, staffBackLabel
         <button
           type="button"
           data-target="sec-poin"
-          class="profile-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+          data-reveal="left"
+          data-delay="200"
+          class="profile-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-[8px] text-xs font-medium transition-colors text-left cursor-pointer text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/60"
         >
           <span class="flex items-center gap-2.5">
-            <span class="material-symbols-outlined text-[17px] text-slate-500">
+            <span class="material-symbols-outlined text-[17px] text-[#71717a]">
               sports_score
             </span>
             <span>Poin</span>
           </span>
-          <span class="text-[9px] font-bold uppercase text-amber-700 font-mono whitespace-nowrap">
+          <span class="text-[9px] font-semibold uppercase text-[#fbbf24] font-mono whitespace-nowrap">
             Auto
           </span>
         </button>
@@ -111,12 +120,14 @@ const { isStudentView, hasStaffBackInitial, staffBackHrefInitial, staffBackLabel
           type="button"
           id="sidebar-nav-izin"
           data-target="sec-izin"
-          class="profile-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+          data-reveal="left"
+          data-delay="250"
+          class="profile-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-[8px] text-xs font-medium transition-colors text-left cursor-pointer text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/60"
         >
           <span class="flex items-center gap-2.5">
             <span
               id="sidebar-izin-icon"
-              class="material-symbols-outlined text-[17px] text-slate-500"
+              class="material-symbols-outlined text-[17px] text-[#71717a]"
             >
               {isGuruInitial ? "verified_user" : "edit_document"}
             </span>
@@ -126,11 +137,7 @@ const { isStudentView, hasStaffBackInitial, staffBackHrefInitial, staffBackLabel
           </span>
           <span
             id="sidebar-izin-badge"
-            class={
-              isGuruInitial
-                ? "text-[9px] font-bold uppercase text-blue-700 font-mono whitespace-nowrap"
-                : "text-[9px] font-bold uppercase text-slate-600 font-mono whitespace-nowrap"
-            }
+            class="text-[9px] font-semibold uppercase text-[#a1a1aa] font-mono whitespace-nowrap"
           >
             {isGuruInitial ? "Guru" : "Izin"}
           </span>

@@ -39,8 +39,8 @@ const bentoSpan3 = isStudentView
   ? "xl:col-span-3 flex flex-col justify-between gap-3"
   : "2xl:col-span-3 flex flex-col justify-between gap-3";
 const bentoSpan2 = isStudentView
-  ? "xl:col-span-2 grid grid-cols-2 xl:grid-cols-1 gap-3"
-  : "2xl:col-span-2 grid grid-cols-2 2xl:grid-cols-1 gap-3";
+  ? "xl:col-span-2 flex flex-col gap-3"
+  : "2xl:col-span-2 flex flex-col gap-3";
 const bentoSpan4 = isStudentView
   ? "xl:col-span-4 flex flex-col justify-between gap-3"
   : "2xl:col-span-4 flex flex-col justify-between gap-3";
@@ -74,7 +74,6 @@ const bentoSpan4 = isStudentView
   >
     <div class="w-full">
       <ProfilBiodata
-        isGuruInitial={isGuruInitial}
         isStaff={Boolean(session.isStaff)}
         bentoGridCols={bentoGridCols}
         bentoSpan3={bentoSpan3}

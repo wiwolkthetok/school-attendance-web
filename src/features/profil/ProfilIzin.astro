@@ -4,569 +4,284 @@ interface Props {
 }
 const { isGuruInitial } = Astro.props;
 ---
-      <section id="sec-izin" class="profile-section hidden space-y-6">
-        <!-- 0. PANEL KONFIRMASI IZIN SISWA (KHUSUS DEWAN GURU - SESUAI PANEL ADMIN) -->
+      <section id="sec-izin" class="profile-section hidden space-y-5">
+        <!-- 0. PANEL KONFIRMASI IZIN SISWA (KHUSUS DEWAN GURU) -->
         <div
           id="panel-guru-konfirmasi-izin"
-          class={`${isGuruInitial ? "" : "hidden "}rounded-xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-5`}
+          data-reveal="up"
+          class={`${isGuruInitial ? "" : "hidden "}rounded-[12px] bg-[#18181b] border border-[#27272a] p-5 sm:p-6 space-y-5`}
         >
-          <!-- Header Panel Guru -->
-          <div class="flex items-start justify-between border-b border-slate-100 pb-3 flex-wrap gap-3">
+          <div class="flex items-start justify-between border-b border-[#27272a] pb-4 flex-wrap gap-3">
             <div>
-              <div class="flex items-center gap-2.5 flex-wrap">
-                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/60 flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-lg">
-                    verified_user
-                  </span>
-                </div>
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 tracking-tight">
-                      Persetujuan Izin & Dispensasi Siswa
-                    </h3>
-                    <span class="text-[11px] font-mono font-semibold text-amber-800">
-                      Portal Guru
-                    </span>
-                  </div>
-                  <p class="text-[10px] text-slate-400 mt-0.5">
-                    Tinjau permohonan izin belajar siswa dan tentukan
-                    persetujuan.
-                  </p>
-                </div>
-              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-[#fafafa]">
+                Persetujuan Izin &amp; Dispensasi Siswa
+              </h3>
+              <p class="text-xs text-[#a1a1aa] mt-0.5">
+                Tinjau permohonan izin siswa dan tentukan persetujuan.
+              </p>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span
-                id="badge-guru-pending-count"
-                class="text-xs font-mono font-semibold text-amber-800"
-              >
+            <div class="flex items-center gap-2 text-xs font-mono">
+              <span id="badge-guru-pending-count" class="text-[#fbbf24]">
                 0 Menunggu
               </span>
-              <span class="text-slate-300">•</span>
-              <span
-                id="badge-guru-approved-count"
-                class="text-xs font-mono font-semibold text-emerald-700"
-              >
+              <span class="text-[#52525b]">•</span>
+              <span id="badge-guru-approved-count" class="text-[#4ade80]">
                 0 Disetujui
               </span>
             </div>
           </div>
 
-          <!-- Tabs Filter Kategori & Search Bar -->
-          <div class="space-y-3">
-            <div class="flex items-center justify-between gap-3 flex-wrap">
-              <!-- Tabs Kategori -->
-              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 select-none">
-                <button
-                  type="button"
-                  data-cat="all"
-                  class="tab-guru-cat px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-2xs cursor-pointer"
-                >
-                  Semua (<span id="cat-count-all">0</span>)
-                </button>
-                <button
-                  type="button"
-                  data-cat="sakit"
-                  class="tab-guru-cat px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
-                >
-                  Sakit (<span id="cat-count-sakit">0</span>)
-                </button>
-                <button
-                  type="button"
-                  data-cat="dispensasi"
-                  class="tab-guru-cat px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
-                >
-                  Dispensasi (<span id="cat-count-dispensasi">0</span>)
-                </button>
-                <button
-                  type="button"
-                  data-cat="keluarga"
-                  class="tab-guru-cat px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
-                >
-                  Keluarga (<span id="cat-count-keluarga">0</span>)
-                </button>
-              </div>
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 select-none">
+              <button
+                type="button"
+                data-cat="all"
+                class="tab-guru-cat px-3 py-1.5 rounded-[8px] text-xs font-semibold transition-colors bg-[#fafafa] text-[#09090b] cursor-pointer"
+              >
+                Semua (<span id="cat-count-all">0</span>)
+              </button>
+              <button
+                type="button"
+                data-cat="sakit"
+                class="tab-guru-cat px-3 py-1.5 rounded-[8px] text-xs font-semibold transition-colors bg-[#09090b] border border-[#27272a] hover:bg-[#27272a] text-[#d4d4d8] cursor-pointer"
+              >
+                Sakit (<span id="cat-count-sakit">0</span>)
+              </button>
+              <button
+                type="button"
+                data-cat="dispensasi"
+                class="tab-guru-cat px-3 py-1.5 rounded-[8px] text-xs font-semibold transition-colors bg-[#09090b] border border-[#27272a] hover:bg-[#27272a] text-[#d4d4d8] cursor-pointer"
+              >
+                Dispensasi (<span id="cat-count-dispensasi">0</span>)
+              </button>
+              <button
+                type="button"
+                data-cat="keluarga"
+                class="tab-guru-cat px-3 py-1.5 rounded-[8px] text-xs font-semibold transition-colors bg-[#09090b] border border-[#27272a] hover:bg-[#27272a] text-[#d4d4d8] cursor-pointer"
+              >
+                Keluarga (<span id="cat-count-keluarga">0</span>)
+              </button>
+            </div>
 
-              <!-- Search Box -->
-              <div class="relative flex-1 sm:max-w-xs min-w-[200px]">
-                <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">
-                  search
-                </span>
-                <input
-                  type="text"
-                  id="search-guru-perm-input"
-                  placeholder="Cari siswa, kelas..."
-                  class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
-                />
-              </div>
+            <div class="relative flex-1 sm:max-w-xs min-w-[200px]">
+              <input
+                type="text"
+                id="search-guru-perm-input"
+                placeholder="Cari siswa, kelas..."
+                class="w-full px-3 py-2 bg-[#09090b] border border-[#27272a] rounded-[8px] text-xs text-[#fafafa] placeholder-[#71717a] focus:outline-none focus:border-[#d4d4d8] transition-colors"
+              />
             </div>
           </div>
 
-          <!-- Container Daftar Izin Siswa untuk Dikonfirmasi Guru -->
           <div id="guru-permissions-confirm-list" class="space-y-3">
-            <div class="p-6 text-center text-slate-400 font-normal text-xs">
+            <p class="py-8 text-center text-[#a1a1aa] text-xs">
               Memuat data pengajuan izin siswa...
-            </div>
+            </p>
           </div>
         </div>
 
-        <!-- 1. Formulir Pengajuan Izin Mandiri (Khusus Siswa) -->
+        <!-- 1. Formulir Pengajuan Izin Mandiri (1 Halaman Langsung) -->
         <div
           id="panel-form-izin-mandiri"
-          class={`${isGuruInitial ? "hidden " : ""}rounded-xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4`}
+          data-reveal="up"
+          class={`${isGuruInitial ? "hidden " : ""}max-w-[720px] mx-auto w-full rounded-[12px] bg-[#18181b] border border-[#27272a] p-5 sm:p-8 space-y-6`}
         >
-          <div class="flex items-start justify-between border-b border-slate-100 pb-3">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-blue-600 text-lg">
-                  edit_document
-                </span>
-                <h3
-                  id="izin-form-header-title"
-                  class="text-xs sm:text-sm font-bold text-slate-900"
-                >
-                  Formulir Pengajuan Izin
-                </h3>
-              </div>
-            </div>
-            <span
-              id="izin-step-badge"
-              class="text-[11px] font-mono font-semibold text-slate-600"
+          <div class="border-b border-[#27272a] pb-4">
+            <h3
+              id="izin-form-header-title"
+              class="text-sm sm:text-base font-semibold text-[#fafafa]"
             >
-              Langkah 1 dari 3
-            </span>
+              Pengajuan Izin
+            </h3>
           </div>
 
-          <!-- Multi-Step Progress Indicator -->
-          <div class="pt-1 pb-3 px-2 sm:px-6">
-            <div class="flex items-center justify-between max-w-md mx-auto relative">
-              <!-- Background Line -->
-              <div class="absolute left-8 right-8 top-3.5 h-0.5 bg-slate-200 z-0"></div>
-              <div
-                id="wizard-progress-bar"
-                class="absolute left-8 top-3.5 h-0.5 bg-blue-600 transition-all duration-300 z-0"
-                style="width: 0%;"
-              ></div>
-
-              <!-- Step 1 Indicator -->
-              <button
-                type="button"
-                id="step-indicator-1"
-                class="relative z-10 flex flex-col items-center gap-1 group cursor-pointer focus:outline-hidden"
-              >
-                <div
-                  id="step-circle-1"
-                  class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all bg-blue-600 text-white shadow-xs"
-                >
-                  1
-                </div>
-                <span
-                  id="step-text-1"
-                  class="text-[10px] font-semibold text-blue-600"
-                >
-                  Kategori & Waktu
-                </span>
-              </button>
-
-              <!-- Step 2 Indicator -->
-              <button
-                type="button"
-                id="step-indicator-2"
-                class="relative z-10 flex flex-col items-center gap-1 group cursor-pointer focus:outline-hidden"
-              >
-                <div
-                  id="step-circle-2"
-                  class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all bg-slate-100 text-slate-500 border border-slate-200"
-                >
-                  2
-                </div>
-                <span
-                  id="step-text-2"
-                  class="text-[10px] font-medium text-slate-400"
-                >
-                  Alasan & Bukti
-                </span>
-              </button>
-
-              <!-- Step 3 Indicator -->
-              <button
-                type="button"
-                id="step-indicator-3"
-                class="relative z-10 flex flex-col items-center gap-1 group cursor-pointer focus:outline-hidden"
-              >
-                <div
-                  id="step-circle-3"
-                  class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all bg-slate-100 text-slate-500 border border-slate-200"
-                >
-                  3
-                </div>
-                <span
-                  id="step-text-3"
-                  class="text-[10px] font-medium text-slate-400"
-                >
-                  Konfirmasi
-                </span>
-              </button>
-            </div>
-          </div>
-
-          <form id="form-izin-mandiri" class="text-xs">
+          <form id="form-izin-mandiri" class="space-y-6 text-xs">
             <input type="hidden" id="form-izin-edit-id" value="" />
 
-            <!-- Alert message -->
             <div
               id="form-izin-alert"
-              class="hidden mb-3.5 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold"
+              class="hidden p-3 rounded-[8px] bg-[#27272a] border border-[#f87171]/50 text-[#f87171] text-xs font-semibold"
             ></div>
 
-            <!-- STEP 1: Kategori & Tanggal -->
-            <div id="izin-step-1" class="space-y-3.5">
-              <!-- Row 1: Nama & Kelas (disembunyikan, tetap terisi otomatis) -->
-              <div class="hidden">
-                <input type="text" id="form-izin-name" readonly />
-                <input type="text" id="form-izin-class" readonly />
-              </div>
+            <div class="hidden">
+              <input type="text" id="form-izin-name" readonly />
+              <input type="text" id="form-izin-class" readonly />
+            </div>
 
-              <!-- Row 2: Jurusan (disembunyikan, tetap terisi otomatis) & Kategori Izin -->
-              <div>
-                <div id="form-izin-jurusan-box" class="hidden">
-                  <input type="checkbox" id="cb-jurusan-rpl" name="jurusan-checkbox" value="RPL" />
-                  <input type="checkbox" id="cb-jurusan-akl" name="jurusan-checkbox" value="AKL" />
-                </div>
+            <div id="form-izin-jurusan-box" class="hidden">
+              <input type="checkbox" id="cb-jurusan-rpl" name="jurusan-checkbox" value="RPL" />
+              <input type="checkbox" id="cb-jurusan-akl" name="jurusan-checkbox" value="AKL" />
+            </div>
 
-                <div>
-                  <label class="block font-medium text-slate-600 mb-1 text-[10px] uppercase font-mono tracking-wider">
-                    Kategori Izin *
-                  </label>
-                  <select
-                    id="form-izin-category-select"
-                    class="hidden"
-                  >
-                    <option value="sakit">
-                      Sakit (Surat Dokter / Keterangan)
-                    </option>
-                    <option value="dispensasi">
-                      Dispensasi Kegiatan Sekolah
-                    </option>
-                    <option value="keluarga">Urusan Keluarga / Khusus</option>
-                  </select>
+            <!-- Kategori Izin -->
+            <div>
+              <label class="block text-xs font-semibold text-[#d4d4d8] mb-2">
+                Kategori Izin
+              </label>
+              <select id="form-izin-category-select" class="hidden">
+                <option value="sakit">Sakit (Surat Dokter / Keterangan)</option>
+                <option value="dispensasi">Dispensasi Kegiatan Sekolah</option>
+                <option value="keluarga">Urusan Keluarga / Khusus</option>
+              </select>
 
-                  <div
-                    id="form-izin-category-cards"
-                    class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
-                    role="radiogroup"
-                    aria-label="Pilih Kategori Izin"
-                  >
-                    <button
-                      type="button"
-                      data-izin-category="sakit"
-                      aria-checked="true"
-                      role="radio"
-                      class="izin-cat-card min-h-[56px] px-4 py-3 rounded-xl border text-left transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer bg-blue-50 border-blue-500 text-blue-900 shadow-2xs"
-                    >
-                      <span class="block text-sm font-bold">Sakit</span>
-                    </button>
-                    <button
-                      type="button"
-                      data-izin-category="dispensasi"
-                      aria-checked="false"
-                      role="radio"
-                      class="izin-cat-card min-h-[56px] px-4 py-3 rounded-xl border text-left transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer bg-white border-slate-200 text-slate-700 hover:border-slate-300"
-                    >
-                      <span class="block text-sm font-bold">Dispensasi</span>
-                    </button>
-                    <button
-                      type="button"
-                      data-izin-category="keluarga"
-                      aria-checked="false"
-                      role="radio"
-                      class="izin-cat-card min-h-[56px] px-4 py-3 rounded-xl border text-left transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer bg-white border-slate-200 text-slate-700 hover:border-slate-300"
-                    >
-                      <span class="block text-sm font-bold">Keluarga</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Row 3: Rentang Hari -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div>
-                  <label class="block font-medium text-slate-600 mb-1 text-[10px] uppercase font-mono tracking-wider">
-                    Mulai Tanggal *
-                  </label>
-                  <input
-                    type="date"
-                    id="form-izin-start-date"
-                    required
-                    class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-medium focus:bg-white focus:ring-1 focus:ring-blue-600 focus:outline-hidden"
-                  />
-                </div>
-                <div>
-                  <label class="block font-medium text-slate-600 mb-1 text-[10px] uppercase font-mono tracking-wider">
-                    Sampai Tanggal *
-                  </label>
-                  <input
-                    type="date"
-                    id="form-izin-end-date"
-                    required
-                    class="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-medium focus:bg-white focus:ring-1 focus:ring-blue-600 focus:outline-hidden"
-                  />
-                </div>
-                <div>
-                  <label class="block font-medium text-slate-600 mb-1 text-[10px] uppercase font-mono tracking-wider">
-                    Estimasi Durasi
-                  </label>
-                  <div class="min-h-[44px] px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm flex items-center justify-between">
-                    <span id="form-izin-days-text">1 Hari</span>
-                    <span class="material-symbols-outlined text-sm text-blue-600">
-                      date_range
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Navigasi Langkah 1 -->
-              <div class="pt-3 flex items-center justify-end border-t border-slate-100">
+              <div
+                id="form-izin-category-cards"
+                class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
+                role="radiogroup"
+                aria-label="Pilih Kategori Izin"
+              >
                 <button
                   type="button"
-                  id="btn-step-1-next"
-                  class="min-h-[44px] px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-2xs transition flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  data-izin-category="sakit"
+                  aria-checked="true"
+                  role="radio"
+                  class="izin-cat-card min-h-[52px] px-4 py-3 rounded-[8px] border text-left transition-colors duration-[180ms] active:scale-[0.98] cursor-pointer bg-[#fafafa] border-[#fafafa] text-[#09090b]"
                 >
-                  <span>Lanjut</span>
-                  <span class="material-symbols-outlined text-sm">
-                    arrow_forward
-                  </span>
+                  <span class="block text-sm font-semibold">Sakit</span>
+                </button>
+                <button
+                  type="button"
+                  data-izin-category="dispensasi"
+                  aria-checked="false"
+                  role="radio"
+                  class="izin-cat-card min-h-[52px] px-4 py-3 rounded-[8px] border text-left transition-colors duration-[180ms] active:scale-[0.98] cursor-pointer bg-[#09090b] border-[#27272a] text-[#d4d4d8] hover:border-[#52525b]"
+                >
+                  <span class="block text-sm font-semibold">Dispensasi</span>
+                </button>
+                <button
+                  type="button"
+                  data-izin-category="keluarga"
+                  aria-checked="false"
+                  role="radio"
+                  class="izin-cat-card min-h-[52px] px-4 py-3 rounded-[8px] border text-left transition-colors duration-[180ms] active:scale-[0.98] cursor-pointer bg-[#09090b] border-[#27272a] text-[#d4d4d8] hover:border-[#52525b]"
+                >
+                  <span class="block text-sm font-semibold">Keluarga</span>
                 </button>
               </div>
             </div>
 
-            <!-- STEP 2: Alasan & Bukti -->
-            <div id="izin-step-2" class="hidden space-y-3.5">
-              <!-- Keterangan / Alasan -->
+            <!-- Rentang Tanggal & Durasi -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="block font-medium text-slate-600 mb-1 text-[10px] uppercase font-mono tracking-wider">
-                  Keterangan / Alasan *
+                <label class="block text-xs font-semibold text-[#d4d4d8] mb-2">
+                  Mulai Tanggal
                 </label>
-                <textarea
-                  id="form-izin-reason"
-                  rows="3"
-                  required
-                  placeholder="Tuliskan keterangan detail alasan izin..."
-                  class="w-full px-3 py-2.5 text-sm rounded-lg bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-1 focus:ring-blue-600 focus:outline-hidden leading-relaxed"
-                ></textarea>
-              </div>
-
-              <!-- Foto Bukti Surat -->
-              <div id="form-izin-photo-box" class="space-y-2.5 flex flex-col items-center pt-1">
-                <label class="block font-medium text-slate-600 text-[10px] uppercase font-mono tracking-wider text-center">
-                  Foto Bukti Surat *
-                </label>
-
                 <input
-                  type="file"
-                  id="form-izin-photo-input"
-                  accept="image/*"
-                  class="sr-only"
+                  type="date"
+                  id="form-izin-start-date"
+                  required
+                  style="color-scheme: dark;"
+                  class="w-full min-h-[44px] px-3 py-2 text-sm rounded-[8px] bg-[#09090b] border border-[#27272a] text-[#fafafa] font-normal focus:border-[#d4d4d8] focus:outline-hidden"
                 />
-
-                <label
-                  for="form-izin-photo-input"
-                  class="w-48 h-48 sm:w-52 sm:h-52 rounded-2xl border-2 border-dashed border-blue-400 bg-blue-50/60 hover:bg-blue-50 hover:border-blue-600 active:scale-[0.98] transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col items-center justify-center gap-2 p-4 text-center cursor-pointer shadow-2xs"
-                >
-                  <span class="w-12 h-12 rounded-2xl bg-white border border-blue-200 text-blue-600 flex items-center justify-center shadow-2xs">
-                    <span class="material-symbols-outlined text-2xl" aria-hidden="true">
-                      add_photo_alternate
-                    </span>
-                  </span>
-                  <span class="text-xs font-bold text-slate-800">
-                    Pilih Foto Bukti
-                  </span>
-                  <span
-                    id="form-izin-photo-note"
-                    class="text-[11px] text-slate-500 font-mono truncate max-w-full"
-                  >
-                    Maks. 3MB
-                  </span>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#d4d4d8] mb-2">
+                  Sampai Tanggal
                 </label>
-
-                <div
-                  id="form-izin-preview-container"
-                  style="display: none;"
-                  class="relative rounded-xl overflow-hidden border border-slate-200 max-w-xs shadow-2xs mt-1 mx-auto"
-                >
-                  <img
-                    id="form-izin-preview-img"
-                    src=""
-                    alt="Pratinjau Foto"
-                    class="max-h-40 object-cover rounded-xl"
-                  />
-                  <button
-                    type="button"
-                    id="btn-remove-photo-preview"
-                    class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-slate-900/80 text-white flex items-center justify-center text-xs hover:bg-rose-600 transition cursor-pointer"
-                    title="Hapus Foto"
-                  >
-                    ✕
-                  </button>
+                <input
+                  type="date"
+                  id="form-izin-end-date"
+                  required
+                  style="color-scheme: dark;"
+                  class="w-full min-h-[44px] px-3 py-2 text-sm rounded-[8px] bg-[#09090b] border border-[#27272a] text-[#fafafa] font-normal focus:border-[#d4d4d8] focus:outline-hidden"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#d4d4d8] mb-2">
+                  Durasi
+                </label>
+                <div class="min-h-[44px] px-3 py-2 rounded-[8px] bg-[#09090b] border border-[#27272a] text-[#fafafa] font-semibold text-sm flex items-center">
+                  <span id="form-izin-days-text">1 Hari</span>
                 </div>
               </div>
+            </div>
 
-              <!-- Navigasi Langkah 2 -->
-              <div class="pt-3 flex items-center justify-between border-t border-slate-100">
+            <!-- Keterangan / Alasan -->
+            <div>
+              <label class="block text-xs font-semibold text-[#d4d4d8] mb-2">
+                Keterangan / Alasan
+              </label>
+              <textarea
+                id="form-izin-reason"
+                rows="3"
+                required
+                placeholder="Tuliskan keterangan alasan izin..."
+                class="w-full px-3 py-2.5 text-sm rounded-[8px] bg-[#09090b] border border-[#27272a] text-[#fafafa] placeholder-[#71717a] focus:border-[#d4d4d8] focus:outline-hidden leading-relaxed"
+              ></textarea>
+            </div>
+
+            <!-- Foto Bukti Surat -->
+            <div id="form-izin-photo-box" class="space-y-2.5 flex flex-col items-center pt-1">
+              <label class="block text-xs font-semibold text-[#d4d4d8] text-center">
+                Foto Bukti Surat
+              </label>
+
+              <input
+                type="file"
+                id="form-izin-photo-input"
+                accept="image/*"
+                class="sr-only"
+              />
+
+              <label
+                for="form-izin-photo-input"
+                class="w-48 h-48 sm:w-52 sm:h-52 rounded-[12px] border border-dashed border-[#52525b] bg-[#09090b] hover:border-[#d4d4d8] active:scale-[0.98] transition-colors duration-[180ms] flex flex-col items-center justify-center gap-2 p-4 text-center cursor-pointer"
+              >
+                <span class="w-11 h-11 rounded-[8px] bg-[#18181b] border border-[#27272a] text-[#d4d4d8] flex items-center justify-center">
+                  <span class="material-symbols-outlined text-2xl" aria-hidden="true">
+                    add_photo_alternate
+                  </span>
+                </span>
+                <span class="text-xs font-semibold text-[#fafafa]">
+                  Pilih Foto Bukti
+                </span>
+                <span
+                  id="form-izin-photo-note"
+                  class="text-[11px] text-[#a1a1aa] font-mono truncate max-w-full"
+                >
+                  Maks. 3MB
+                </span>
+              </label>
+
+              <div
+                id="form-izin-preview-container"
+                style="display: none;"
+                class="relative rounded-[8px] overflow-hidden border border-[#27272a] max-w-xs mt-1 mx-auto"
+              >
+                <img
+                  id="form-izin-preview-img"
+                  src=""
+                  alt="Pratinjau Foto"
+                  class="max-h-40 object-cover rounded-[8px]"
+                />
                 <button
                   type="button"
-                  id="btn-step-2-prev"
-                  class="min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center gap-1 cursor-pointer"
+                  id="btn-remove-photo-preview"
+                  class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-[#09090b]/90 text-[#fafafa] border border-[#27272a] flex items-center justify-center text-xs hover:bg-[#dc2626] transition-colors cursor-pointer"
+                  title="Hapus Foto"
                 >
-                  <span class="material-symbols-outlined text-sm">
-                    arrow_back
-                  </span>
-                  <span>Kembali</span>
-                </button>
-                <button
-                  type="button"
-                  id="btn-step-2-next"
-                  class="min-h-[44px] px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-2xs transition flex items-center gap-1.5 cursor-pointer active:scale-95"
-                >
-                  <span>Lanjut: Konfirmasi</span>
-                  <span class="material-symbols-outlined text-sm">
-                    arrow_forward
-                  </span>
+                  ✕
                 </button>
               </div>
             </div>
 
-            <!-- STEP 3: Konfirmasi & Kirim -->
-            <div id="izin-step-3" class="hidden space-y-4">
-              <!-- Ringkasan Data Permohonan -->
-              <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-3">
-                <div class="flex items-center justify-between border-b border-slate-200/60 pb-2">
-                  <span class="text-[11px] font-bold text-slate-800 uppercase font-mono tracking-wider">
-                    Ringkasan Permohonan Izin
-                  </span>
-                  <span
-                    id="summary-izin-category-badge"
-                    class="text-[11px] font-bold text-blue-700"
-                  >
-                    Sakit
-                  </span>
-                </div>
+            <!-- Submit -->
+            <div class="pt-4 flex items-center justify-end gap-2 border-t border-[#27272a]">
+              <button
+                type="button"
+                id="btn-cancel-edit-izin"
+                class="hidden min-h-[44px] px-4 py-2 rounded-[8px] bg-[#09090b] border border-[#27272a] hover:bg-[#27272a] text-[#d4d4d8] font-semibold text-xs transition-colors cursor-pointer"
+              >
+                Batal
+              </button>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <span class="text-[10px] text-slate-400 block font-mono">
-                      PEMOHON / SISWA
-                    </span>
-                    <span
-                      id="summary-izin-name"
-                      class="font-semibold text-slate-800"
-                    >
-                      -
-                    </span>
-                  </div>
-                  <div>
-                    <span class="text-[10px] text-slate-400 block font-mono">
-                      KELAS & JURUSAN
-                    </span>
-                    <span
-                      id="summary-izin-class"
-                      class="font-semibold text-slate-800"
-                    >
-                      -
-                    </span>
-                  </div>
-                  <div>
-                    <span class="text-[10px] text-slate-400 block font-mono">
-                      RENTANG TANGGAL
-                    </span>
-                    <span
-                      id="summary-izin-dates"
-                      class="font-semibold text-slate-800"
-                    >
-                      -
-                    </span>
-                  </div>
-                  <div>
-                    <span class="text-[10px] text-slate-400 block font-mono">
-                      ESTIMASI DURASI
-                    </span>
-                    <span
-                      id="summary-izin-days"
-                      class="font-bold text-blue-600"
-                    >
-                      1 Hari
-                    </span>
-                  </div>
-                </div>
-
-                <div class="border-t border-slate-200/60 pt-2">
-                  <span class="text-[10px] text-slate-400 block font-mono mb-1">
-                    ALASAN / KETERANGAN
-                  </span>
-                  <p
-                    id="summary-izin-reason"
-                    class="text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200 italic leading-relaxed"
-                  >
-                    -
-                  </p>
-                </div>
-
-                <div
-                  id="summary-izin-photo-box"
-                  class="border-t border-slate-200/60 pt-2"
-                >
-                  <span class="text-[10px] text-slate-400 block font-mono mb-1.5">
-                    FOTO BUKTI SURAT
-                  </span>
-                  <div class="flex items-center gap-3">
-                    <img
-                      id="summary-izin-photo-img"
-                      src=""
-                      alt="Bukti Surat"
-                      class="h-16 w-24 object-cover rounded-lg border border-slate-200 shadow-2xs hidden"
-                    />
-                    <span
-                      id="summary-izin-photo-status"
-                      class="text-xs text-slate-500 font-medium"
-                    >
-                      Tidak ada foto terlampir
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Navigasi Langkah 3 & Submit -->
-              <div class="pt-2 flex items-center justify-between border-t border-slate-100">
-                <button
-                  type="button"
-                  id="btn-step-3-prev"
-                  class="min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center gap-1 cursor-pointer"
-                >
-                  <span class="material-symbols-outlined text-sm">
-                    arrow_back
-                  </span>
-                  <span>Kembali</span>
-                </button>
-
-                <div class="flex items-center gap-2">
-                  <button
-                    type="button"
-                    id="btn-cancel-edit-izin"
-                    class="hidden min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer"
-                  >
-                    Batal
-                  </button>
-
-                  <button
-                    type="submit"
-                    id="btn-submit-izin-form"
-                    class="min-h-[44px] px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-2xs transition flex items-center gap-1.5 cursor-pointer active:scale-95"
-                  >
-                    <span class="material-symbols-outlined text-sm">send</span>
-                    <span id="btn-submit-izin-text">Kirim Permohonan</span>
-                  </button>
-                </div>
-              </div>
+              <button
+                type="submit"
+                id="btn-submit-izin-form"
+                class="min-h-[44px] w-full sm:w-auto px-6 py-2 rounded-[8px] bg-[#fafafa] hover:bg-[#e4e4e7] text-[#09090b] font-semibold text-xs transition-colors duration-[180ms] cursor-pointer active:scale-[0.98]"
+              >
+                <span id="btn-submit-izin-text">Kirim Permohonan</span>
+              </button>
             </div>
           </form>
         </div>
@@ -574,25 +289,21 @@ const { isGuruInitial } = Astro.props;
         <!-- 2. Riwayat Permohonan Izin Saya -->
         <div
           id="panel-my-permissions"
-          class={`${isGuruInitial ? "hidden " : ""}rounded-xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4`}
+          data-reveal="up"
+          data-delay="80"
+          class={`${isGuruInitial ? "hidden " : ""}max-w-[720px] mx-auto w-full rounded-[12px] bg-[#18181b] border border-[#27272a] p-5 sm:p-8 space-y-4`}
         >
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div class="flex items-center gap-2">
-              <span class="material-symbols-outlined text-blue-600 text-lg">
-                fact_check
-              </span>
-              <h3 class="text-xs sm:text-sm font-bold text-slate-900">
-                Riwayat Pengajuan Izin
-              </h3>
-            </div>
-            <span class="text-[10px] font-mono text-slate-400">
-              Dapat diedit selama status Menunggu
+          <div class="flex items-center justify-between border-b border-[#27272a] pb-3.5 gap-3">
+            <h3 class="text-sm sm:text-base font-semibold text-[#fafafa]">
+              Riwayat Pengajuan Izin
+            </h3>
+            <span class="text-[11px] font-mono text-[#a1a1aa]">
+              Dapat diedit selama Menunggu
             </span>
           </div>
 
-          <!-- Container List Izin -->
           <div id="my-permissions-container" class="space-y-3">
-            <p class="text-xs text-slate-400 py-4 text-center">
+            <p class="text-xs text-[#a1a1aa] py-8 text-center">
               Memuat riwayat permohonan izin...
             </p>
           </div>
@@ -613,8 +324,8 @@ const { isGuruInitial } = Astro.props;
       const isSelected = btn.dataset.izinCategory === active;
       btn.setAttribute("aria-checked", isSelected ? "true" : "false");
       btn.className = isSelected
-        ? "izin-cat-card min-h-[56px] px-4 py-3 rounded-xl border text-left transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer bg-blue-50 border-blue-500 text-blue-900 shadow-2xs"
-        : "izin-cat-card min-h-[56px] px-4 py-3 rounded-xl border text-left transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer bg-white border-slate-200 text-slate-700 hover:border-slate-300";
+        ? "izin-cat-card min-h-[52px] px-4 py-3 rounded-[8px] border text-left transition-colors duration-[180ms] active:scale-[0.98] cursor-pointer bg-[#fafafa] border-[#fafafa] text-[#09090b]"
+        : "izin-cat-card min-h-[52px] px-4 py-3 rounded-[8px] border text-left transition-colors duration-[180ms] active:scale-[0.98] cursor-pointer bg-[#09090b] border-[#27272a] text-[#d4d4d8] hover:border-[#52525b]";
     });
   };
 

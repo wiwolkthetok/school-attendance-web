@@ -1,4 +1,253 @@
-    @media print {
+/* Mode gelap minimalis (DESIGN.md) khusus tampilan layar — PDF cetak tetap putih bersih */
+@media screen {
+  #rekap-page-root .bg-white,
+  #rekap-page-root .bg-slate-50,
+  #rekap-page-root .bg-slate-50\/60,
+  #rekap-page-root .bg-slate-50\/70,
+  #rekap-page-root .bg-slate-50\/80,
+  #rekap-page-root .bg-slate-50\/90,
+  #rekap-page-root .bg-slate-100,
+  #rekap-page-root .bg-slate-100\/70,
+  #rekap-page-root .bg-slate-100\/80 {
+    background-color: #18181b !important;
+    box-shadow: none !important;
+  }
+  #rekap-page-root .bg-slate-200,
+  #rekap-page-root .bg-slate-200\/70 {
+    background-color: #27272a !important;
+  }
+  #rekap-page-root .bg-slate-50\/20,
+  #rekap-page-root .bg-slate-50\/30,
+  #rekap-page-root .bg-slate-50\/40,
+  #rekap-page-root .bg-slate-50\/50,
+  #rekap-page-root .bg-rose-50\/20,
+  #rekap-page-root .bg-rose-50\/30,
+  #rekap-page-root .bg-rose-50\/40,
+  #rekap-page-root .bg-rose-50\/50,
+  #rekap-page-root #locked-students-list,
+  #rekap-page-root #reset-points-list {
+    background-color: #09090b !important;
+    border-color: #27272a !important;
+  }
+  #rekap-page-root .border-rose-100,
+  #rekap-page-root .border-rose-200,
+  #rekap-page-root .border-rose-200\/80,
+  #rekap-page-root .border-amber-200,
+  #rekap-page-root .border-amber-200\/60,
+  #rekap-page-root .border-blue-200,
+  #rekap-page-root .border-blue-200\/60,
+  #rekap-page-root .divide-rose-100\/70 > :not(:first-child),
+  #rekap-page-root #locked-students-list > :not(:first-child),
+  #rekap-page-root #reset-points-list > :not(:first-child) {
+    border-color: #27272a !important;
+  }
+  #rekap-page-root .border-slate-100,
+  #rekap-page-root .border-slate-200,
+  #rekap-page-root .border-slate-200\/60,
+  #rekap-page-root .border-slate-200\/70,
+  #rekap-page-root .border-slate-200\/80,
+  #rekap-page-root .border-slate-300,
+  #rekap-page-root .border-black\/5,
+  #rekap-page-root .divide-slate-100 > :not(:first-child),
+  #rekap-page-root .divide-slate-200 > :not(:first-child) {
+    border-color: #27272a !important;
+  }
+  #rekap-page-root .text-slate-900,
+  #rekap-page-root .text-slate-800 {
+    color: #fafafa !important;
+  }
+  #rekap-page-root .text-slate-700,
+  #rekap-page-root .text-slate-600 {
+    color: #d4d4d8 !important;
+  }
+  #rekap-page-root .text-slate-500,
+  #rekap-page-root .text-slate-400 {
+    color: #a1a1aa !important;
+  }
+  #rekap-page-root input:not([type="checkbox"]):not([type="radio"]),
+  #rekap-page-root select,
+  #rekap-page-root textarea,
+  #modal-tindak-bolos input:not([type="checkbox"]):not([type="radio"]),
+  #modal-tindak-bolos select,
+  #modal-tindak-bolos textarea {
+    background-color: #09090b !important;
+    border-color: #27272a !important;
+    color: #fafafa !important;
+    color-scheme: dark;
+  }
+  #rekap-page-root input::placeholder,
+  #rekap-page-root textarea::placeholder,
+  #modal-tindak-bolos input::placeholder,
+  #modal-tindak-bolos textarea::placeholder {
+    color: #71717a !important;
+  }
+  #rekap-page-root .bg-blue-50,
+  #rekap-page-root .bg-blue-50\/60,
+  #rekap-page-root .bg-blue-50\/70,
+  #rekap-page-root .bg-emerald-50,
+  #rekap-page-root .bg-emerald-50\/70,
+  #rekap-page-root .bg-amber-50,
+  #rekap-page-root .bg-amber-50\/70,
+  #rekap-page-root .bg-rose-50,
+  #rekap-page-root .bg-rose-50\/70,
+  #rekap-page-root .bg-purple-50,
+  #rekap-page-root .bg-sky-50,
+  #modal-tindak-bolos .bg-white,
+  #modal-tindak-bolos .bg-slate-50,
+  #modal-tindak-bolos .bg-slate-100,
+  #modal-tindak-bolos .bg-blue-50,
+  #modal-tindak-bolos .bg-amber-50,
+  #modal-tindak-bolos .bg-emerald-50,
+  #modal-tindak-bolos .bg-rose-50 {
+    background-color: #18181b !important;
+    border-color: #27272a !important;
+  }
+  #modal-tindak-bolos > div {
+    background-color: #18181b !important;
+    border-color: #27272a !important;
+    color: #fafafa !important;
+  }
+  #modal-tindak-bolos .border-slate-100,
+  #modal-tindak-bolos .border-slate-200,
+  #modal-tindak-bolos .border-slate-200\/80 {
+    border-color: #27272a !important;
+  }
+  #modal-tindak-bolos .text-slate-900,
+  #modal-tindak-bolos .text-slate-800 {
+    color: #fafafa !important;
+  }
+  #modal-tindak-bolos .text-slate-700,
+  #modal-tindak-bolos .text-slate-600 {
+    color: #d4d4d8 !important;
+  }
+  #modal-tindak-bolos .text-slate-500,
+  #modal-tindak-bolos .text-slate-400 {
+    color: #a1a1aa !important;
+  }
+  #modal-tindak-bolos .bg-blue-600,
+  #modal-tindak-bolos .bg-slate-900 {
+    background-color: #fafafa !important;
+    color: #09090b !important;
+  }
+  /* Header modal pratinjau cetak gelap, kertas PDF (#modal-paper-container) tetap putih */
+  #modal-print-preview > div > div:first-child {
+    background-color: #18181b !important;
+    border-color: #27272a !important;
+    color: #fafafa !important;
+  }
+  #modal-print-preview > div > div:first-child .text-slate-900,
+  #modal-print-preview > div > div:first-child .text-slate-800 {
+    color: #fafafa !important;
+  }
+  #modal-print-preview > div > div:first-child .text-slate-500,
+  #modal-print-preview > div > div:first-child .text-slate-600 {
+    color: #a1a1aa !important;
+  }
+  #rekap-page-root .text-blue-900,
+  #rekap-page-root .text-blue-800,
+  #rekap-page-root .text-blue-700,
+  #rekap-page-root .text-blue-600,
+  #modal-tindak-bolos .text-blue-700,
+  #modal-tindak-bolos .text-blue-600 {
+    color: #fafafa !important;
+  }
+  #rekap-page-root .gen-dept-btn.border-blue-600,
+  #rekap-page-root .gen-time-btn.border-blue-600,
+  #rekap-page-root .gen-dept-btn.border-2,
+  #rekap-page-root .gen-time-btn.border-2 {
+    background-color: #27272a !important;
+    border-color: #fafafa !important;
+    color: #fafafa !important;
+  }
+  #rekap-page-root .gen-dept-btn.border-blue-600 .material-symbols-outlined,
+  #rekap-page-root .gen-dept-btn.border-2 .material-symbols-outlined {
+    color: #fafafa !important;
+  }
+  #rekap-page-root .text-emerald-800,
+  #rekap-page-root .text-emerald-700,
+  #rekap-page-root .text-emerald-600,
+  #modal-tindak-bolos .text-emerald-700 {
+    color: #4ade80 !important;
+  }
+  #rekap-page-root .text-amber-800,
+  #rekap-page-root .text-amber-700,
+  #rekap-page-root .text-amber-600,
+  #modal-tindak-bolos .text-amber-700 {
+    color: #fbbf24 !important;
+  }
+  #rekap-page-root .text-rose-800,
+  #rekap-page-root .text-rose-700,
+  #rekap-page-root .text-rose-600,
+  #modal-tindak-bolos .text-rose-700,
+  #modal-tindak-bolos .text-rose-600 {
+    color: #fca5a5 !important;
+  }
+  #rekap-page-root .status-rect-stamp {
+    color: #fafafa !important;
+    border-color: #52525b !important;
+    background-color: #27272a !important;
+  }
+  #rekap-page-root .bg-blue-600,
+  #rekap-page-root .bg-slate-900 {
+    background-color: #fafafa !important;
+    color: #09090b !important;
+  }
+  #rekap-page-root .bg-blue-600 .material-symbols-outlined,
+  #rekap-page-root .bg-slate-900 .material-symbols-outlined {
+    color: #09090b !important;
+  }
+  #rekap-page-root table thead {
+    background-color: #09090b !important;
+    color: #a1a1aa !important;
+  }
+  #rekap-page-root table tbody tr:nth-child(odd),
+  #rekap-page-root table tbody tr:nth-child(even) {
+    background-color: #18181b !important;
+  }
+  #rekap-page-root table tbody tr:hover {
+    background-color: #27272a !important;
+  }
+  /* Diagram Tren Kehadiran Siswa */
+  #rekap-page-root #trend-range-selector {
+    background-color: #09090b !important;
+    border-color: #27272a !important;
+  }
+  #rekap-page-root .trend-range-btn.bg-white {
+    background-color: #fafafa !important;
+    color: #09090b !important;
+  }
+  #rekap-page-root .trend-range-btn:not(.bg-white) {
+    background-color: transparent !important;
+    color: #a1a1aa !important;
+  }
+  #rekap-page-root .trend-range-btn:not(.bg-white):hover {
+    color: #fafafa !important;
+  }
+  #rekap-page-root .trend-bar-track {
+    background-color: #09090b !important;
+    border: 1px solid #27272a !important;
+  }
+  #rekap-page-root .trend-bar-threshold {
+    border-color: #52525b !important;
+  }
+  #rekap-page-root .trend-bar-fill-active {
+    background-color: #fafafa !important;
+  }
+  #rekap-page-root .trend-bar-fill-ok {
+    background-color: #71717a !important;
+  }
+  #rekap-page-root .trend-bar-fill-warn {
+    background-color: #fbbf24 !important;
+  }
+  #rekap-page-root .trend-bar-item:hover .trend-bar-fill-ok {
+    background-color: #a1a1aa !important;
+  }
+  #rekap-page-root .trend-bar-item:hover .trend-bar-fill-warn {
+    background-color: #fcd34d !important;
+  }
+}
+
+@media print {
       html,
       body,
       #main-content,

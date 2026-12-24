@@ -14,7 +14,6 @@ export interface Card3DController {
   initRotX: number;
   initRotY: number;
   rafId: number | null;
-  glareEl: HTMLElement | null;
 }
 
 let activeCardController: Card3DController | null = null;
@@ -22,7 +21,6 @@ let activeCardController: Card3DController | null = null;
 export function initCard3DOrbitController(): void {
   const wrapper = document.getElementById("rfid-card-3d-wrapper");
   const inner = document.getElementById("rfid-3d-card-inner");
-  const glare = document.getElementById("card-front-glare");
   const btnFlip = document.getElementById("btn-flip-card");
   const btnReset = document.getElementById("btn-reset-card-3d");
   const btnCopy = document.getElementById("btn-copy-card-uid");
@@ -40,7 +38,6 @@ export function initCard3DOrbitController(): void {
     initRotX: 0,
     initRotY: 0,
     rafId: null,
-    glareEl: glare,
   };
   activeCardController = state;
 
@@ -68,23 +65,6 @@ export function initCard3DOrbitController(): void {
       inner.style.transition = "none";
     }
     inner.style.transform = `rotateX(${state.rotX.toFixed(2)}deg) rotateY(${state.rotY.toFixed(2)}deg)`;
-
-    // Efek pantulan cahaya specular (glare sheen) dinamis
-    if (state.glareEl) {
-      state.glareEl.style.transition = smooth
-        ? "opacity 0.25s ease, transform 0.65s cubic-bezier(0.25, 1, 0.5, 1)"
-        : "none";
-      const normY = ((state.rotY % 360) + 360) % 360;
-      const isFront = normY < 90 || normY > 270;
-      if (isFront) {
-        const shiftX = Math.max(-50, Math.min(50, (state.rotY % 360) * 0.7));
-        const shiftY = Math.max(-50, Math.min(50, state.rotX * 0.7));
-        state.glareEl.style.transform = `translate(${shiftX.toFixed(1)}%, ${shiftY.toFixed(1)}%)`;
-        state.glareEl.style.opacity = Math.max(0.1, Math.min(0.5, 0.3 + (state.rotX / 120))).toString();
-      } else {
-        state.glareEl.style.opacity = "0";
-      }
-    }
   };
 
   // Pointer Events: Mendukung Mobile Touch & Desktop Mouse serentak
@@ -188,7 +168,7 @@ export function initCard3DOrbitController(): void {
           if (copyText) copyText.textContent = "Salin";
           if (copyIcon) {
             copyIcon.textContent = "content_copy";
-            copyIcon.className = "material-symbols-outlined text-base text-slate-500";
+            copyIcon.className = "material-symbols-outlined text-base text-[#d4d4d8]";
           }
         }, 2000);
       });
@@ -226,7 +206,6 @@ export function syncCardProfile(
   const cardMockupName = document.getElementById("card-mockup-name");
   const cardMockupType = document.getElementById("card-mockup-type");
   const cardMockupRoleBadge = document.getElementById("card-mockup-role-badge");
-  const cardFrontFace = document.getElementById("card-front-face");
   const cardMockupMeta = document.getElementById("card-mockup-meta");
 
   const cardBackNameSig = document.getElementById("card-back-name-sig");
@@ -262,54 +241,19 @@ export function syncCardProfile(
     theme = "rpl";
   }
 
-  // Sinkronisasi kelas tema (Solid base opaque + gradien berlapis tanpa transparansi tembus)
-  if (cardFrontFace) {
-    if (theme === "rpl") {
-      cardFrontFace.className =
-        "absolute inset-0 backface-hidden rounded-2xl bg-blue-950 bg-gradient-to-tr from-[#0a1e47] via-[#103d8f] to-[#1d5ec4] text-white p-4 sm:p-5 flex flex-col justify-between overflow-hidden border border-blue-400/35 shadow-xl [transform:translateZ(0)]";
-      if (cardMockupType) {
-        cardMockupType.textContent = "KARTU SISWA • RPL";
-        cardMockupType.className = "text-[10px] font-mono font-bold uppercase tracking-widest text-blue-200 block";
-      }
-      if (cardMockupRoleBadge) {
-        cardMockupRoleBadge.textContent = "RPL 13.56 MHz";
-        cardMockupRoleBadge.className = "text-[10px] font-mono font-bold text-blue-200 whitespace-nowrap";
-      }
-    } else if (theme === "akl") {
-      cardFrontFace.className =
-        "absolute inset-0 backface-hidden rounded-2xl bg-emerald-950 bg-gradient-to-tr from-[#03241b] via-[#064e3b] to-[#0c785d] text-white p-4 sm:p-5 flex flex-col justify-between overflow-hidden border border-emerald-400/35 shadow-xl [transform:translateZ(0)]";
-      if (cardMockupType) {
-        cardMockupType.textContent = "KARTU SISWA • AKL";
-        cardMockupType.className = "text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-200 block";
-      }
-      if (cardMockupRoleBadge) {
-        cardMockupRoleBadge.textContent = "AKL 13.56 MHz";
-        cardMockupRoleBadge.className = "text-[10px] font-mono font-bold text-emerald-200 whitespace-nowrap";
-      }
-    } else if (theme === "guru") {
-      cardFrontFace.className =
-        "absolute inset-0 backface-hidden rounded-2xl bg-rose-950 bg-gradient-to-tr from-[#2b040f] via-[#54091e] to-[#8c1133] text-white p-4 sm:p-5 flex flex-col justify-between overflow-hidden border border-rose-400/35 shadow-xl [transform:translateZ(0)]";
-      if (cardMockupType) {
-        cardMockupType.textContent = "KARTU AKSES DEWAN GURU";
-        cardMockupType.className = "text-[10px] font-mono font-bold uppercase tracking-widest text-rose-200 block";
-      }
-      if (cardMockupRoleBadge) {
-        cardMockupRoleBadge.textContent = "GURU 13.56 MHz";
-        cardMockupRoleBadge.className = "text-[10px] font-mono font-bold text-amber-200 whitespace-nowrap";
-      }
-    } else {
-      // Admin
-      cardFrontFace.className =
-        "absolute inset-0 backface-hidden rounded-2xl bg-slate-950 bg-gradient-to-tr from-[#06080e] via-[#151c27] to-[#252f3f] text-white p-4 sm:p-5 flex flex-col justify-between overflow-hidden border border-amber-400/45 shadow-[0_0_20px_rgba(251,191,36,0.15)] [transform:translateZ(0)]";
-      if (cardMockupType) {
-        cardMockupType.textContent = "KARTU AKSES ADMINISTRATOR";
-        cardMockupType.className = "text-[10px] font-mono font-bold uppercase tracking-widest text-amber-300 block";
-      }
-      if (cardMockupRoleBadge) {
-        cardMockupRoleBadge.textContent = "ADMIN 13.56 MHz";
-        cardMockupRoleBadge.className = "text-[10px] font-mono font-bold text-amber-300 whitespace-nowrap";
-      }
-    }
+  // Sinkronisasi label kartu (tampilan SVG dikelola penuh di ProfilKartu.astro)
+  if (theme === "rpl") {
+    if (cardMockupType) cardMockupType.textContent = "KARTU SISWA • RPL";
+    if (cardMockupRoleBadge) cardMockupRoleBadge.textContent = "RPL 13.56 MHz";
+  } else if (theme === "akl") {
+    if (cardMockupType) cardMockupType.textContent = "KARTU SISWA • AKL";
+    if (cardMockupRoleBadge) cardMockupRoleBadge.textContent = "AKL 13.56 MHz";
+  } else if (theme === "guru") {
+    if (cardMockupType) cardMockupType.textContent = "KARTU AKSES DEWAN GURU";
+    if (cardMockupRoleBadge) cardMockupRoleBadge.textContent = "GURU 13.56 MHz";
+  } else {
+    if (cardMockupType) cardMockupType.textContent = "KARTU AKSES ADMINISTRATOR";
+    if (cardMockupRoleBadge) cardMockupRoleBadge.textContent = "ADMIN 13.56 MHz";
   }
 
   // Baris Info Depan (Kelas • NISN/NIP)
@@ -340,13 +284,5 @@ export function syncCardProfile(
           : theme === "guru"
             ? "DEWAN GURU & PENDIDIK"
             : "ADMINISTRASI PUSAT";
-    cardBackMajor.className =
-      theme === "rpl"
-        ? "text-[7.5px] font-mono tracking-wider text-blue-400 font-bold uppercase"
-        : theme === "akl"
-          ? "text-[7.5px] font-mono tracking-wider text-emerald-400 font-bold uppercase"
-          : theme === "guru"
-            ? "text-[7.5px] font-mono tracking-wider text-amber-300 font-bold uppercase"
-            : "text-[7.5px] font-mono tracking-wider text-amber-400 font-bold uppercase";
   }
 }

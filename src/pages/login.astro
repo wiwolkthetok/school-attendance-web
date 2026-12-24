@@ -10,6 +10,22 @@ import LoginSky from "../features/login/LoginSky.astro";
 import LoginRobot from "../features/login/LoginRobot.astro";
 import LoginForm from "../features/login/LoginForm.astro";
 import LoginHelpModal from "../features/login/LoginHelpModal.astro";
+
+const wibHour = Number(
+  new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    hour12: false,
+  }).format(new Date()),
+) % 24;
+const initialSkyPhase =
+  wibHour >= 5 && wibHour < 11
+    ? "pagi"
+    : wibHour >= 11 && wibHour < 15
+      ? "siang"
+      : wibHour >= 15 && wibHour < 18
+        ? "sore"
+        : "malam";
 ---
 
 <!doctype html>
@@ -37,11 +53,40 @@ import LoginHelpModal from "../features/login/LoginHelpModal.astro";
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700&display=swap"
       rel="stylesheet"
     />
+    <style is:global>
+      [data-reveal] {
+        opacity: 0;
+        transition:
+          opacity 440ms cubic-bezier(0.32, 0.72, 0, 1),
+          transform 480ms cubic-bezier(0.32, 0.72, 0, 1);
+        will-change: opacity, transform;
+      }
+      [data-reveal="left"] {
+        transform: translate3d(-24px, 0, 0);
+      }
+      [data-reveal="right"] {
+        transform: translate3d(24px, 0, 0);
+      }
+      [data-reveal].is-revealed {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        [data-reveal] {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
   </head>
-  <body data-sky-phase="malam" class="min-h-screen min-h-dvh flex flex-col items-center pb-4 text-slate-900 relative overflow-x-hidden">
+  <body
+    data-sky-phase={initialSkyPhase}
+    class="min-h-screen min-h-dvh flex flex-col items-center pb-4 text-slate-900 relative overflow-x-hidden"
+  >
     <LoginSky />
 
     <main class="w-full max-w-4xl flex-1 px-4 sm:px-6 pt-2 pb-6 lg:py-4 z-10 flex items-start lg:items-center justify-center">
@@ -56,6 +101,36 @@ import LoginHelpModal from "../features/login/LoginHelpModal.astro";
     <script>
       import { initLoginPage } from "../features/login/login.client";
       initLoginPage();
+
+      const revealEls = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-reveal]"),
+      );
+      const reduceMotion = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      )?.matches;
+      if (revealEls.length) {
+        if (reduceMotion || typeof IntersectionObserver === "undefined") {
+          revealEls.forEach((el) => el.classList.add("is-revealed"));
+        } else {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                const el = entry.target as HTMLElement;
+                const delayMs = Number(el.dataset.delay || "0") || 0;
+                if (entry.isIntersecting) {
+                  el.style.transitionDelay = delayMs ? `${delayMs}ms` : "0ms";
+                  el.classList.add("is-revealed");
+                } else {
+                  el.style.transitionDelay = "0ms";
+                  el.classList.remove("is-revealed");
+                }
+              });
+            },
+            { threshold: 0.08 },
+          );
+          revealEls.forEach((el) => io.observe(el));
+        }
+      }
     </script>
   </body>
 </html>

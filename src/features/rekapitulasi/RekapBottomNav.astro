@@ -1,107 +1,96 @@
   <nav
-
     aria-label="Navigasi Rekapitulasi Mobile"
-    class="fixed bottom-0 inset-x-0 z-40 w-full bg-white border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] md:hidden select-none safe-bottom transition-all duration-200 touch-manipulation"
+    class="fixed bottom-0 inset-x-0 z-40 w-full bg-[#18181b] border-t border-[#27272a] md:hidden select-none safe-bottom transition-colors touch-manipulation"
   >
     <div
       class="grid grid-cols-6 items-center px-1 py-1.5 w-full relative touch-manipulation"
       id="rekap-bottom-nav"
     >
-      <!-- 1. Statistik -->
       <button
         type="button"
         data-target="sec-statistik"
         data-index="0"
-        class="rekap-bottom-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
+        class="rekap-bottom-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors active:scale-95 group relative touch-manipulation cursor-pointer"
         aria-label="Tab Statistik"
       >
-        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 bg-blue-100 text-blue-700 shadow-2xs ease-[cubic-bezier(0.32,0.72,0,1)]">
-          <span class="material-symbols-outlined text-[20px] font-bold">
-            query_stats
-          </span>
+        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-colors bg-[#27272a] text-[#fafafa]">
+          <span class="material-symbols-outlined text-[20px]">query_stats</span>
         </div>
-        <span class="bnav-label text-[10px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-blue-700 font-bold mt-1">
+        <span class="bnav-label text-[10px] leading-tight whitespace-nowrap text-[#fafafa] font-semibold mt-1">
           Statistik
         </span>
       </button>
 
-      <!-- 2. Dokumen -->
       <button
         type="button"
         data-target="sec-dokumen"
         data-index="1"
-        class="rekap-bottom-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
+        class="rekap-bottom-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors active:scale-95 group relative touch-manipulation cursor-pointer"
         aria-label="Tab Dokumen"
       >
-        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-slate-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]">
-          <span class="material-symbols-outlined text-[20px]">
-            picture_as_pdf
-          </span>
+        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-colors text-[#a1a1aa]">
+          <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
         </div>
-        <span class="bnav-label text-[10px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-slate-500 font-medium group-hover:text-slate-700 mt-1">
+        <span class="bnav-label text-[10px] leading-tight whitespace-nowrap text-[#a1a1aa] font-normal mt-1">
           Dokumen
         </span>
       </button>
 
-      <!-- 3. Riwayat -->
       <button
         type="button"
         data-target="sec-riwayat"
         data-index="2"
-        class="rekap-bottom-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
+        class="rekap-bottom-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors active:scale-95 group relative touch-manipulation cursor-pointer"
         aria-label="Tab Riwayat"
       >
-        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-slate-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]">
+        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-colors text-[#a1a1aa]">
           <span class="material-symbols-outlined text-[20px]">table_chart</span>
         </div>
-        <span class="bnav-label text-[10px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-slate-500 font-medium group-hover:text-slate-700 mt-1">
+        <span class="bnav-label text-[10px] leading-tight whitespace-nowrap text-[#a1a1aa] font-normal mt-1">
           Riwayat
         </span>
       </button>
 
-      <!-- 4. Otomasi -->
       <button
         type="button"
         data-target="sec-otomatisasi"
         data-index="3"
-        class="rekap-bottom-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
+        class="rekap-bottom-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors active:scale-95 group relative touch-manipulation cursor-pointer"
         aria-label="Tab Otomasi"
       >
-        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-slate-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]">
+        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-colors text-[#a1a1aa]">
           <span class="material-symbols-outlined text-[20px]">tune</span>
         </div>
-        <span class="bnav-label text-[10px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-slate-500 font-medium group-hover:text-slate-700 mt-1">
+        <span class="bnav-label text-[10px] leading-tight whitespace-nowrap text-[#a1a1aa] font-normal mt-1">
           Otomasi
         </span>
       </button>
 
-      <!-- 5. Kelola Poin -->
       <button
         type="button"
         data-target="sec-kelola-poin"
         data-index="4"
-        class="rekap-bottom-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
+        class="rekap-bottom-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors active:scale-95 group relative touch-manipulation cursor-pointer"
         aria-label="Tab Kelola Poin"
       >
-        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-slate-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]">
+        <div class="bnav-icon-box w-11 h-7 rounded-full flex items-center justify-center transition-colors text-[#a1a1aa]">
           <span class="material-symbols-outlined text-[20px]">stars</span>
         </div>
-        <span class="bnav-label text-[10px] tracking-tight leading-tight transition-colors duration-200 whitespace-nowrap text-slate-500 font-medium group-hover:text-slate-700 mt-1">
+        <span class="bnav-label text-[10px] leading-tight whitespace-nowrap text-[#a1a1aa] font-normal mt-1">
           Poin
         </span>
       </button>
 
-      <!-- 6. Menu Utama (Kembali) -->
       <a
         href="/"
         data-astro-prefetch="load"
-        class="flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-95 group relative touch-manipulation cursor-pointer"
+        class="flex flex-col items-center justify-center py-1 px-0.5 rounded-[8px] transition-colors active:scale-95 group relative touch-manipulation cursor-pointer"
         title="Kembali ke Menu Utama"
       >
-        <div class="w-11 h-7 rounded-full flex items-center justify-center transition-all duration-200 text-slate-400 group-hover:text-blue-600 group-hover:bg-slate-100 ease-[cubic-bezier(0.32,0.72,0,1)]">
+        <div class="w-11 h-7 rounded-full flex items-center justify-center transition-colors text-[#a1a1aa] group-hover:text-[#fafafa]">
           <span class="material-symbols-outlined text-[20px]">arrow_back</span>
         </div>
-        <span class="text-[10px] tracking-tight leading-tight whitespace-nowrap text-slate-500 font-medium group-hover:text-blue-600 mt-1">
+        <span class="text-[10px] leading-tight whitespace-nowrap text-[#a1a1aa] font-normal group-hover:text-[#fafafa] mt-1">
           Menu
         </span>
       </a>

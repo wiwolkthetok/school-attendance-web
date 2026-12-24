@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@astrojs/vercel": "^11.0.20",
+    "@formkit/auto-animate": "^0.11.0",
     "@libsql/client": "^0.18.0",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.4.4",

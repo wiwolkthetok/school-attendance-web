@@ -1,114 +1,103 @@
-        <!-- ====================================================
+<!-- ====================================================
              RIGHT PANEL: FORM LOGIN RAMAH HP ANDROID
              ==================================================== -->
-        <div class="w-full max-w-[410px] sm:max-w-[430px] lg:max-w-none aspect-square lg:aspect-auto lg:flex-1 mx-auto bg-white rounded-[1.75rem] sm:rounded-[2rem] p-5 sm:p-6 lg:p-9 flex flex-col shadow-2xl border border-white/80">
-          <div class="mb-3 lg:mb-5 flex flex-col items-center gap-2">
-            <h2 class="text-xl text-center sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              login form
-            </h2>
-            <!-- Status Sesi Sekolah Real-Time (WIB) -->
-            <div
-              id="school-live-status"
-              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700"
-            >
-              <span
-                id="school-live-dot"
-                class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"
-              ></span>
-              <span id="school-live-text">Memeriksa jadwal...</span>
-            </div>
-          </div>
+<div data-reveal="right" data-delay="90" class="w-full max-w-[410px] sm:max-w-[430px] lg:max-w-none aspect-square lg:aspect-auto lg:flex-1 mx-auto bg-[#18181b] rounded-[12px] p-5 sm:p-6 lg:p-9 flex flex-col border border-white/10">
+  <div class="mb-4 lg:mb-6 flex flex-col items-center gap-1.5 text-center">
+    <h2 class="text-xl sm:text-2xl font-bold text-[#fafafa]">
+      Masuk
+    </h2>
+    <p
+      id="school-live-status"
+      class="text-xs font-normal text-[#a1a1aa]"
+    >
+      <span id="school-live-text">Memeriksa jadwal...</span>
+    </p>
+  </div>
 
-          <form
-            id="civitas-login-form"
-            novalidate
-            class="flex-1 flex flex-col justify-between gap-3 lg:gap-5"
-          >
-            <div class="space-y-3 lg:space-y-5 pt-1">
-              <!-- Field 1: Nama Lengkap -->
-              <div class="relative flex items-center group">
-                <span class="material-symbols-outlined text-slate-500 text-lg absolute left-3.5 z-10 pointer-events-none group-focus-within:text-blue-700 transition-colors">
-                  person
-                </span>
-                <input
-                  type="text"
-                  id="input-name"
-                  name="name"
-                  required
-                  placeholder=" "
-                  class="outlined-float-input w-full text-[15px] sm:text-sm font-semibold pl-10 pr-11 min-h-[48px] py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600 transition-colors text-slate-900"
-                  autocomplete="name"
-                />
-                <label for="input-name" class="outlined-float-label">
-                  Nama Lengkap
-                </label>
-                <button
-                  type="button"
-                  id="btn-clear-name"
-                  aria-label="Hapus nama"
-                  class="hidden absolute right-1 z-10 w-10 h-10 rounded-lg items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer transition-colors"
-                >
-                  <span class="material-symbols-outlined text-lg">close</span>
-                </button>
-              </div>
+  <form
+    id="civitas-login-form"
+    novalidate
+    class="flex-1 flex flex-col justify-center gap-5"
+  >
+    <div class="space-y-4 lg:space-y-5 pt-2">
+      <!-- Field 1: Nama Lengkap -->
+      <div class="relative flex items-center group">
+        <span class="material-symbols-outlined text-[#a1a1aa] text-lg absolute left-3.5 z-10 pointer-events-none group-focus-within:text-[#fafafa] transition-colors">
+          person
+        </span>
+        <input
+          type="text"
+          id="input-name"
+          name="name"
+          required
+          placeholder=" "
+          class="outlined-float-input w-full text-[15px] sm:text-sm font-semibold pl-10 pr-11 min-h-[48px] py-2.5 rounded-[8px] border border-[#27272a] bg-[#09090b] focus:outline-none focus:border-[#d4d4d8] transition-colors text-[#fafafa]"
+          autocomplete="name"
+        />
+        <label for="input-name" class="outlined-float-label">
+          Nama Lengkap
+        </label>
+        <button
+          type="button"
+          id="btn-clear-name"
+          aria-label="Hapus nama"
+          class="hidden absolute right-1 z-10 w-10 h-10 rounded-[8px] items-center justify-center text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a] cursor-pointer transition-colors"
+        >
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
 
-              <!-- Field 2: ID Kartu RFID -->
-              <div class="relative flex items-center group">
-                <span class="material-symbols-outlined text-slate-500 text-lg absolute left-3.5 z-10 pointer-events-none group-focus-within:text-blue-700 transition-colors">
-                  contactless
-                </span>
-                <input
-                  type="text"
-                  inputmode="numeric"
-                  pattern="[0-9]{6,15}"
-                  maxlength="15"
-                  id="input-rfid"
-                  name="rfidUid"
-                  required
-                  placeholder=" "
-                  class="outlined-float-input w-full text-[15px] sm:text-sm font-mono font-bold tracking-wider pl-10 pr-11 min-h-[48px] py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600 transition-colors text-slate-900"
-                  autocomplete="off"
-                />
-                <label for="input-rfid" class="outlined-float-label">
-                  ID Kartu RFID
-                </label>
-                <button
-                  type="button"
-                  id="btn-clear-rfid"
-                  aria-label="Hapus ID kartu"
-                  class="hidden absolute right-1 z-10 w-10 h-10 rounded-lg items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer transition-colors"
-                >
-                  <span class="material-symbols-outlined text-lg">close</span>
-                </button>
-              </div>
+      <!-- Field 2: ID Kartu RFID -->
+      <div class="relative flex items-center group">
+        <span class="material-symbols-outlined text-[#a1a1aa] text-lg absolute left-3.5 z-10 pointer-events-none group-focus-within:text-[#fafafa] transition-colors">
+          contactless
+        </span>
+        <input
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]{6,15}"
+          maxlength="15"
+          id="input-rfid"
+          name="rfidUid"
+          required
+          placeholder=" "
+          class="outlined-float-input w-full text-[15px] sm:text-sm font-mono font-semibold tracking-wider pl-10 pr-11 min-h-[48px] py-2.5 rounded-[8px] border border-[#27272a] bg-[#09090b] focus:outline-none focus:border-[#d4d4d8] transition-colors text-[#fafafa]"
+          autocomplete="off"
+        />
+        <label for="input-rfid" class="outlined-float-label">
+          ID Kartu RFID
+        </label>
+        <button
+          type="button"
+          id="btn-clear-rfid"
+          aria-label="Hapus ID kartu"
+          class="hidden absolute right-1 z-10 w-10 h-10 rounded-[8px] items-center justify-center text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a] cursor-pointer transition-colors"
+        >
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
 
-              <!-- Alert / Status Error Message -->
-              <div
-                id="login-alert-box"
-                role="alert"
-                class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold items-start gap-2"
-              >
-                <span class="material-symbols-outlined text-rose-600 text-base shrink-0 mt-0.5">
-                  error
-                </span>
-                <span id="login-alert-msg">
-                  Terjadi kesalahan verifikasi identitas.
-                </span>
-              </div>
-            </div>
+      <!-- Alert / Status Error Message -->
+      <div
+        id="login-alert-box"
+        role="alert"
+        class="hidden p-3 rounded-[8px] bg-[#27272a] border border-[#f87171]/50 text-[#f87171] text-xs font-semibold items-start gap-2"
+      >
+        <span id="login-alert-msg">
+          Terjadi kesalahan verifikasi identitas.
+        </span>
+      </div>
+    </div>
 
-            <!-- Submit Button -->
-            <div class="pt-1">
-              <button
-                id="btn-submit-login"
-                type="submit"
-                class="w-full min-h-[44px] lg:min-h-[48px] py-2.5 lg:py-3 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.98] text-white font-bold text-sm shadow-md shadow-blue-700/20 transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-              >
-                <span>Masuk</span>
-                <span class="material-symbols-outlined text-base">
-                  arrow_forward
-                </span>
-              </button>
-            </div>
-          </form>
-        </div>
+    <!-- Submit Button -->
+    <div class="pt-1">
+      <button
+        id="btn-submit-login"
+        type="submit"
+        class="w-full min-h-[44px] lg:min-h-[48px] py-2.5 lg:py-3 px-6 rounded-[8px] bg-[#fafafa] hover:bg-[#e4e4e7] active:scale-[0.98] text-[#09090b] font-semibold text-sm transition-colors duration-[180ms] flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4d4d8]"
+      >
+        <span>Masuk</span>
+      </button>
+    </div>
+  </form>
+</div>

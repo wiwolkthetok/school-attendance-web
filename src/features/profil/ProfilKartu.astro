@@ -1,298 +1,191 @@
       <section
         id="sec-card"
-        class="profile-section hidden space-y-5 sm:space-y-6"
+        class="profile-section hidden min-h-[calc(100dvh-10rem)] flex flex-col items-center justify-center gap-5 py-6"
       >
-        <!-- Top Row: 3D Flip Card & Integration Panel -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-stretch">
-          <!-- Col 1: Interactive 3D Digital Student Smart Card -->
-          <div class="space-y-2.5 flex flex-col justify-between">
-            <div class="flex items-center justify-between text-[11px] text-slate-500 font-medium px-1">
-              <span class="flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-sm text-blue-600">
-                  3d_rotation
-                </span>
-                <span>Sentuh & Geser untuk Memutar 3D</span>
-              </span>
-              <span class="text-[10px] text-slate-400 font-mono">
-                Orbit 360°
-              </span>
-            </div>
+        <span id="card-uid-display" class="sr-only">-</span>
 
-            <div
-              id="rfid-card-3d-wrapper"
-              class="perspective-1000 w-full max-w-[420px] aspect-[85.6/54] mx-auto touch-none select-none relative cursor-grab active:cursor-grabbing"
-              title="Geser/sentuh untuk memutar 3D, klik dua kali untuk mereset posisi"
-            >
+        <div class="rfid-card-stage">
+          <div
+            id="rfid-card-3d-wrapper"
+            class="perspective-1000 w-full aspect-[85.6/54] mx-auto touch-none select-none relative cursor-grab active:cursor-grabbing"
+            title="Geser/sentuh untuk memutar 3D, klik dua kali untuk mereset posisi"
+          >
               <div
                 id="rfid-3d-card-inner"
-                class="w-full h-full relative transform-style-3d rounded-2xl select-none"
+                class="w-full h-full relative transform-style-3d rounded-[12px] select-none"
               >
-                <!-- TRUE SOLID 3D CUBOID (6 DINDING BIDANG PADAT TERTUTUP) -->
-                <!-- Dinding Kanan Solid (Right Wall) -->
-                <div
-                  class="absolute top-4 bottom-4 right-[-4px] w-[8px] bg-slate-300 pointer-events-none"
-                  style="transform: rotateY(90deg); transform-origin: center;"
-                ></div>
-                <!-- Dinding Kiri Solid (Left Wall) -->
-                <div
-                  class="absolute top-4 bottom-4 left-[-4px] w-[8px] bg-slate-300 pointer-events-none"
-                  style="transform: rotateY(-90deg); transform-origin: center;"
-                ></div>
-                <!-- Dinding Atas Solid (Top Wall - Highlight) -->
-                <div
-                  class="absolute left-4 right-4 top-[-4px] h-[8px] bg-slate-100 pointer-events-none"
-                  style="transform: rotateX(90deg); transform-origin: center;"
-                ></div>
-                <!-- Dinding Bawah Solid (Bottom Wall - Shadow) -->
-                <div
-                  class="absolute left-4 right-4 bottom-[-4px] h-[8px] bg-slate-400 pointer-events-none"
-                  style="transform: rotateX(-90deg); transform-origin: center;"
-                ></div>
-                <!-- Core Solid Body (Badan Inti Padat PVC Menutup Seluruh Rongga) -->
-                <div
-                  class="absolute inset-0 rounded-2xl bg-slate-200 border border-slate-300 pointer-events-none"
-                  style="transform: translateZ(-1px);"
-                ></div>
-
-                <!-- FRONT FACE -->
+                <!-- FRONT FACE (SVG Vector) -->
                 <div
                   id="card-front-face"
-                  class="absolute inset-0 backface-hidden rounded-2xl bg-blue-950 bg-gradient-to-tr from-[#0a1e47] via-[#103d8f] to-[#1d5ec4] text-white p-4 sm:p-5 flex flex-col justify-between overflow-hidden border border-blue-400/35 shadow-xl"
+                  class="absolute inset-0 backface-hidden rounded-[12px] bg-[#18181b] text-[#fafafa] overflow-hidden border border-[#27272a]"
                   style="transform: translateZ(0); backface-visibility: hidden; -webkit-backface-visibility: hidden;"
                 >
-                  <!-- Specular Glare Sheen -->
-                  <div
-                    id="card-front-glare"
-                    class="absolute inset-0 bg-gradient-to-tr from-white/25 via-transparent to-white/5 pointer-events-none"
-                  ></div>
-                  <div
-                    class="absolute -right-12 -bottom-12 w-48 h-48 rounded-full pointer-events-none"
-                    style="background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, transparent 70%);"
-                  ></div>
+                  <svg
+                    viewBox="0 0 856 540"
+                    class="absolute inset-0 w-full h-full pointer-events-none"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <rect width="856" height="540" fill="#18181b" />
+                    <!-- EMV Chip Vector -->
+                    <g transform="translate(48, 200)">
+                      <rect x="0" y="0" width="92" height="64" rx="8" fill="#d4d4d8" stroke="#71717a" stroke-width="2" />
+                      <line x1="29" y1="0" x2="29" y2="64" stroke="#52525b" stroke-width="2" />
+                      <line x1="63" y1="0" x2="63" y2="64" stroke="#52525b" stroke-width="2" />
+                      <line x1="0" y1="22" x2="29" y2="22" stroke="#52525b" stroke-width="2" />
+                      <line x1="0" y1="42" x2="29" y2="42" stroke="#52525b" stroke-width="2" />
+                      <line x1="63" y1="22" x2="92" y2="22" stroke="#52525b" stroke-width="2" />
+                      <line x1="63" y1="42" x2="92" y2="42" stroke="#52525b" stroke-width="2" />
+                      <rect x="29" y="18" width="34" height="28" rx="4" fill="none" stroke="#52525b" stroke-width="2" />
+                    </g>
+                    <!-- Contactless NFC Waves Vector -->
+                    <g transform="translate(768, 68)" fill="none" stroke="#71717a" stroke-width="4" stroke-linecap="round">
+                      <path d="M 6 -12 A 16 16 0 0 1 6 12" />
+                      <path d="M 16 -22 A 28 28 0 0 1 16 22" />
+                      <path d="M 26 -32 A 40 40 0 0 1 26 32" />
+                    </g>
+                  </svg>
 
-                  <div class="flex items-start justify-between relative z-10">
-                    <div>
+                  <div class="relative z-10 h-full p-6 flex flex-col justify-between">
+                    <div class="pr-10">
+                      <h3 class="font-semibold text-sm sm:text-base text-[#fafafa] leading-tight">
+                        SMK Ma'arif 1 Padang Ratu
+                      </h3>
                       <span
                         id="card-mockup-type"
-                        class="text-[10px] font-mono font-bold uppercase tracking-widest text-blue-200 block"
+                        class="text-[11px] font-normal text-[#a1a1aa] block mt-0.5"
                       >
-                        KARTU SISWA • RPL
-                      </span>
-                      <h3 class="font-black text-xs sm:text-sm text-white tracking-tight mt-0.5">
-                        SMK MA'ARIF 1 PADANG RATU
-                      </h3>
-                    </div>
-                    <div class="flex items-center gap-1.5 text-white/80">
-                      <span class="material-symbols-outlined text-2xl">
-                        contactless
+                        Kartu Siswa • RPL
                       </span>
                     </div>
-                  </div>
 
-                  <!-- Chip EMV Graphic & Monospace UID -->
-                  <div class="relative z-10 py-2 sm:py-3">
-                    <div class="w-10 h-7 rounded-md bg-linear-to-br from-amber-200 via-amber-300 to-amber-500 border border-amber-600/40 shadow-xs flex items-center justify-center p-0.5 mb-2.5">
-                      <div class="w-full h-full border border-amber-700/30 rounded-xs flex items-center justify-between px-0.5">
-                        <div class="w-1.5 h-3 border-r border-amber-700/40"></div>
-                        <div class="w-1.5 h-3 border-l border-amber-700/40"></div>
+                    <div class="pt-12 sm:pt-14">
+                      <p
+                        id="card-mockup-uid"
+                        class="font-mono text-base sm:text-xl font-semibold tracking-wider text-[#fafafa]"
+                      >
+                        -
+                      </p>
+                    </div>
+
+                    <div class="flex items-end justify-between gap-3 pt-2 border-t border-[#27272a]">
+                      <div class="min-w-0">
+                        <p
+                          id="card-mockup-name"
+                          class="font-semibold text-xs sm:text-sm text-[#fafafa] truncate max-w-[220px]"
+                        >
+                          Nama Civitas
+                        </p>
+                        <p
+                          id="card-mockup-meta"
+                          class="text-[11px] text-[#a1a1aa] font-normal truncate mt-0.5"
+                        >
+                          Siswa • NISN -
+                        </p>
                       </div>
-                    </div>
-                    <p
-                      id="card-mockup-uid"
-                      class="font-mono text-base sm:text-lg font-bold tracking-widest text-white drop-shadow-xs"
-                    >
-                      -
-                    </p>
-                  </div>
-
-                  <!-- Footer Card Front -->
-                  <div class="flex items-end justify-between relative z-10 border-t border-white/20 pt-2.5">
-                    <div class="min-w-0 pr-2">
-                      <p
-                        id="card-mockup-meta"
-                        class="text-[9px] text-blue-200 uppercase font-semibold tracking-wider truncate"
+                      <span
+                        id="card-mockup-role-badge"
+                        class="text-[11px] font-mono text-[#a1a1aa] whitespace-nowrap"
                       >
-                        Siswa • NISN -
-                      </p>
-                      <p
-                        id="card-mockup-name"
-                        class="font-bold text-xs sm:text-sm text-white truncate max-w-[190px]"
-                      >
-                        Nama Civitas
-                      </p>
+                        13.56 MHz
+                      </span>
                     </div>
-                    <span
-                      id="card-mockup-role-badge"
-                      class="text-[10px] font-mono font-bold text-blue-200 whitespace-nowrap"
-                    >
-                      RFID 13.56 MHz
-                    </span>
                   </div>
                 </div>
 
-                <!-- BACK FACE -->
+                <!-- BACK FACE (SVG Vector) -->
                 <div
                   id="card-back-face"
-                  class="absolute inset-0 backface-hidden rounded-2xl bg-slate-950 bg-gradient-to-tr from-slate-950 via-slate-900 to-indigo-950 text-white p-4 sm:p-5 flex flex-col justify-between overflow-hidden border border-white/20 shadow-xl"
-                  style="transform: rotateY(180deg) translateZ(1px); backface-visibility: hidden; -webkit-backface-visibility: hidden;"
+                  class="absolute inset-0 backface-hidden rounded-[12px] bg-[#18181b] text-[#fafafa] overflow-hidden border border-[#27272a]"
+                  style="transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden;"
                 >
-                  <!-- Magnetic Stripe Bar -->
-                  <div class="w-full h-8 bg-black/95 -mx-6 -mt-2 border-y border-white/10 flex items-center px-6 justify-between">
-                    <span class="text-[8px] font-mono tracking-widest text-white/50 uppercase">
-                      SMK MA'ARIF 1 SMART ACCESS SYSTEM
-                    </span>
-                    <span
-                      id="card-back-major"
-                      class="text-[7.5px] font-mono tracking-wider text-blue-400 font-bold uppercase"
-                    >
-                      REKAYASA PERANGKAT LUNAK
-                    </span>
-                  </div>
+                  <svg
+                    viewBox="0 0 856 540"
+                    class="absolute inset-0 w-full h-full pointer-events-none"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <rect width="856" height="540" fill="#18181b" />
+                    <rect x="0" y="48" width="856" height="72" fill="#09090b" />
+                    <line x1="0" y1="48" x2="856" y2="48" stroke="#27272a" stroke-width="2" />
+                    <line x1="0" y1="120" x2="856" y2="120" stroke="#27272a" stroke-width="2" />
+                    <rect x="48" y="196" width="760" height="58" rx="6" fill="#e4e4e7" />
+                    <line x1="48" y1="416" x2="808" y2="416" stroke="#27272a" stroke-width="2" />
+                  </svg>
 
-                  <!-- Signature & Details Strip -->
-                  <div class="space-y-2 relative z-10">
-                    <div class="flex items-center justify-between text-[9px] text-slate-400 font-mono">
-                      <span>SIGNATURE PANEL</span>
-                      <span>SECURE RFID KEY</span>
+                  <div class="relative z-10 h-full p-6 flex flex-col justify-between">
+                    <div class="pt-1 flex items-center justify-between gap-2">
+                      <span class="text-[10px] text-[#a1a1aa] font-normal">
+                        SMK Ma'arif 1 Access Key
+                      </span>
+                      <span
+                        id="card-back-major"
+                        class="text-[10px] text-[#d4d4d8] font-semibold truncate"
+                      >
+                        Rekayasa Perangkat Lunak
+                      </span>
                     </div>
-                    <div class="h-7 bg-white rounded flex items-center justify-between px-3 text-slate-900 font-mono text-[10px] font-bold shadow-inner">
+
+                    <div
+                      class="flex items-center justify-between px-3 text-[#09090b] text-xs font-semibold"
+                      style="position: absolute; left: 5.6%; right: 5.6%; top: 36.3%; height: 10.7%;"
+                    >
                       <span
                         id="card-back-name-sig"
-                        class="italic truncate max-w-[150px]"
+                        class="italic truncate max-w-[200px]"
                       >
                         Nama Siswa
                       </span>
-                      <span class="text-[9px] text-slate-500 font-normal">
-                        AUTHORIZED
+                      <span class="text-[10px] text-[#52525b] font-mono font-normal">
+                        Authorized
                       </span>
                     </div>
 
-                    <!-- Micro Data Rows -->
-                    <div class="grid grid-cols-3 gap-2 pt-0.5 text-[8.5px] font-mono text-slate-300">
-                      <div class="bg-white/5 px-2 py-1 rounded border border-white/10 truncate">
-                        <span class="text-slate-400 block text-[7.5px]">
-                          ID/NISN:
-                        </span>
-                        <span
-                          id="card-back-nisn"
-                          class="font-bold text-white truncate block"
-                        >
-                          -
-                        </span>
+                    <div class="space-y-4 mt-auto">
+                      <div class="grid grid-cols-3 gap-4 text-[11px]">
+                        <div class="min-w-0">
+                          <span class="text-[#a1a1aa] block text-[10px]">ID / NISN</span>
+                          <span id="card-back-nisn" class="font-mono font-semibold text-[#fafafa] truncate block mt-0.5">-</span>
+                        </div>
+                        <div class="min-w-0">
+                          <span class="text-[#a1a1aa] block text-[10px]">Rombel</span>
+                          <span id="card-back-class" class="font-semibold text-[#fafafa] truncate block mt-0.5">-</span>
+                        </div>
+                        <div class="min-w-0">
+                          <span class="text-[#a1a1aa] block text-[10px]">Chip UID</span>
+                          <span id="card-back-uid" class="font-mono font-semibold text-[#fafafa] truncate block mt-0.5">-</span>
+                        </div>
                       </div>
-                      <div class="bg-white/5 px-2 py-1 rounded border border-white/10 truncate">
-                        <span class="text-slate-400 block text-[7.5px]">
-                          ROMBEL:
-                        </span>
-                        <span
-                          id="card-back-class"
-                          class="font-bold text-white truncate block"
-                        >
-                          -
-                        </span>
-                      </div>
-                      <div class="bg-white/5 px-2 py-1 rounded border border-white/10 truncate">
-                        <span class="text-slate-400 block text-[7.5px]">
-                          CHIP UID:
-                        </span>
-                        <span
-                          id="card-back-uid"
-                          class="font-bold text-emerald-300 truncate block"
-                        >
-                          -
+
+                      <div class="flex items-center justify-between text-[10px] text-[#a1a1aa] pt-1">
+                        <p class="truncate">Kartu presensi digital sekolah</p>
+                        <span class="font-mono text-[10px] text-[#d4d4d8] font-semibold whitespace-nowrap">
+                          MIFARE 1K
                         </span>
                       </div>
                     </div>
                   </div>
-
-                  <!-- Terms & Notice -->
-                  <div class="relative z-10 border-t border-white/10 pt-2 text-[8px] text-slate-400 leading-relaxed flex items-center justify-between">
-                    <p class="max-w-[210px] line-clamp-2">
-                      Kartu resmi presensi digital. Tempelkan kartu pada scanner
-                      gerbang IoT saat masuk & pulang.
-                    </p>
-                    <span class="font-mono text-[10px] text-sky-300 font-bold whitespace-nowrap">
-                      MIFARE 1K
-                    </span>
-                  </div>
                 </div>
               </div>
             </div>
-
-            <!-- Action Controls below 3D Card -->
-            <div class="grid grid-cols-3 gap-2 pt-0.5 max-w-[420px] mx-auto w-full">
-              <button
-                type="button"
-                id="btn-flip-card"
-                class="inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-2xs hover:border-slate-300 transition-all duration-150 active:scale-95 cursor-pointer ease-[cubic-bezier(0.32,0.72,0,1)]"
-                title="Balik ke sisi belakang/depan"
-              >
-                <span class="material-symbols-outlined text-base text-blue-600">
-                  sync
-                </span>
-                <span>Balik</span>
-              </button>
-              <button
-                type="button"
-                id="btn-reset-card-3d"
-                class="inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-2xs hover:border-slate-300 transition-all duration-150 active:scale-95 cursor-pointer ease-[cubic-bezier(0.32,0.72,0,1)]"
-                title="Tegakkan kembali kartu"
-              >
-                <span class="material-symbols-outlined text-base text-slate-600">
-                  crop_portrait
-                </span>
-                <span>Tegak</span>
-              </button>
-              <button
-                type="button"
-                id="btn-copy-card-uid"
-                class="inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-2xs hover:border-slate-300 transition-all duration-150 active:scale-95 cursor-pointer ease-[cubic-bezier(0.32,0.72,0,1)]"
-                title="Salin UID ke papan klip"
-              >
-                <span
-                  id="copy-uid-icon"
-                  class="material-symbols-outlined text-base text-slate-500"
-                >
-                  content_copy
-                </span>
-                <span id="copy-uid-text">Salin</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Col 2: Panel Spesifikasi & Status RFID -->
-          <div class="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
-            <div class="space-y-3.5">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <span class="material-symbols-outlined text-blue-600 text-lg">
-                    sensors
-                  </span>
-                  <span>Status Integrasi Hardware</span>
-                </h3>
-                <span class="text-[11px] font-mono font-bold text-emerald-700">
-                  Aktif & Terdaftar
-                </span>
-              </div>
-
-              <!-- UID Display Box -->
-              <div class="space-y-1">
-                <label class="text-[11px] font-mono font-bold text-slate-600 block">
-                  Nomor UID Kartu Fisik:
-                </label>
-                <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/80 flex items-center justify-between">
-                  <span
-                    id="card-uid-display"
-                    class="font-mono text-sm sm:text-base font-bold tracking-widest text-slate-900"
-                  >
-                    -
-                  </span>
-                  <span class="text-[11px] font-mono font-bold text-blue-700">
-                    13.56 MHz
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
+
+<style>
+  .rfid-card-stage {
+    width: 100%;
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  @media (min-width: 640px) {
+    .rfid-card-stage {
+      max-width: 440px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .rfid-card-stage {
+      max-width: 480px;
+    }
+  }
+</style>

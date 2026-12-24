@@ -229,7 +229,7 @@ export function initLoginPage() {
         onRun?: () => void;
       };
 
-      const LOOK_VARIANTS = ["hello", "sedang menunggu...", "login yuk"];
+      const LOOK_VARIANTS = ["halo", "silakan masuk", "siap presensi"];
 
       function scheduleIdleActivity(
         totalMs: number,

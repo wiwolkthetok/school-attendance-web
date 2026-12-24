@@ -244,29 +244,29 @@ export function initJadwalPage() {
             const dayName = daysList[idx];
             const shortDay = dayName.slice(0, 3);
             const pillStyle = isToday
-              ? "bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs"
+              ? "bg-[#27272a] text-[#fafafa] border border-[#52525b]"
               : hol
-                ? "bg-rose-50/80 border border-rose-200/80 hover:bg-rose-100/70"
-                : "bg-slate-50/80 border border-slate-200/70 hover:bg-slate-100/70";
+                ? "bg-[#18181b] border border-[#f87171]/40 hover:bg-[#27272a]"
+                : "bg-[#09090b] border border-[#27272a] hover:bg-[#27272a]";
 
             return `
             <div
               data-day="${dayName.toLowerCase()}"
               data-date="${dStr}"
-              class="day-header-pill cursor-pointer p-1.5 sm:p-2 rounded-lg ${pillStyle} text-center transition-colors select-none active:scale-95 flex flex-col justify-between min-h-[58px] sm:min-h-[64px]"
+              class="day-header-pill cursor-pointer p-1.5 sm:p-2 rounded-[8px] ${pillStyle} text-center transition-colors select-none active:scale-95 flex flex-col justify-between min-h-[58px] sm:min-h-[64px]"
               title="${hol ? `Libur: ${escapeHolidayHtml(hol.label)}` : `Pilih hari ${dayName}`}"
             >
-              <span class="text-[10px] sm:text-[11px] font-medium ${isToday ? "text-blue-600" : hol ? "text-rose-600" : "text-slate-500"} block truncate">
+              <span class="text-[10px] sm:text-[11px] font-medium ${isToday ? "text-[#fafafa]" : hol ? "text-[#f87171]" : "text-[#a1a1aa]"} block truncate">
                 <span class="sm:hidden">${shortDay}</span>
                 <span class="hidden sm:inline">${dayName}</span>
               </span>
               <div class="flex items-center justify-center gap-1 my-0.5">
-                <span class="text-xs sm:base font-semibold font-mono ${isToday ? "text-blue-800" : hol ? "text-rose-700" : "text-slate-900"}">${d.getDate()}</span>
-                <span class="text-[10px] font-mono ${hol ? "text-rose-400" : "text-slate-400"} hidden md:inline">${monthNames[d.getMonth()].slice(0, 3)}</span>
+                <span class="text-xs sm:text-base font-semibold font-mono ${isToday ? "text-[#fafafa]" : hol ? "text-[#f87171]" : "text-[#fafafa]"}">${d.getDate()}</span>
+                <span class="text-[10px] font-mono ${hol ? "text-[#f87171]/80" : "text-[#a1a1aa]"} hidden md:inline">${monthNames[d.getMonth()].slice(0, 3)}</span>
               </div>
               <div class="h-3 flex items-center justify-center gap-1">
-                ${isToday ? '<span class="px-1 py-0.2 rounded text-[7px] font-mono font-bold uppercase tracking-wider bg-blue-600 text-white">Hari Ini</span>' : ""}
-                ${hol ? '<span class="px-1 py-0.2 rounded text-[7px] font-mono font-bold uppercase tracking-wider bg-rose-600 text-white">Libur</span>' : !isToday ? '<span class="text-[9px] font-mono text-slate-400 hidden xs:inline leading-none">' + monthNames[d.getMonth()].slice(0, 3) + "</span>" : ""}
+                ${isToday ? '<span class="px-1.5 py-0.5 rounded-[4px] text-[7px] font-mono font-semibold uppercase bg-[#fafafa] text-[#09090b]">Hari Ini</span>' : ""}
+                ${hol ? '<span class="px-1.5 py-0.5 rounded-[4px] text-[7px] font-mono font-semibold uppercase bg-[#dc2626] text-[#fafafa]">Libur</span>' : !isToday ? '<span class="text-[9px] font-mono text-[#71717a] hidden xs:inline leading-none">' + monthNames[d.getMonth()].slice(0, 3) + "</span>" : ""}
               </div>
             </div>
           `;
@@ -362,25 +362,25 @@ export function initJadwalPage() {
 
         const isToday = dayStr === todayStr;
         const mobileColHeader = `
-          <div class="sm:hidden flex items-center justify-between pb-2 mb-1.5 border-b border-slate-200/80">
+          <div class="sm:hidden flex items-center justify-between pb-2 mb-1.5 border-b border-[#27272a]">
             <div class="flex items-center gap-1.5">
-              <span class="text-xs font-semibold text-slate-800">${dayName}, ${d.getDate()} ${monthNames[d.getMonth()].slice(0, 3)}</span>
-              ${isToday ? '<span class="text-blue-700 font-mono font-bold text-[10px] uppercase">• Hari Ini</span>' : ""}
+              <span class="text-xs font-semibold text-[#fafafa]">${dayName}, ${d.getDate()} ${monthNames[d.getMonth()].slice(0, 3)}</span>
+              ${isToday ? '<span class="text-[#d4d4d8] font-mono font-semibold text-[10px] uppercase">• Hari Ini</span>' : ""}
             </div>
-            <span class="text-[10px] font-mono text-slate-400">${items.length} Agenda</span>
+            <span class="text-[10px] font-mono text-[#a1a1aa]">${items.length} Agenda</span>
           </div>
         `;
 
         if (items.length === 0) {
           colContainer.innerHTML = `
             ${mobileColHeader}
-            <div class="py-8 text-center text-slate-300 font-medium text-xs flex flex-col items-center justify-center">
+            <div class="py-8 text-center text-[#71717a] font-medium text-xs flex flex-col items-center justify-center">
               <span class="material-symbols-outlined text-base block mb-0.5 opacity-60">calendar_today</span>
-              <span class="text-slate-400">Kosong</span>
+              <span class="text-[#a1a1aa]">Kosong</span>
               <button
                 type="button"
                 data-date="${dayStr}"
-                class="btn-quick-add-col mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200/70 rounded-lg px-2.5 py-1 transition-all active:scale-95 cursor-pointer shadow-2xs"
+                class="btn-quick-add-col mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#fafafa] bg-[#18181b] hover:bg-[#27272a] border border-[#27272a] rounded-[8px] px-2.5 py-1 transition-colors active:scale-95 cursor-pointer"
                 title="Tandai agenda pada ${dayName}, ${d.getDate()} ${monthNames[d.getMonth()].slice(0, 3)}"
               >
                 <span class="material-symbols-outlined text-[13px]">add</span>
@@ -393,19 +393,15 @@ export function initJadwalPage() {
             mobileColHeader +
             items
               .map((item) => {
-                // Styling ringkas per kategori
-                let borderAccent =
-                  "border-l-4 border-l-teal-500 bg-teal-50/40 border-teal-200/80";
+                // Styling ringkas per kategori (mode gelap)
+                let borderAccent = "border-l-2 border-l-[#4ade80] border-[#27272a]";
 
                 if (item.category === "rapat") {
-                  borderAccent =
-                    "border-l-4 border-l-rose-500 bg-rose-50/40 border-rose-200/80";
+                  borderAccent = "border-l-2 border-l-[#f87171] border-[#27272a]";
                 } else if (item.category === "lsp") {
-                  borderAccent =
-                    "border-l-4 border-l-purple-500 bg-purple-50/40 border-purple-200/80";
+                  borderAccent = "border-l-2 border-l-[#d4d4d8] border-[#27272a]";
                 } else if (item.category === "khusus") {
-                  borderAccent =
-                    "border-l-4 border-l-amber-500 bg-amber-50/40 border-amber-200/80";
+                  borderAccent = "border-l-2 border-l-[#fbbf24] border-[#27272a]";
                 }
 
                 const isMultiDay =
@@ -417,28 +413,28 @@ export function initJadwalPage() {
                 return `
               <div
                 data-item="${escapeHolidayHtml(JSON.stringify(item))}"
-                class="agenda-card-item cursor-pointer group relative p-2.5 rounded-lg bg-white border ${borderAccent} hover:shadow-2xs transition-all space-y-1"
+                class="agenda-card-item cursor-pointer group relative p-2.5 rounded-[8px] bg-[#18181b] border ${borderAccent} hover:bg-[#27272a]/70 transition-colors space-y-1"
                 title="Klik untuk melihat detail agenda"
               >
                 <!-- Baris 1: Waktu & Ikon Penanda Ringkas -->
-                <div class="flex items-center justify-between gap-1 text-[10px] font-mono font-medium text-slate-500">
+                <div class="flex items-center justify-between gap-1 text-[10px] font-mono font-normal text-[#a1a1aa]">
                   <span class="truncate">${item.timeStart} - ${item.timeEnd}</span>
                   <div class="flex items-center gap-1 shrink-0">
-                    ${isGuruVis ? '<span class="material-symbols-outlined text-xs text-amber-600" title="Khusus Guru">lock</span>' : ""}
-                    ${isMultiDay ? '<span class="text-[8px] font-mono font-bold uppercase text-purple-700 bg-purple-50 px-1 py-0.2 rounded border border-purple-200/60">Multi</span>' : ""}
-                    ${!isGuruVis && item.notifyLeadDays > 0 ? `<span class="text-[8px] font-mono font-bold uppercase text-slate-600 bg-slate-100 px-1 py-0.2 rounded border border-slate-200/60" title="Tampil ke siswa H-${item.notifyLeadDays}">H-${item.notifyLeadDays}</span>` : ""}
+                    ${isGuruVis ? '<span class="material-symbols-outlined text-xs text-[#fbbf24]" title="Khusus Guru">lock</span>' : ""}
+                    ${isMultiDay ? '<span class="text-[8px] font-mono font-semibold uppercase text-[#d4d4d8] bg-[#27272a] px-1 rounded">Multi</span>' : ""}
+                    ${!isGuruVis && item.notifyLeadDays > 0 ? `<span class="text-[8px] font-mono font-semibold uppercase text-[#d4d4d8] bg-[#27272a] px-1 rounded" title="Tampil ke siswa H-${item.notifyLeadDays}">H-${item.notifyLeadDays}</span>` : ""}
                   </div>
                 </div>
 
                 <!-- Baris 2: Judul Agenda Inti -->
-                <h5 class="text-xs font-semibold text-slate-900 leading-snug line-clamp-2 group-hover:text-blue-600 transition-colors">
+                <h5 class="text-xs font-semibold text-[#fafafa] leading-snug line-clamp-2">
                   ${escapeHolidayHtml(item.title || "")}
                 </h5>
 
                 <!-- Baris 3: Lokasi & Teks Bantuan Klik -->
-                <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-100">
-                  <span class="truncate max-w-[85px] font-mono text-slate-500">${escapeHolidayHtml(item.room || "Ruang KBM")}</span>
-                  <span class="text-blue-600 font-medium group-hover:underline flex items-center gap-0.5 shrink-0">
+                <div class="flex items-center justify-between text-[10px] text-[#a1a1aa] pt-1 border-t border-[#27272a]">
+                  <span class="truncate max-w-[85px] font-mono">${escapeHolidayHtml(item.room || "Ruang KBM")}</span>
+                  <span class="text-[#d4d4d8] font-medium group-hover:underline flex items-center gap-0.5 shrink-0">
                     <span>Detail</span>
                     <span class="material-symbols-outlined text-[11px]">arrow_forward</span>
                   </span>
@@ -555,7 +551,7 @@ export function initJadwalPage() {
 
       let html = "";
       for (let i = 0; i < firstDay; i++) {
-        html += `<span class="text-slate-300 py-1.5">-</span>`;
+        html += `<span class="text-[#52525b] py-1.5">-</span>`;
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
@@ -566,20 +562,19 @@ export function initJadwalPage() {
         const hol = getHolidayForDate(dateObjStr);
 
         let activeClasses = hol
-          ? "text-rose-600 font-bold hover:bg-rose-50"
-          : "text-slate-700 hover:bg-blue-50";
+          ? "text-[#f87171] font-semibold hover:bg-[#27272a]"
+          : "text-[#d4d4d8] hover:bg-[#27272a]";
         if (isToday) {
-          activeClasses =
-            "bg-blue-600 text-white font-black shadow-md shadow-blue-500/30";
+          activeClasses = "bg-[#fafafa] text-[#09090b] font-bold";
         } else if (isSelected) {
           activeClasses = hol
-            ? "bg-rose-100 text-rose-800 font-bold ring-2 ring-rose-500"
-            : "bg-blue-100 text-blue-800 font-bold ring-2 ring-blue-500";
+            ? "bg-[#27272a] text-[#f87171] font-semibold ring-1 ring-[#f87171]"
+            : "bg-[#27272a] text-[#fafafa] font-semibold ring-1 ring-[#d4d4d8]";
         }
 
         const dotsHtml =
           hasAgenda || hol
-            ? `<div class="flex items-center justify-center gap-0.5 mt-0.5">${hol ? '<span class="w-1 h-1 rounded-full bg-rose-500"></span>' : ""}${hasAgenda ? '<span class="w-1 h-1 rounded-full bg-blue-600"></span>' : ""}</div>`
+            ? `<div class="flex items-center justify-center gap-0.5 mt-0.5">${hol ? '<span class="w-1 h-1 rounded-full bg-[#f87171]"></span>' : ""}${hasAgenda ? '<span class="w-1 h-1 rounded-full bg-[#fafafa]"></span>' : ""}</div>`
             : '<span class="w-1 h-1 mt-0.5"></span>';
 
         html += `
@@ -1552,7 +1547,7 @@ export function initJadwalPage() {
 
         catTabButtons.forEach((b) => {
           b.className =
-            "cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 border border-slate-200/60 cursor-pointer flex items-center gap-1.5 active:scale-95";
+            "cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-[6px] text-xs font-normal transition-colors bg-[#09090b] text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a] border border-[#27272a] cursor-pointer active:scale-95";
         });
 
         if (cat === "all") {
@@ -1562,12 +1557,12 @@ export function initJadwalPage() {
           activeCategories.add("lsp");
           activeCategories.add("khusus");
           btn.className =
-            "cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-semibold transition-colors bg-slate-900 text-white shadow-2xs cursor-pointer active:scale-95";
+            "cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-[6px] text-xs font-semibold transition-colors bg-[#fafafa] text-[#09090b] cursor-pointer active:scale-95";
         } else {
           activeCategories.clear();
           activeCategories.add(cat);
           btn.className =
-            "cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-semibold transition-colors bg-blue-600 text-white shadow-2xs cursor-pointer flex items-center gap-1.5 active:scale-95";
+            "cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-[6px] text-xs font-semibold transition-colors bg-[#fafafa] text-[#09090b] cursor-pointer active:scale-95";
         }
 
         renderWeekView();
@@ -1686,10 +1681,10 @@ export function initJadwalPage() {
 
     function getCategoryBadgeHtml(cat: string): string {
       if (cat === "nasional")
-        return '<span class="text-[11px] font-semibold text-blue-700">Nasional</span>';
+        return '<span class="text-[11px] font-semibold text-[#d4d4d8]">Nasional</span>';
       if (cat === "cuti_bersama")
-        return '<span class="text-[11px] font-semibold text-amber-700">Cuti Bersama</span>';
-      return '<span class="text-[11px] font-semibold text-slate-600">Sekolah</span>';
+        return '<span class="text-[11px] font-semibold text-[#fbbf24]">Cuti Bersama</span>';
+      return '<span class="text-[11px] font-semibold text-[#a1a1aa]">Sekolah</span>';
     }
 
     let lastHolidayLoadAt = 0;
@@ -1712,7 +1707,7 @@ export function initJadwalPage() {
         }
         if (holidays.length === 0) {
           holidayListContainer.innerHTML =
-            '<div class="p-4 text-center text-xs text-slate-400">Belum ada hari libur tambahan. Hari Minggu otomatis libur.</div>';
+            '<div class="p-4 text-center text-xs text-[#a1a1aa]">Belum ada hari libur tambahan. Hari Minggu otomatis libur.</div>';
           return;
         }
         holidayListContainer.innerHTML = holidays
@@ -1723,14 +1718,14 @@ export function initJadwalPage() {
                 ? formatShortDate(h.startDate)
                 : `${formatShortDate(h.startDate)} – ${formatShortDate(h.endDate)}`;
             return `
-              <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 ${isActive ? "bg-white hover:bg-slate-50/70" : "bg-slate-50/80 opacity-65"} transition-colors">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 ${isActive ? "bg-[#09090b] hover:bg-[#18181b]" : "bg-[#09090b]/60 opacity-60"} transition-colors">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-xs font-semibold ${isActive ? "text-slate-900" : "text-slate-500 line-through"} truncate">${escapeHolidayHtml(h.label)}</span>
+                    <span class="text-xs font-semibold ${isActive ? "text-[#fafafa]" : "text-[#71717a] line-through"} truncate">${escapeHolidayHtml(h.label)}</span>
                     ${getCategoryBadgeHtml(h.category)}
-                    <span class="text-[10px] font-bold ${isActive ? "text-emerald-700" : "text-slate-500"}">${isActive ? "Aktif" : "Nonaktif"}</span>
+                    <span class="text-[10px] font-semibold ${isActive ? "text-[#4ade80]" : "text-[#71717a]"}">${isActive ? "Aktif" : "Nonaktif"}</span>
                   </div>
-                  <div class="text-[11px] font-mono text-slate-500 mt-0.5">${escapeHolidayHtml(rangeText)}</div>
+                  <div class="text-[11px] font-mono text-[#a1a1aa] mt-0.5">${escapeHolidayHtml(rangeText)}</div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0" data-holiday-actions="${escapeHolidayHtml(h.id)}">
                   ${document.getElementById("btn-open-import-holidays")?.classList.contains("hidden") ? "" : `
@@ -1739,21 +1734,21 @@ export function initJadwalPage() {
                     data-holiday-id="${escapeHolidayHtml(h.id)}"
                     data-next-active="${isActive ? "0" : "1"}"
                     title="${isActive ? "Klik jika sekolah tetap masuk pada tanggal ini" : "Klik untuk mengaktifkan kembali hari libur ini"}"
-                    class="btn-toggle-holiday px-2.5 py-1 rounded-lg text-xs font-medium ${isActive ? "text-amber-700 bg-amber-50 hover:bg-amber-100" : "text-emerald-700 bg-emerald-50 hover:bg-emerald-100"} transition-colors cursor-pointer"
+                    class="btn-toggle-holiday px-2.5 py-1 rounded-[6px] text-xs font-medium bg-[#18181b] border border-[#27272a] hover:bg-[#27272a] ${isActive ? "text-[#fbbf24]" : "text-[#4ade80]"} transition-colors cursor-pointer"
                   >
                     ${isActive ? "Matikan" : "Aktifkan"}
                   </button>
                   <button
                     type="button"
                     data-holiday-id="${escapeHolidayHtml(h.id)}"
-                    class="btn-edit-holiday px-2.5 py-1 rounded-lg text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
+                    class="btn-edit-holiday px-2.5 py-1 rounded-[6px] text-xs font-medium bg-[#18181b] border border-[#27272a] hover:bg-[#27272a] text-[#d4d4d8] transition-colors cursor-pointer"
                   >
                     Edit
                   </button>
                   <button
                     type="button"
                     data-holiday-id="${escapeHolidayHtml(h.id)}"
-                    class="btn-delete-holiday px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors cursor-pointer"
+                    class="btn-delete-holiday px-2.5 py-1 rounded-[6px] text-xs font-medium bg-[#18181b] border border-[#27272a] hover:bg-[#27272a] text-[#f87171] transition-colors cursor-pointer"
                   >
                     Hapus
                   </button>
@@ -1765,7 +1760,7 @@ export function initJadwalPage() {
           .join("");
       } catch {
         holidayListContainer.innerHTML =
-          '<div class="p-4 text-center text-xs text-rose-500">Gagal memuat daftar hari libur.</div>';
+          '<div class="p-4 text-center text-xs text-[#f87171]">Gagal memuat daftar hari libur.</div>';
       }
     }
 

@@ -1,23 +1,23 @@
   <!-- Content Container Card -->
-  <div class="bg-white rounded-xl p-3.5 sm:p-6 shadow-xs border border-slate-200/80 space-y-4 sm:space-y-6">
+  <div data-reveal="up" class="bg-[#18181b] rounded-[12px] p-3.5 sm:p-6 border border-[#27272a] space-y-4 sm:space-y-6">
     <!-- Top Action Bar: Navigasi Minggu & Tombol Tandai Agenda -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 border-b border-slate-100 pb-3.5 sm:pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 border-b border-[#27272a] pb-3.5 sm:pb-4">
       <!-- Week Navigation -->
       <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-start">
-        <div class="flex-1 sm:flex-initial flex items-center justify-between gap-1 bg-slate-50 rounded-lg p-1 border border-slate-200/80">
+        <div class="flex-1 sm:flex-initial flex items-center justify-between gap-1 bg-[#09090b] rounded-[8px] p-1 border border-[#27272a]">
           <button
             type="button"
             id="btn-prev-week"
-            class="w-11 h-11 sm:w-9 sm:h-9 rounded-md shrink-0 flex items-center justify-center hover:bg-white text-slate-600 hover:text-slate-900 transition-colors active:scale-95 shadow-2xs cursor-pointer"
+            class="w-11 h-11 sm:w-9 sm:h-9 rounded-[6px] shrink-0 flex items-center justify-center hover:bg-[#27272a] text-[#a1a1aa] hover:text-[#fafafa] transition-colors active:scale-95 cursor-pointer"
             title="Minggu Sebelumnya"
           >
             <span class="material-symbols-outlined text-sm">chevron_left</span>
           </button>
           <span
             id="current-week-label"
-            class="font-semibold text-slate-800 text-xs sm:text-sm px-1.5 sm:px-3 flex items-center justify-center gap-1.5 truncate"
+            class="font-semibold text-[#fafafa] text-xs sm:text-sm px-1.5 sm:px-3 flex items-center justify-center gap-1.5 truncate"
           >
-            <span class="material-symbols-outlined text-blue-600 text-sm sm:text-base shrink-0">
+            <span class="material-symbols-outlined text-[#d4d4d8] text-sm sm:text-base shrink-0">
               calendar_month
             </span>
             <span id="week-date-range" class="truncate font-mono">
@@ -27,7 +27,7 @@
           <button
             type="button"
             id="btn-next-week"
-            class="w-11 h-11 sm:w-9 sm:h-9 rounded-md shrink-0 flex items-center justify-center hover:bg-white text-slate-600 hover:text-slate-900 transition-colors active:scale-95 shadow-2xs cursor-pointer"
+            class="w-11 h-11 sm:w-9 sm:h-9 rounded-[6px] shrink-0 flex items-center justify-center hover:bg-[#27272a] text-[#a1a1aa] hover:text-[#fafafa] transition-colors active:scale-95 cursor-pointer"
             title="Minggu Berikutnya"
           >
             <span class="material-symbols-outlined text-sm">chevron_right</span>
@@ -37,7 +37,7 @@
         <button
           type="button"
           id="btn-today-week"
-          class="shrink-0 min-h-[44px] sm:min-h-[38px] px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200/80 rounded-lg transition-colors shadow-2xs cursor-pointer active:scale-95"
+          class="shrink-0 min-h-[44px] sm:min-h-[38px] px-3 py-1.5 text-xs font-semibold text-[#fafafa] bg-[#09090b] hover:bg-[#27272a] border border-[#27272a] rounded-[8px] transition-colors cursor-pointer active:scale-95"
         >
           Hari Ini
         </button>
@@ -48,7 +48,7 @@
         <button
           type="button"
           id="btn-open-agenda-modal"
-          class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-2xs flex items-center justify-center gap-1.5 transition-colors active:scale-95 cursor-pointer"
+          class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-[8px] bg-[#fafafa] hover:bg-[#e4e4e7] text-[#09090b] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors active:scale-95 cursor-pointer"
         >
           <span class="material-symbols-outlined text-base">bookmark_add</span>
           <span>Tandai Agenda</span>
@@ -59,16 +59,16 @@
     <!-- Main Schedule Grid Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
       <!-- Left Column: Mini Calendar & Alert (4 cols on lg, 3 cols on xl) -->
-      <div class="lg:col-span-4 xl:col-span-3 space-y-3.5 sm:space-y-4 flex-shrink-0">
+      <div data-reveal="left" data-delay="80" class="lg:col-span-4 xl:col-span-3 space-y-3.5 sm:space-y-4 flex-shrink-0">
         <!-- Upcoming Alert Box (Agenda Hari Ini / Tanggal Terpilih) -->
         <div
           id="upcoming-alert-box"
-          class="p-3.5 sm:p-4 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-2"
+          class="p-3.5 sm:p-4 rounded-[8px] bg-[#09090b] border border-[#27272a] space-y-2"
         >
           <div class="flex items-center justify-between">
             <span
               id="upcoming-badge"
-              class="text-xs font-mono font-bold text-blue-700 whitespace-nowrap"
+              class="text-xs font-mono font-semibold text-[#d4d4d8] whitespace-nowrap"
             >
               Agenda Hari Ini
             </span>
@@ -78,32 +78,31 @@
           <div>
             <p
               id="upcoming-date-label"
-              class="text-xs text-slate-500 font-mono font-medium"
+              class="text-xs text-[#a1a1aa] font-mono font-normal"
             >
               Rabu, 11 Nov 2026
             </p>
             <h4
               id="upcoming-title"
-              class="text-xs sm:text-sm font-semibold text-slate-900 tracking-tight mt-1 line-clamp-2"
+              class="text-xs sm:text-sm font-semibold text-[#fafafa] mt-1 line-clamp-2"
             >
               Tidak Ada Agenda Hari Ini
             </h4>
           </div>
 
-          <!-- Content Area (Dinamis: Ada Agenda vs Tidak Ada Agenda) -->
           <div id="upcoming-content-area" class="space-y-1.5">
             <div
               id="upcoming-time-row"
-              class="hidden items-center gap-1.5 text-xs text-slate-600 font-mono"
+              class="hidden items-center gap-1.5 text-xs text-[#d4d4d8] font-mono"
             >
-              <span class="material-symbols-outlined text-xs text-slate-400">
+              <span class="material-symbols-outlined text-xs text-[#a1a1aa]">
                 schedule
               </span>
               <span id="upcoming-time">-</span>
             </div>
             <div
               id="upcoming-info"
-              class="text-xs text-slate-500 pt-1.5 border-t border-slate-100"
+              class="text-xs text-[#a1a1aa] pt-1.5 border-t border-[#27272a]"
             >
               Belum ada agenda kegiatan yang ditandai untuk hari ini.
             </div>
@@ -111,19 +110,19 @@
         </div>
 
         <!-- Mobile Toggle for Mini Calendar -->
-        <div class="lg:hidden flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
+        <div class="lg:hidden flex items-center justify-between bg-[#09090b] border border-[#27272a] rounded-[8px] p-2.5">
           <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-blue-600 text-base">
+            <span class="material-symbols-outlined text-[#d4d4d8] text-base">
               calendar_month
             </span>
-            <span class="text-xs font-semibold text-slate-800">
+            <span class="text-xs font-semibold text-[#fafafa]">
               Kalender Bulanan
             </span>
           </div>
           <button
             type="button"
             id="btn-toggle-sidebar-mobile"
-            class="min-h-[44px] px-3 py-1.5 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-blue-600 flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
+            class="min-h-[40px] px-3 py-1.5 rounded-[8px] bg-[#18181b] hover:bg-[#27272a] border border-[#27272a] text-xs font-semibold text-[#fafafa] flex items-center gap-1 transition-colors cursor-pointer"
           >
             <span id="label-toggle-sidebar">Tampilkan</span>
             <span
@@ -138,11 +137,11 @@
         <!-- Collapsible Wrapper for Mini Calendar on Mobile, always open on lg: -->
         <div id="sidebar-collapsible-wrapper" class="hidden lg:block space-y-4">
           <!-- Mini Month Calendar Interaktif -->
-          <div class="p-3 sm:p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-2">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-200/60">
+          <div class="p-3 sm:p-4 rounded-[8px] bg-[#09090b] border border-[#27272a] space-y-2">
+            <div class="flex items-center justify-between pb-2 border-b border-[#27272a]">
               <h3
                 id="mini-calendar-title"
-                class="text-xs font-semibold text-slate-800"
+                class="text-xs font-semibold text-[#fafafa]"
               >
                 Oktober 2026
               </h3>
@@ -150,7 +149,7 @@
                 <button
                   type="button"
                   id="btn-prev-month"
-                  class="w-6 h-6 rounded-md text-slate-500 hover:bg-white hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+                  class="w-6 h-6 rounded-[6px] text-[#a1a1aa] hover:bg-[#27272a] hover:text-[#fafafa] flex items-center justify-center transition-colors cursor-pointer"
                   title="Bulan Sebelumnya"
                 >
                   <span class="material-symbols-outlined text-xs">
@@ -160,7 +159,7 @@
                 <button
                   type="button"
                   id="btn-next-month"
-                  class="w-6 h-6 rounded-md text-slate-500 hover:bg-white hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+                  class="w-6 h-6 rounded-[6px] text-[#a1a1aa] hover:bg-[#27272a] hover:text-[#fafafa] flex items-center justify-center transition-colors cursor-pointer"
                   title="Bulan Berikutnya"
                 >
                   <span class="material-symbols-outlined text-xs">
@@ -170,7 +169,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-7 text-center text-[10px] font-mono font-medium text-slate-400 py-1">
+            <div class="grid grid-cols-7 text-center text-[10px] font-mono font-normal text-[#a1a1aa] py-1">
               <span>M</span>
               <span>S</span>
               <span>S</span>
@@ -181,7 +180,7 @@
             </div>
             <div
               id="mini-calendar-grid"
-              class="grid grid-cols-7 text-center text-xs font-mono font-medium gap-y-1 pt-1"
+              class="grid grid-cols-7 text-center text-xs font-mono font-normal gap-y-1 pt-1"
             >
               <!-- Populated via script -->
             </div>
@@ -189,11 +188,11 @@
         </div>
       </div>
 
-      <!-- Right Column: Interactive Weekly Timeline (8 cols on lg, 9 cols on xl) -->
-      <div class="lg:col-span-8 xl:col-span-9 min-w-0">
+      <!-- Right Column: Interactive Weekly Timeline -->
+      <div data-reveal="right" data-delay="120" class="lg:col-span-8 xl:col-span-9 min-w-0">
         <div class="space-y-3">
           <!-- Horizontal Category Filter Tabs -->
-          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+          <div class="flex items-center justify-between gap-2 border-b border-[#27272a] pb-2">
             <div
               class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0"
               id="category-filter-tabs"
@@ -201,53 +200,53 @@
               <button
                 type="button"
                 data-cat="all"
-                class="cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-semibold transition-colors bg-slate-900 text-white shadow-2xs cursor-pointer active:scale-95"
+                class="cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-[6px] text-xs font-semibold transition-colors bg-[#fafafa] text-[#09090b] cursor-pointer active:scale-95"
               >
                 Semua
               </button>
               <button
                 type="button"
                 data-cat="kbm"
-                class="cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 border border-slate-200/60 cursor-pointer active:scale-95"
+                class="cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-[6px] text-xs font-normal transition-colors bg-[#09090b] text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a] border border-[#27272a] cursor-pointer active:scale-95"
               >
-                KBM & Kejuruan
+                KBM &amp; Kejuruan
               </button>
               <button
                 type="button"
                 data-cat="rapat"
-                class="cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 border border-slate-200/60 cursor-pointer active:scale-95"
+                class="cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-[6px] text-xs font-normal transition-colors bg-[#09090b] text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a] border border-[#27272a] cursor-pointer active:scale-95"
               >
                 Rapat Dinas
               </button>
               <button
                 type="button"
                 data-cat="lsp"
-                class="cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 border border-slate-200/60 cursor-pointer active:scale-95"
+                class="cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-[6px] text-xs font-normal transition-colors bg-[#09090b] text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a] border border-[#27272a] cursor-pointer active:scale-95"
               >
                 UKK / LSP
               </button>
               <button
                 type="button"
                 data-cat="khusus"
-                class="cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 border border-slate-200/60 cursor-pointer active:scale-95"
+                class="cat-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-[6px] text-xs font-normal transition-colors bg-[#09090b] text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a] border border-[#27272a] cursor-pointer active:scale-95"
               >
                 Acara Khusus
               </button>
             </div>
             <span
               id="total-schedules-badge"
-              class="text-[10px] font-mono font-medium text-slate-400 shrink-0 whitespace-nowrap pl-1"
+              class="text-[10px] font-mono font-normal text-[#a1a1aa] shrink-0 whitespace-nowrap pl-1"
             >
               0 Agenda
             </span>
           </div>
 
-          <!-- Day Headers (Senin s/d Jumat dengan Tanggal Nyata & Tap Navigasi Mobile) -->
+          <!-- Day Headers -->
           <div
             class="grid grid-cols-5 gap-1.5 sm:gap-3"
             id="timeline-day-headers"
           >
-            <!-- Populated via script with accurate dates -->
+            <!-- Populated via script -->
           </div>
 
           <!-- Dynamic Schedule Column Grid -->
@@ -255,43 +254,35 @@
             class="flex sm:grid sm:grid-cols-5 gap-2.5 sm:gap-3 items-start min-h-[420px] overflow-x-auto sm:overflow-visible snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
             id="timeline-columns-container"
           >
-            <!-- Day 0: Senin -->
             <div
-              class="w-[84vw] xs:w-[78vw] sm:w-auto shrink-0 snap-start sm:snap-align-none space-y-2 p-2.5 sm:p-2 bg-slate-50/70 rounded-xl min-h-[300px] flex flex-col justify-between border border-slate-200/60 sm:border-0"
+              class="w-[84vw] xs:w-[78vw] sm:w-auto shrink-0 snap-start sm:snap-align-none space-y-2 p-2.5 sm:p-2 bg-[#09090b] rounded-[8px] min-h-[300px] flex flex-col justify-between border border-[#27272a]"
               id="day-col-senin"
             >
-              <div class="space-y-2 items-container" id="day-items-senin"></div>
+              <div class="space-y-2 items-container" id="day-items-senin" data-auto-animate></div>
             </div>
-            <!-- Day 1: Selasa -->
             <div
-              class="w-[84vw] xs:w-[78vw] sm:w-auto shrink-0 snap-start sm:snap-align-none space-y-2 p-2.5 sm:p-2 bg-slate-50/70 rounded-xl min-h-[300px] flex flex-col justify-between border border-slate-200/60 sm:border-0"
+              class="w-[84vw] xs:w-[78vw] sm:w-auto shrink-0 snap-start sm:snap-align-none space-y-2 p-2.5 sm:p-2 bg-[#09090b] rounded-[8px] min-h-[300px] flex flex-col justify-between border border-[#27272a]"
               id="day-col-selasa"
             >
-              <div
-                class="space-y-2 items-container"
-                id="day-items-selasa"
-              ></div>
+              <div class="space-y-2 items-container" id="day-items-selasa" data-auto-animate></div>
             </div>
-            <!-- Day 2: Rabu -->
             <div
-              class="w-[84vw] xs:w-[78vw] sm:w-auto shrink-0 snap-start sm:snap-align-none space-y-2 p-2.5 sm:p-2 bg-slate-50/70 rounded-xl min-h-[300px] flex flex-col justify-between border border-slate-200/60 sm:border-0"
+              class="w-[84vw] xs:w-[78vw] sm:w-auto shrink-0 snap-start sm:snap-align-none space-y-2 p-2.5 sm:p-2 bg-[#09090b] rounded-[8px] min-h-[300px] flex flex-col justify-between border border-[#27272a]"
               id="day-col-rabu"
             >
-              <div class="space-y-2 items-container" id="day-items-rabu"></div>
+              <div class="space-y-2 items-container" id="day-items-rabu" data-auto-animate></div>
             </div>
-            <!-- Day 3: Kamis -->
             <div
-              class="w-[84vw] xs:w-[78vw] sm:w-auto shrink-0 snap-start sm:snap-align-none space-y-2 p-2.5 sm:p-2 bg-slate-50/70 rounded-xl min-h-[300px] flex flex-col justify-between border border-slate-200/60 sm:border-0"
+              class="w-[84vw] xs:w-[78vw] sm:w-auto shrink-0 snap-start sm:snap-align-none space-y-2 p-2.5 sm:p-2 bg-[#09090b] rounded-[8px] min-h-[300px] flex flex-col justify-between border border-[#27272a]"
               id="day-col-kamis"
             >
-              <div class="space-y-2 items-container" id="day-items-kamis"></div>
+              <div class="space-y-2 items-container" id="day-items-kamis" data-auto-animate></div>
             </div>
-            <!-- Day 4: Jumat -->
             <div
-              class="w-[84vw] xs:w-[78vw] sm:w-auto shrink-0 snap-start sm:snap-align-none space-y-2 p-2.5 sm:p-2 bg-slate-50/70 rounded-xl min-h-[300px] flex flex-col justify-between border border-slate-200/60 sm:border-0"
+              class="w-[84vw] xs:w-[78vw] sm:w-auto shrink-0 snap-start sm:snap-align-none space-y-2 p-2.5 sm:p-2 bg-[#09090b] rounded-[8px] min-h-[300px] flex flex-col justify-between border border-[#27272a]"
               id="day-col-jumat"
             >
-              <div class="space-y-2 items-container" id="day-items-jumat"></div>
+              <div class="space-y-2 items-container" id="day-items-jumat" data-auto-animate></div>
             </div>
           </div>
         </div>
